@@ -116,8 +116,12 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 							<li><app-teacher-card [teacher]="teacher" /></li>
 						}
 					</ul>
-				} @else {
+				} @else if (teacherDirectory.failed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>Teachers couldn’t be loaded.</p>
+				} @else if (teacherDirectory.loaded()) {
 					<p class="text-[var(--c-text-muted)]" translate>No teachers here yet.</p>
+				} @else {
+					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading teachers…</p>
 				}
 			</article>
 		}
@@ -127,17 +131,20 @@ export class CategoryComponent {
 	protected readonly category = getCategory(inject(ActivatedRoute).snapshot.data['slug']);
 	protected readonly photo = this.category ? subjectPhoto(this.category.slug) : '';
 	protected readonly apps = this.category ? appsOfCategory(this.category) : [];
-	private readonly _teachers = inject(TeachersService);
+	protected readonly teacherDirectory = inject(TeachersService);
 	protected readonly teachers = computed(() => {
 		const category = this.category;
 
-		return category ? teachersOfCategory(this._teachers.teachers(), category) : [];
+		return category ? teachersOfCategory(this.teacherDirectory.teachers(), category) : [];
 	});
-	protected readonly appSlugs = this.apps.map((app) => app.slug);
+	/** A category with no app yet still shows the sample ranking, keyed by the category itself. */
+	protected readonly appSlugs = this.apps.length
+		? this.apps.map((app) => app.slug)
+		: [this.category?.slug ?? ''];
 	protected readonly captionKey = '{{name}} ranking, top 10';
 	protected readonly groupLabel = this.category ? categoryGroups[this.category.group] : '';
 
 	constructor() {
-		void this._teachers.load();
+		void this.teacherDirectory.load();
 	}
 }

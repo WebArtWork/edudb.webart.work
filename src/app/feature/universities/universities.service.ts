@@ -1,4 +1,6 @@
 import { inject, Service, signal } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { demoUniversities } from '../edudb/demo.data';
 import type { University } from '../edudb/edudb.models';
 import { freeSlug } from '../edudb/slug';
 import { FirebaseService } from '../firebase/firebase.service';
@@ -65,6 +67,15 @@ export class UniversitiesService {
 	}
 
 	private async _fetch(): Promise<void> {
+		// demo mode: sample universities, nothing is read from Firestore
+		if (environment.demo) {
+			this.universities.set(demoUniversities);
+			this.failed.set(false);
+			this.loaded.set(true);
+
+			return;
+		}
+
 		const db = await this._firebase.firestore();
 
 		if (!db) return;
