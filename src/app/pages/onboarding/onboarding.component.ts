@@ -22,7 +22,7 @@ const HOBBIES = [
 	'Gaming',
 ];
 /** The school subjects a student can pick to improve (the school categories). */
-const LESSONS = categories.filter((category) => category.group === 'school');
+const LESSONS = categories.filter((category) => category.group !== 'work');
 const STEPS = 3;
 /** The value of the "not in the list" option of the school and university lists. */
 const OTHER = '__other';

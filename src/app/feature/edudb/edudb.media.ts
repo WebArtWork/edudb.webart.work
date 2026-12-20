@@ -8,6 +8,12 @@ const appSubjects: Record<string, string> = {
 const subjectPhotoFallbacks: Record<string, string> = {
 	ukrainian: 'languages',
 	english: 'languages',
+	german: 'languages',
+	french: 'languages',
+	polish: 'languages',
+	spanish: 'languages',
+	'ukrainian-literature': 'library',
+	informatics: 'software',
 	chemistry: 'physics',
 	astronomy: 'physics',
 	history: 'library',

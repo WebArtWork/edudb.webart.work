@@ -10,6 +10,7 @@ import {
 	onboardedGuard,
 	teacherGuard,
 } from './feature/auth/auth.guard';
+import { INITIAL_AI_PROFILES } from './feature/chat/ai-profiles';
 import { companyProfile } from './feature/company/company.data';
 
 function publicRouteMeta(path: string) {
@@ -212,6 +213,25 @@ export const routes: Routes = [
 			import('./pages/teacher-dashboard/teacher-dashboard.component').then(
 				(m) => m.TeacherDashboardComponent,
 			),
+	},
+	// Founder chats: prerendered shells that stay out of search results and the sitemap (noindex).
+	...INITIAL_AI_PROFILES.map(({ id, name }) => ({
+		path: `chat/${id}`,
+		data: {
+			profileId: id,
+			meta: {
+				...publicRouteMeta(`/chat/${id}`),
+				title: `Chat with ${name}`,
+				description: `Ask ${name}, an EduDB co-founder, about EduDB.`,
+				robots: 'noindex, nofollow',
+			},
+		},
+		loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent),
+	})),
+	{
+		path: 'chat/:profileId',
+		data: { meta: { ...publicRouteMeta('/chat'), title: 'Chat', robots: 'noindex, nofollow' } },
+		loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent),
 	},
 	{
 		path: 'sign',

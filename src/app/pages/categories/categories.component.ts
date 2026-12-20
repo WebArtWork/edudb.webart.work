@@ -33,7 +33,7 @@ import { categoriesByGroup, categoryGroups } from '../../feature/edudb/edudb.que
 	`,
 })
 export class CategoriesComponent {
-	protected readonly groups = (['school', 'work'] as const).map((key) => ({
+	protected readonly groups = (['school', 'hobbies', 'work'] as const).map((key) => ({
 		label: categoryGroups[key],
 		categories: categoriesByGroup(key),
 	}));
