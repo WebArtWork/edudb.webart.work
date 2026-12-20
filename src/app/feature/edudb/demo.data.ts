@@ -14,7 +14,7 @@ export const demoTeachers: Teacher[] = (<Omit<Teacher, 'uid'>[]>[
 		short: 'Calm, step-by-step НМТ maths preparation.',
 		bio: 'Prepares students for the НМТ and for school olympiads. Lessons start from the gaps in the basics and move to exam-style problems.',
 		topics: ['Algebra', 'Functions', 'Geometry', 'НМТ practice'],
-		apps: [],
+		apps: ['maths'],
 		categories: ['maths'],
 		photoUrl: '',
 	},

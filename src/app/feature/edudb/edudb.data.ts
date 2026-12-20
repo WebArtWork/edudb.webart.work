@@ -70,6 +70,23 @@ export const apps: EduApp[] = [
 		],
 	},
 	{
+		slug: 'maths',
+		name: 'Maths',
+		url: 'https://maths.webart.work',
+		tagline: 'Maths theories, practice that follows your rating, and timed races.',
+		categories: ['maths'],
+		desc: 'Short and full theories for the school programme and the national exam, practice that matches your level, timed races, classes with a teacher and a 3D world where every theory has its own room.',
+		price: 'Free',
+		platforms: 'Web',
+		features: [
+			'Theories for school and the national exam',
+			'Practice that follows your rating',
+			'Timed races and tournaments',
+			'Classes with a teacher',
+			'A 3D world of maths rooms',
+		],
+	},
+	{
 		slug: 'business',
 		name: 'Business',
 		url: 'https://business.webart.work',
