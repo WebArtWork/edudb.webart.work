@@ -11,6 +11,7 @@ const subjectPhotoFallbacks: Record<string, string> = {
 	german: 'languages',
 	french: 'languages',
 	polish: 'languages',
+	spanish: 'languages',
 	'ukrainian-literature': 'library',
 	informatics: 'software',
 	chemistry: 'physics',

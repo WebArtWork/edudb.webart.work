@@ -209,6 +209,13 @@ export const categories: Category[] = [
 		desc: 'French lessons from school basics to fluent speaking and exams.',
 	},
 	{
+		slug: 'spanish',
+		name: 'Spanish language',
+		group: 'school',
+		tagline: 'Grammar, vocabulary and speaking in Spanish.',
+		desc: 'Spanish lessons from school basics to fluent speaking and exams.',
+	},
+	{
 		slug: 'polish',
 		name: 'Polish language',
 		group: 'school',
