@@ -41,7 +41,7 @@ export const environment: {
 	},
 	defaultLanguage: 'en',
 	initialLanguage: 'ua',
-	appCheck: { siteKey: '' },
+	appCheck: { siteKey: '6LdFukwuAAAAAK3lDz5fp8S-vzp20WBWpwqmB2_5' },
 	aiModel: 'gemini-3.5-flash-lite',
 	adminEmails: ['ceo@webart.work'],
 	languages: [
