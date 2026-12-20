@@ -1,4 +1,4 @@
-export type CategoryGroup = 'school' | 'work';
+export type CategoryGroup = 'school' | 'hobbies' | 'work';
 
 /** A teacher document (Firestore: edudb_teachers/{slug}). */
 export interface Teacher {
@@ -274,7 +274,7 @@ export const categories: Category[] = [
 	{
 		slug: 'chess',
 		name: 'Chess and logic',
-		group: 'school',
+		group: 'hobbies',
 		tagline: 'Compare possible moves before you play.',
 		desc: 'Chess exercises that train you to check your options before you decide.',
 	},
@@ -324,5 +324,6 @@ export const categories: Category[] = [
 
 export const categoryGroups: Record<CategoryGroup, string> = {
 	school: 'School lessons',
+	hobbies: 'Hobbies',
 	work: 'Work and professions',
 };

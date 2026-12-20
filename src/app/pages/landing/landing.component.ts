@@ -23,7 +23,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 	templateUrl: './landing.component.html',
 })
 export class LandingComponent {
-	protected readonly groups = (['school', 'work'] as const).map((key) => ({
+	protected readonly groups = (['school', 'hobbies', 'work'] as const).map((key) => ({
 		label: categoryGroups[key],
 		categories: categoriesByGroup(key),
 	}));
