@@ -181,6 +181,13 @@ export const categories: Category[] = [
 		desc: 'Ukrainian grammar and writing practice for school and the national exam.',
 	},
 	{
+		slug: 'ukrainian-literature',
+		name: 'Ukrainian literature',
+		group: 'school',
+		tagline: 'Authors, works and essay writing.',
+		desc: 'Ukrainian writers and texts for school and the national exam, with help on analysis and essays.',
+	},
+	{
 		slug: 'english',
 		name: 'English language',
 		group: 'school',
@@ -188,11 +195,39 @@ export const categories: Category[] = [
 		desc: 'English lessons from school basics to fluent speaking and exams.',
 	},
 	{
+		slug: 'german',
+		name: 'German language',
+		group: 'school',
+		tagline: 'Grammar, vocabulary and speaking in German.',
+		desc: 'German lessons from school basics to fluent speaking and exams.',
+	},
+	{
+		slug: 'french',
+		name: 'French language',
+		group: 'school',
+		tagline: 'Grammar, vocabulary and speaking in French.',
+		desc: 'French lessons from school basics to fluent speaking and exams.',
+	},
+	{
+		slug: 'polish',
+		name: 'Polish language',
+		group: 'school',
+		tagline: 'Grammar, vocabulary and speaking in Polish.',
+		desc: 'Polish lessons for study, work and life in Poland, from the basics to fluent speaking.',
+	},
+	{
 		slug: 'maths',
 		name: 'Maths',
 		group: 'school',
 		tagline: 'Algebra, geometry and exam preparation.',
 		desc: 'Practice algebra and geometry or prepare for an exam with a teacher.',
+	},
+	{
+		slug: 'informatics',
+		name: 'Informatics',
+		group: 'school',
+		tagline: 'Computers, algorithms and programming.',
+		desc: 'School informatics from data and algorithms to first programs, with a teacher for the hard topics.',
 	},
 	{
 		slug: 'physics',
