@@ -1,4 +1,5 @@
 import { RenderMode, ServerRoute } from '@angular/ssr';
+import { INITIAL_AI_PROFILES } from './feature/chat/ai-profiles';
 
 export const serverRoutes: ServerRoute[] = [
 	// Account pages require a browser session. Public pages render their shell and head at build time.
@@ -22,6 +23,9 @@ export const serverRoutes: ServerRoute[] = [
 		path: 'teacher',
 		renderMode: RenderMode.Client,
 	},
+	// the founder chats are shells; the conversation itself needs a signed-in browser
+	...INITIAL_AI_PROFILES.map<ServerRoute>(({ id }) => ({ path: `chat/${id}`, renderMode: RenderMode.Prerender })),
+	{ path: 'chat/:profileId', renderMode: RenderMode.Client },
 	{
 		path: 'onboarding',
 		renderMode: RenderMode.Client,

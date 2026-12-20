@@ -179,12 +179,23 @@
 	gap: var(--card-gap);
 }
 .team-card {
+	display: block;
+	height: 100%;
+	color: var(--c-text);
 	padding: clamp(18px, 3vw, 28px);
 	border: 1px solid var(--c-border);
 	border-radius: var(--radius-card);
 	background: var(--c-bg-secondary);
 }
+.team-card:hover { border-color: var(--c-primary); box-shadow: var(--shadow-sm); }
 .team-head { display: flex; align-items: center; gap: 16px; }
+.team-chat {
+	margin-inline-start: auto;
+	align-self: flex-start;
+	font-family: 'Material Symbols Outlined';
+	font-size: 1.5rem;
+	color: var(--c-primary);
+}
 .team-photo {
 	width: 88px;
 	height: 88px;

@@ -8,6 +8,7 @@ import { RankTableComponent } from '../../components/rank-table/rank-table.compo
 import { TeacherCardComponent } from '../../components/teacher-card/teacher-card.component';
 import { apps } from '../../feature/edudb/edudb.data';
 import { categoriesByGroup, categoryGroups } from '../../feature/edudb/edudb.queries';
+import { FOUNDER_ROLES, INITIAL_AI_PROFILES } from '../../feature/chat/ai-profiles';
 import { TeachersService } from '../../feature/teachers/teachers.service';
 
 @Component({
@@ -31,30 +32,13 @@ export class LandingComponent {
 	protected readonly featuredTeachers = computed(() => this.teachers.teachers().slice(0, 3));
 	protected readonly featuredApps = apps.slice(0, 3);
 	protected readonly allAppSlugs = apps.map((app) => app.slug);
-	protected readonly team = [
-		{
-			name: 'Denys',
-			photo: 'team/denys.png',
-			role: 'Co-founder · Technology',
-			responsibilities: [
-				'Software architecture and development',
-				'Rankings, ratings and the EduDB API',
-				'Infrastructure, DevOps and deployments',
-				'Security, privacy and system reliability',
-			],
-		},
-		{
-			name: 'Nadia',
-			photo: 'team/nadia.png',
-			role: 'Co-founder · Product and Operations',
-			responsibilities: [
-				'Product strategy and user research',
-				'Teachers, schools and onboarding',
-				'Quality assurance and release testing',
-				'Customer support, partnerships and marketing',
-			],
-		},
-	];
+	protected readonly team = INITIAL_AI_PROFILES.map((profile) => ({
+		id: profile.id,
+		name: profile.name,
+		photo: profile.photo,
+		role: FOUNDER_ROLES[profile.id],
+		responsibilities: profile.expertise,
+	}));
 
 	constructor() {
 		void this.teachers.load();

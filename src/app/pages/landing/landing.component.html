@@ -90,19 +90,23 @@
 		</div>
 		<ul class="team-grid">
 			@for (member of team; track member.name) {
-				<li class="team-card">
+				<li>
+					<a class="team-card theme-focus" [routerLink]="['/chat', member.id]" [attr.aria-labelledby]="'team-name-' + member.id">
+					<span class="sr-only" translate>Chat with AI</span>
 					<div class="team-head">
 						<img class="team-photo" [ngSrc]="member.photo" width="112" height="112" alt="" />
 						<div>
-							<h3 class="team-name" [translate]="member.name">{{ member.name }}</h3>
+							<h3 class="team-name" [id]="'team-name-' + member.id" [translate]="member.name">{{ member.name }}</h3>
 							<p class="team-role" [translate]="member.role">{{ member.role }}</p>
 						</div>
+						<span class="team-chat" aria-hidden="true">chat</span>
 					</div>
 					<ul class="team-list">
 						@for (item of member.responsibilities; track item) {
 							<li [translate]="item">{{ item }}</li>
 						}
 					</ul>
+					</a>
 				</li>
 			}
 		</ul>

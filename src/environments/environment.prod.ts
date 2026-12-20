@@ -16,6 +16,13 @@ export const environment: {
 		appId: string;
 		measurementId: string;
 	};
+	/**
+	 * reCAPTCHA Enterprise site key of Firebase App Check for this site. Empty until it is created in the
+	 * Firebase console (App Check, Apps); while empty, App Check is not started. The public key is safe to ship.
+	 */
+	appCheck: { siteKey: string };
+	/** The Gemini model the founder chat calls through Firebase AI Logic. */
+	aiModel: string;
 	/** Emails of the admins. The Firestore rules (firestore.rules, eduAdmin) hold the same list. */
 	adminEmails: string[];
 	languages: AppLanguage[];
@@ -34,6 +41,8 @@ export const environment: {
 	},
 	defaultLanguage: 'en',
 	initialLanguage: 'ua',
+	appCheck: { siteKey: '' },
+	aiModel: 'gemini-3.5-flash-lite',
 	adminEmails: ['ceo@webart.work'],
 	languages: [
 		{
