@@ -31,6 +31,30 @@ export class LandingComponent {
 	protected readonly featuredTeachers = computed(() => this.teachers.teachers().slice(0, 3));
 	protected readonly featuredApps = apps.slice(0, 3);
 	protected readonly allAppSlugs = apps.map((app) => app.slug);
+	protected readonly team = [
+		{
+			name: 'Denys',
+			photo: 'team/denys.png',
+			role: 'Co-founder · Technology',
+			responsibilities: [
+				'Software architecture and development',
+				'Rankings, ratings and the EduDB API',
+				'Infrastructure, DevOps and deployments',
+				'Security, privacy and system reliability',
+			],
+		},
+		{
+			name: 'Nadia',
+			photo: 'team/nadia.png',
+			role: 'Co-founder · Product and Operations',
+			responsibilities: [
+				'Product strategy and user research',
+				'Teachers, schools and onboarding',
+				'Quality assurance and release testing',
+				'Customer support, partnerships and marketing',
+			],
+		},
+	];
 
 	constructor() {
 		void this.teachers.load();

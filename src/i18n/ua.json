@@ -148,7 +148,6 @@
 	"Only your first name is shown on the school page.": "На сторінці школи показується лише ваше ім’я.",
 	"University": "Університет",
 	"Where do you study? You can leave it empty.": "Де ви навчаєтеся? Можна залишити порожнім.",
-	"Hobbies": "Хобі",
 	"Other hobbies": "Інші хобі",
 	"Optional. Separate them with commas.": "Необов’язково. Розділяйте комами.",
 	"Back": "Назад",
@@ -397,5 +396,18 @@
 	"The server ignores repeated answers and too many answers in a short time.": "Сервер не враховує повторні відповіді та надто багато відповідей за короткий час.",
 	"A person banned from a school by its director no longer counts in that school's ranking.": "Людина, яку директор заблокував у школі, більше не враховується в рейтингу цієї школи.",
 	"Achievements from apps, teachers and schools appear on your profile. They never change a rating or a score.": "Досягнення від застосунків, викладачів і шкіл з'являються у вашому профілі. Вони ніколи не змінюють рейтинг чи бал.",
-	"See the ranking": "Переглянути рейтинг"
+	"See the ranking": "Переглянути рейтинг",
+	"The team behind EduDB": "Команда EduDB",
+	"Denys": "Денис",
+	"Nadia": "Надя",
+	"Co-founder · Technology": "Співзасновник · Технології",
+	"Co-founder · Product and Operations": "Співзасновниця · Продукт і операції",
+	"Software architecture and development": "Архітектура та розробка програмного забезпечення",
+	"Rankings, ratings and the EduDB API": "Рейтинги, ранги та API EduDB",
+	"Infrastructure, DevOps and deployments": "Інфраструктура, DevOps і розгортання",
+	"Security, privacy and system reliability": "Безпека, приватність і надійність системи",
+	"Product strategy and user research": "Продуктова стратегія та дослідження користувачів",
+	"Teachers, schools and onboarding": "Вчителі, школи та онбординг",
+	"Quality assurance and release testing": "Контроль якості та тестування релізів",
+	"Customer support, partnerships and marketing": "Підтримка користувачів, партнерства та маркетинг"
 }

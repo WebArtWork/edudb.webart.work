@@ -158,7 +158,7 @@
 .home-page {
 	display: grid;
 	gap: var(--section-gap) var(--card-gap);
-	grid-template-areas: 'intro' 'categories' 'apps' 'teachers' 'rank';
+	grid-template-areas: 'intro' 'categories' 'apps' 'teachers' 'rank' 'team';
 }
 .home-intro {
 	grid-area: intro;
@@ -171,6 +171,41 @@
 .home-apps { grid-area: apps; }
 .home-teachers { grid-area: teachers; }
 .home-ranking { grid-area: rank; min-width: 0; }
+.home-team { grid-area: team; }
+
+.team-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--card-gap);
+}
+.team-card {
+	padding: clamp(18px, 3vw, 28px);
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-card);
+	background: var(--c-bg-secondary);
+}
+.team-head { display: flex; align-items: center; gap: 16px; }
+.team-photo {
+	width: 88px;
+	height: 88px;
+	flex: none;
+	border-radius: 50%;
+	object-fit: cover;
+	background: var(--c-bg-tertiary);
+}
+.team-name { font-size: 1.25rem; font-weight: 700; color: var(--c-text-strong); }
+.team-role { margin-top: 2px; font-size: .875rem; color: var(--c-text-muted); }
+.team-list {
+	display: grid;
+	gap: 10px;
+	margin-top: 20px;
+	padding: 20px 0 0 18px;
+	border-top: 1px solid var(--c-border);
+	list-style: disc;
+	font-size: .875rem;
+	line-height: 1.5;
+}
+.team-list li::marker { color: var(--c-primary); }
 
 .home-intro-copy { padding-block: 13px; }
 .home-title {
@@ -301,13 +336,16 @@ html[data-mode='dark'] {
 	html[data-mode='dark'] {
 		.home-page {
 			grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-			grid-template-areas: 'intro rank' 'categories categories' 'apps apps' 'teachers teachers';
+			grid-template-areas: 'intro rank' 'categories categories' 'apps apps' 'teachers teachers' 'team team';
 			align-items: start;
 			row-gap: var(--section-gap);
 		}
 		.home-intro { align-self: stretch; }
 		.home-ranking .section-heading { margin-bottom: 10px; }
 	}
+}
+@media (max-width: 640px) {
+	.team-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 970px) {
 	.site-header-inner { grid-template-columns: 1fr auto; gap: 5px 10px; padding-top: 10px; }
