@@ -261,7 +261,7 @@ export const categories: Category[] = [
 	{
 		slug: 'astronomy',
 		name: 'Astronomy',
-		group: 'school',
+		group: 'hobbies',
 		tagline: 'Stars, planets and the universe.',
 		desc: 'How the sky, the solar system and the universe work.',
 	},
