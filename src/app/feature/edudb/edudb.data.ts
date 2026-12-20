@@ -323,7 +323,7 @@ export const categories: Category[] = [
 	{
 		slug: 'fitness',
 		name: 'Fitness',
-		group: 'work',
+		group: 'hobbies',
 		tagline: 'Training plans and healthy habits.',
 		desc: 'Workout planning for people and for those who coach them.',
 	},
