@@ -13,8 +13,8 @@ import type {
 	ReportWriter,
 } from './report.models';
 
-/** The inbox shows this many messages of an app, the last written first. */
-const INBOX_LIMIT = 200;
+/** The inbox shows every open message of an app, and this many of the last ones with any status. */
+const RECENT_LIMIT = 200;
 
 /** Private messages from learners to the people of an app, and who those people are. */
 @Service()
@@ -26,7 +26,10 @@ export class ReportsService {
 	async send(app: string, context: ReportContext, text: string): Promise<void> {
 		const { sdk, db, uid } = await this._connect();
 
-		await sdk.addDoc(sdk.collection(db, 'edudb_apps', app, 'reports'), {
+		const reports = sdk.collection(db, 'edudb_apps', app, 'reports');
+
+		// the id starts with the uid: the rules know the author from it
+		await sdk.setDoc(sdk.doc(reports, `${uid}_${sdk.doc(reports).id}`), {
 			...context,
 			uid,
 			text,
@@ -46,24 +49,25 @@ export class ReportsService {
 			),
 		);
 
-		// sorted here: a filter and an order together would need an index
-		return this._list(app, snapshot).sort(
-			(a, b) => (b.updatedAt?.toMillis() ?? 0) - (a.updatedAt?.toMillis() ?? 0),
-		);
+		return this._newestFirst(this._list(app, snapshot));
 	}
 
-	/** Every message about the app. Only for its people and the admins. */
+	/** The messages about the app: all the open ones and the last others. Only for its people and the admins. */
 	async ofApp(app: string): Promise<Report[]> {
 		const { sdk, db } = await this._connect();
-		const snapshot = await sdk.getDocs(
-			sdk.query(
-				sdk.collection(db, 'edudb_apps', app, 'reports'),
-				sdk.orderBy('updatedAt', 'desc'),
-				sdk.limit(INBOX_LIMIT),
+		const reports = sdk.collection(db, 'edudb_apps', app, 'reports');
+		// the open ones have their own query, so newer answered ones never push them out
+		const [open, recent] = await Promise.all([
+			sdk.getDocs(sdk.query(reports, sdk.where('status', '==', 'open'))),
+			sdk.getDocs(
+				sdk.query(reports, sdk.orderBy('updatedAt', 'desc'), sdk.limit(RECENT_LIMIT)),
 			),
+		]);
+		const byId = new Map(
+			[...this._list(app, recent), ...this._list(app, open)].map((item) => [item.id, item]),
 		);
 
-		return this._list(app, snapshot);
+		return this._newestFirst([...byId.values()]);
 	}
 
 	/** Follows the answers of one message. Returns how to stop. */
@@ -132,7 +136,7 @@ export class ReportsService {
 		const ref = sdk.doc(db, 'edudb_apps', report.app, 'reports', report.id);
 		const answers = (await sdk.getDocs(sdk.collection(ref, 'messages'))).docs;
 
-		// the report goes last: the rules read it to know who may delete its answers
+		// the report goes last: if something fails, it is still in the list to delete again
 		for (let start = 0; start < answers.length; start += 500) {
 			const batch = sdk.writeBatch(db);
 
@@ -186,6 +190,13 @@ export class ReportsService {
 		const { sdk, db } = await this._connect();
 
 		await sdk.deleteDoc(sdk.doc(db, 'edudb_apps', app, 'people', uid));
+	}
+
+	/** Sorted here: a filter and an order in one query would need an index. */
+	private _newestFirst(reports: Report[]): Report[] {
+		return reports.sort(
+			(a, b) => (b.updatedAt?.toMillis() ?? 0) - (a.updatedAt?.toMillis() ?? 0),
+		);
 	}
 
 	private _list(app: string, snapshot: QuerySnapshot<DocumentData>): Report[] {

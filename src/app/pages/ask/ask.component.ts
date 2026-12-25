@@ -119,7 +119,8 @@ export class AskComponent {
 
 		try {
 			await this._reports.send(app, reportContext(this._asParams(kind)), text);
-			this.draft.update((draft) => ({ ...draft, text: '' }));
+			// what was typed while it was sending stays
+			this.draft.update((draft) => (draft.text.trim() === text ? { ...draft, text: '' } : draft));
 			this.sent.set(true);
 			await this.reload();
 		} catch {

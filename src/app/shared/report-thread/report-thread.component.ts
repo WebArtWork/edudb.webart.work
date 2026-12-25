@@ -111,9 +111,13 @@ export class ReportThreadComponent {
 
 		if (!text || text.length > this.limit) return;
 
+		const key = this._key();
+
 		void this._run(async () => {
 			await this._reports.reply(this.report(), this.writer(), text);
-			this.draft.set({ text: '' });
+			// another report may be open by now, or more was typed: that text stays
+			if (this._key() === key && this.draft().text.trim() === text)
+				this.draft.set({ text: '' });
 		});
 	}
 
@@ -134,6 +138,8 @@ export class ReportThreadComponent {
 
 	private async _run(action: () => Promise<void>) {
 		if (this.busy()) return;
+		const key = this._key();
+
 		this.busy.set(true);
 		this.error.set(false);
 
@@ -141,7 +147,7 @@ export class ReportThreadComponent {
 			await action();
 			this.changed.emit();
 		} catch {
-			this.error.set(true);
+			if (this._key() === key) this.error.set(true);
 		} finally {
 			this.busy.set(false);
 		}
