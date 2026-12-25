@@ -83,7 +83,7 @@ export function reportContext(params: { get(name: string): string | null }): Rep
 	return {
 		kind: REPORT_KINDS.includes(kind) ? kind : 'mistake',
 		lang: read('lang', 8),
-		path: /^\/[A-Za-z0-9/_-]{0,200}$/.test(path) ? path : '',
+		path: /^\/([A-Za-z0-9_-][A-Za-z0-9/_-]{0,199})?$/.test(path) ? path : '',
 		title: read('title', 300),
 		question: read('question', 120),
 	};
