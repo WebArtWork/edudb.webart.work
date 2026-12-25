@@ -216,6 +216,24 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 									Manage universities
 								</a>
 							</li>
+							<li>
+								<a
+									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
+									routerLink="/admin/people"
+									translate
+								>
+									App people
+								</a>
+							</li>
+							<li>
+								<a
+									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
+									routerLink="/inbox"
+									translate
+								>
+									Inbox
+								</a>
+							</li>
 						</ul>
 					}
 					@case ('teacher') {

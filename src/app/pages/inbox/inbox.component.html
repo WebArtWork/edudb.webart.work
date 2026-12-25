@@ -1,0 +1,66 @@
+<div class="directory-page">
+	<h1 class="text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl" translate>Inbox</h1>
+	<p class="mt-4 max-w-[60ch] text-lg text-[var(--c-text-muted)]" translate>
+		Messages from learners about the apps you are responsible for.
+	</p>
+
+	@if (myApps().length) {
+		<div class="mt-8 flex flex-wrap items-end gap-4">
+			<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+				<span translate>App</span>
+				<select
+					class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+					(change)="choose($any($event.target).value)"
+				>
+					@for (item of myApps(); track item.slug) {
+						<option [value]="item.slug" [selected]="item.slug === app()" [translate]="item.name">{{ item.name }}</option>
+					}
+				</select>
+			</label>
+			<label class="flex min-h-11 items-center gap-2 text-sm font-semibold text-[var(--c-text-strong)]">
+				<input type="checkbox" class="theme-focus size-5" [checked]="all()" (change)="all.set($any($event.target).checked)" />
+				<span translate>Show answered and closed</span>
+			</label>
+		</div>
+
+		<div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:items-start">
+			@if (shown().length) {
+				<ul class="grid gap-2">
+					@for (report of shown(); track report.id) {
+						<li>
+							<button
+								type="button"
+								class="theme-interactive theme-focus grid w-full gap-1 rounded-[var(--radius-card)] border bg-[var(--c-bg-secondary)] p-3 text-left hover:border-[var(--c-primary)]"
+								[class]="report.id === selectedId() ? 'border-[var(--c-primary)]' : 'border-[var(--c-border)]'"
+								[attr.aria-pressed]="report.id === selectedId()"
+								(click)="selectedId.set(report.id)"
+							>
+								<span class="flex flex-wrap gap-x-2 text-xs text-[var(--c-text-muted)]">
+									<strong [translate]="kinds[report.kind]">{{ kinds[report.kind] }}</strong>
+									<span [translate]="statuses[report.status]">{{ statuses[report.status] }}</span>
+								</span>
+								<span class="line-clamp-2 break-words text-sm text-[var(--c-text-strong)]">{{ report.text }}</span>
+							</button>
+						</li>
+					}
+				</ul>
+			} @else if (failed()) {
+				<p class="text-[var(--c-text-muted)]" role="alert" translate>Could not load the list. Try again later.</p>
+			} @else if (loading()) {
+				<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
+			} @else {
+				<p class="text-[var(--c-text-muted)]" translate>Nothing is waiting for an answer.</p>
+			}
+			@if (selected(); as report) {
+				<app-report-thread [report]="report" [people]="people()" writer="person" (changed)="load()" />
+			}
+		</div>
+	} @else if (failed()) {
+		<p class="mt-8 text-[var(--c-text-muted)]" role="alert" translate>Could not load the list. Try again later.</p>
+	} @else if (loading()) {
+		<p class="mt-8 text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
+	} @else {
+		<p class="mt-8 max-w-[60ch]" translate>You are not responsible for an app yet. Send this code to an admin to be added:</p>
+		<p class="mt-2"><code class="select-all break-all rounded-lg bg-[var(--c-bg-secondary)] px-3 py-2">{{ uid }}</code></p>
+	}
+</div>

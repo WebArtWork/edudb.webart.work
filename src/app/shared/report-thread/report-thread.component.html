@@ -1,0 +1,100 @@
+<article
+	class="grid gap-4 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4 sm:p-5"
+>
+	<header class="grid gap-1">
+		<p class="flex flex-wrap gap-x-3 text-sm text-[var(--c-text-muted)]">
+			<strong class="text-[var(--c-text-strong)]" [translate]="kinds[report().kind]">{{ kinds[report().kind] }}</strong>
+			<span [translate]="statuses[report().status]">{{ statuses[report().status] }}</span>
+			@if (report().createdAt; as created) {
+				<time [attr.datetime]="created.toDate().toISOString()">{{ created.toDate() | date: 'short' }}</time>
+			}
+		</p>
+		@if (report().title) {
+			<p class="break-words text-sm text-[var(--c-text)]">{{ report().title }}</p>
+		}
+		@if (link()) {
+			<a
+				class="theme-focus justify-self-start text-sm font-semibold text-[var(--c-primary)] underline"
+				[href]="link()"
+				target="_blank"
+				rel="noopener"
+				translate
+				>Open the page in the app</a
+			>
+		}
+		@if (writer() === 'person' && report().question) {
+			<p class="break-all text-xs text-[var(--c-text-muted)]">{{ report().question }} · {{ report().lang }}</p>
+		}
+	</header>
+
+	<ol class="grid gap-3">
+		<li class="whitespace-pre-wrap break-words text-[var(--c-text-strong)]">{{ report().text }}</li>
+		@for (message of messages(); track message.id) {
+			<li class="border-t border-[var(--c-border)] pt-3">
+				<p class="mb-1 flex flex-wrap gap-x-3 text-xs text-[var(--c-text-muted)]">
+					@if (message.from === 'person') {
+						<strong [translate]="author(message)">{{ author(message) }}</strong>
+					} @else if (writer() === 'learner') {
+						<strong translate>You</strong>
+					} @else {
+						<strong translate>Learner</strong>
+					}
+					@if (message.createdAt; as created) {
+						<time [attr.datetime]="created.toDate().toISOString()">{{ created.toDate() | date: 'short' }}</time>
+					}
+				</p>
+				<p class="whitespace-pre-wrap break-words text-[var(--c-text-strong)]">{{ message.text }}</p>
+			</li>
+		}
+	</ol>
+	@if (failed()) {
+		<p class="text-sm text-[var(--c-secondary)]" role="alert" translate>Could not load the answers. Reload the page to try again.</p>
+	}
+
+	<form class="grid gap-2" (submit)="send($event)">
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span [translate]="writer() === 'person' ? 'Your answer' : 'Add to this message'">{{ writer() === 'person' ? 'Your answer' : 'Add to this message' }}</span>
+			<textarea
+				class="theme-focus min-h-20 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 py-2 font-normal"
+				[formField]="replyForm.text"
+			></textarea>
+		</label>
+		@if (draft().text.length > limit) {
+			<p class="text-sm text-[var(--c-secondary)]" role="alert" translate>Messages can be at most 2,000 characters.</p>
+		}
+		<div class="flex flex-wrap gap-2">
+			<button
+				type="submit"
+				class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-[var(--c-primary)] px-5 text-sm font-semibold text-[var(--c-on-primary)] disabled:opacity-60"
+				[disabled]="busy() || !draft().text.trim() || draft().text.length > limit"
+				translate
+			>
+				Send
+			</button>
+			@if (writer() === 'person') {
+				<button
+					type="button"
+					class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
+					[disabled]="busy()"
+					(click)="setStatus(report().status === 'closed' ? 'open' : 'closed')"
+					[translate]="report().status === 'closed' ? 'Open again' : 'Close'"
+				>
+					{{ report().status === 'closed' ? 'Open again' : 'Close' }}
+				</button>
+			} @else {
+				<button
+					type="button"
+					class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
+					[disabled]="busy()"
+					(click)="remove()"
+					[translate]="confirming() ? 'Yes, delete it' : 'Delete'"
+				>
+					{{ confirming() ? 'Yes, delete it' : 'Delete' }}
+				</button>
+			}
+		</div>
+		@if (error()) {
+			<p class="text-sm text-[var(--c-secondary)]" role="alert" translate>Something went wrong. Please try again.</p>
+		}
+	</form>
+</article>

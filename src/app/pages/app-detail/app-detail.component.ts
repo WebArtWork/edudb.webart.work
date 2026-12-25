@@ -47,6 +47,15 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 						>
 							Open {{ app.name }}
 						</a>
+						<p class="mt-4">
+							<a
+								class="theme-focus font-semibold underline"
+								routerLink="/ask"
+								[queryParams]="{ app: app.slug }"
+								translate
+								>Report or ask</a
+							>
+						</p>
 					</div>
 					<div class="detail-photo">
 						<img [ngSrc]="photo" width="576" height="384" alt="" priority />
