@@ -247,6 +247,22 @@ export const apps: EduApp[] = [
 		],
 	},
 	{
+		slug: 'german',
+		name: 'German',
+		url: 'https://german.webart.work',
+		tagline: 'Grammar, words and reading, explained in Ukrainian.',
+		categories: ['german'],
+		desc: 'Grammar, words and reading for school and the НМТ, explained in Ukrainian. Texts with questions and gaps, and words that come back until you remember them. The lessons are drafts until a teacher has checked them.',
+		price: 'Free',
+		platforms: 'Web',
+		features: [
+			'30 lessons, 240 questions and 120 words',
+			'Short and full versions of every lesson',
+			'Reading tasks like in the НМТ',
+			'Practice that follows your rating',
+		],
+	},
+	{
 		slug: 'informatics',
 		name: 'Informatics',
 		url: 'https://informatics.webart.work',
