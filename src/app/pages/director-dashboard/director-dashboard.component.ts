@@ -49,7 +49,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 							Students
 						</dt>
 						<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-							{{ students().length }}
+							{{ studentsLoaded() && !studentsFailed() ? students().length : '—' }}
 						</dd>
 					</div>
 					<div
@@ -62,12 +62,18 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 							Total points
 						</dt>
 						<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-							{{ total() }}
+							{{ studentsLoaded() && !studentsFailed() ? total() : '—' }}
 						</dd>
 					</div>
 				</dl>
 
-				@if (students().length) {
+				@if (studentsFailed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>
+						Could not load students. Reload the page to try again.
+					</p>
+				} @else if (!studentsLoaded()) {
+					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
+				} @else if (students().length) {
 					<ul class="grid max-w-xl gap-2">
 						@for (student of students(); track student.uid; let i = $index) {
 							<li
@@ -82,7 +88,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 							</li>
 						}
 					</ul>
-				} @else if (studentsLoaded()) {
+				} @else {
 					<p class="text-[var(--c-text-muted)]" translate>
 						No students yet. Students pick their school in their profile.
 					</p>
@@ -109,22 +115,32 @@ export class DirectorDashboardComponent {
 
 	protected readonly students = signal<Student[]>([]);
 	protected readonly studentsLoaded = signal(false);
+	protected readonly studentsFailed = signal(false);
 
 	constructor() {
 		void this._schools.load();
 
-		effect(() => {
+		effect((onCleanup) => {
 			const school = this.school();
+			let current = true;
+			onCleanup(() => (current = false));
 
 			this.students.set([]);
 			this.studentsLoaded.set(false);
+			this.studentsFailed.set(false);
 
 			if (school) {
 				void this._schools
 					.students(school.slug)
-					.then((list) => this.students.set(list))
-					.catch(() => this.students.set([]))
-					.finally(() => this.studentsLoaded.set(true));
+					.then((list) => {
+						if (current) this.students.set(list);
+					})
+					.catch(() => {
+						if (current) this.studentsFailed.set(true);
+					})
+					.finally(() => {
+						if (current) this.studentsLoaded.set(true);
+					});
 			}
 		});
 	}

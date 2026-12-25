@@ -16,6 +16,14 @@ export const serverRoutes: ServerRoute[] = [
 		renderMode: RenderMode.Client,
 	},
 	{
+		path: 'admin/people',
+		renderMode: RenderMode.Client,
+	},
+	{
+		path: 'inbox',
+		renderMode: RenderMode.Client,
+	},
+	{
 		path: 'director',
 		renderMode: RenderMode.Client,
 	},

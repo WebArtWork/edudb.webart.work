@@ -50,7 +50,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 								<div class="flex gap-2">
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full bg-[var(--c-primary)] px-4 text-sm font-semibold text-[var(--c-on-primary)] disabled:opacity-60"
+										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-[var(--c-primary)] px-4 text-sm font-semibold text-[var(--c-on-primary)] disabled:opacity-60"
 										[disabled]="busy() === request.uid"
 										(click)="approve(request)"
 										translate
@@ -59,7 +59,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 									</button>
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
+										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
 										[disabled]="busy() === request.uid"
 										(click)="ignore(request)"
 										translate
@@ -122,6 +122,10 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 						</li>
 					}
 				</ul>
+			} @else if (teachers.failed()) {
+				<p class="text-[var(--c-text-muted)]" role="alert" translate>
+					Could not load the list. Try again later.
+				</p>
 			} @else if (teachers.loaded()) {
 				<p class="text-[var(--c-text-muted)]" translate>No teachers yet.</p>
 			} @else {

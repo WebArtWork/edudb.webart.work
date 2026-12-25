@@ -25,7 +25,7 @@ import { environment } from '../../../environments/environment';
 					@for (option of themes; track option.mode) {
 						<button
 							type="button"
-							class="theme-interactive theme-focus inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
+							class="theme-interactive theme-focus inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
 							[class]="
 								mode() === option.mode
 									? 'border-[var(--c-primary)] bg-[var(--c-primary)] text-[var(--c-on-primary)]'
@@ -51,7 +51,7 @@ import { environment } from '../../../environments/environment';
 					@for (language of languages; track language.code) {
 						<button
 							type="button"
-							class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold"
+							class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold"
 							[class]="
 								active() === language.code
 									? 'border-[var(--c-primary)] bg-[var(--c-primary)] text-[var(--c-on-primary)]'

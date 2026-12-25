@@ -163,7 +163,7 @@ const EMPTY: School = { slug: '', name: '', city: '', description: '' };
 								</a>
 								<button
 									type="button"
-									class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
+									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
 									(click)="edit(school)"
 									translate
 								>
@@ -172,7 +172,7 @@ const EMPTY: School = { slug: '', name: '', city: '', description: '' };
 								@if (confirming() === school.slug) {
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full bg-red-600 px-4 text-sm font-semibold text-white"
+										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-red-600 px-4 text-sm font-semibold text-white"
 										(click)="remove(school)"
 										translate
 									>
@@ -181,7 +181,7 @@ const EMPTY: School = { slug: '', name: '', city: '', description: '' };
 								} @else {
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-red-600"
+										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-red-600"
 										(click)="confirming.set(school.slug)"
 										translate
 									>
@@ -192,6 +192,10 @@ const EMPTY: School = { slug: '', name: '', city: '', description: '' };
 						</li>
 					}
 				</ul>
+			} @else if (schools.failed()) {
+				<p class="text-[var(--c-text-muted)]" role="alert" translate>
+					Could not load the list. Try again later.
+				</p>
 			} @else if (schools.loaded()) {
 				<p class="text-[var(--c-text-muted)]" translate>No schools yet.</p>
 			} @else {

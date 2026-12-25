@@ -245,7 +245,7 @@ const split = (text: string): string[] =>
 										<li>
 											<button
 												type="button"
-												class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold"
+												class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold"
 												[class]="
 													lessonsChosen().includes(lesson.slug)
 														? 'border-[var(--c-primary)] bg-[var(--c-primary)] text-[var(--c-on-primary)]'
@@ -294,7 +294,7 @@ const split = (text: string): string[] =>
 									<li>
 										<button
 											type="button"
-											class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-semibold"
+												class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold"
 											[class]="
 												chosen().includes(hobby)
 													? 'border-[var(--c-primary)] bg-[var(--c-primary)] text-[var(--c-on-primary)]'
@@ -340,7 +340,8 @@ const split = (text: string): string[] =>
 					@if (step() > 1) {
 						<button
 							type="button"
-							class="theme-interactive theme-focus inline-flex min-h-12 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
+							class="theme-interactive theme-focus inline-flex min-h-12 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
+							[disabled]="saving()"
 							(click)="back()"
 							translate
 						>

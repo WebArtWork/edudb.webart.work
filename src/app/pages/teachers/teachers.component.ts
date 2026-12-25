@@ -6,7 +6,7 @@ import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-
 import { TeacherCardComponent } from '../../components/teacher-card/teacher-card.component';
 import { apps, categories } from '../../feature/edudb/edudb.data';
 import { hueOf, initials } from '../../feature/edudb/edudb.queries';
-import { TeachersService } from '../../feature/teachers/teachers.service';
+import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 /** `/teachers` is the list; `/teachers#<slug>` is one teacher (teachers are Firestore documents). */
 @Component({
@@ -103,6 +103,10 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 							<app-tag-links [items]="appLinks()" />
 						}
 					</article>
+				} @else if (teachers.failed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>
+						Could not load the list. Try again later.
+					</p>
 				} @else if (teachers.loaded()) {
 					<h1 class="text-3xl font-bold text-[var(--c-text-strong)]" translate>
 						Teacher not found
@@ -113,7 +117,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 						>
 					</p>
 				} @else {
-					<p class="text-[var(--c-text-muted)]" translate>Loading...</p>
+					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
 				}
 			} @else {
 				<h1
@@ -145,7 +149,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 	`,
 })
 export class TeachersComponent {
-	protected readonly teachers = inject(TeachersService);
+	protected readonly teachers = inject(PublicTeachersService);
 	protected readonly slug = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
 
 	protected readonly teacher = computed(() => {

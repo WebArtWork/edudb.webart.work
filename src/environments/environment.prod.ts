@@ -20,6 +20,8 @@ export const environment: {
 	 * reCAPTCHA Enterprise site key of Firebase App Check for this site. Empty until it is created in the
 	 * Firebase console (App Check, Apps); while empty, App Check is not started. The public key is safe to ship.
 	 */
+	/** Demo mode: the public pages show sample teachers and schools. Accounts and admin pages stay real. */
+	demo: boolean;
 	appCheck: { siteKey: string };
 	/** The Gemini model the founder chat calls through Firebase AI Logic. */
 	aiModel: string;
@@ -41,6 +43,7 @@ export const environment: {
 	},
 	defaultLanguage: 'en',
 	initialLanguage: 'ua',
+	demo: true,
 	appCheck: { siteKey: '6LdFukwuAAAAAK3lDz5fp8S-vzp20WBWpwqmB2_5' },
 	aiModel: 'gemini-3.5-flash-lite',
 	adminEmails: ['ceo@webart.work'],

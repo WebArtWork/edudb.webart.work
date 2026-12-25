@@ -216,6 +216,24 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 									Manage universities
 								</a>
 							</li>
+							<li>
+								<a
+									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
+									routerLink="/admin/people"
+									translate
+								>
+									App people
+								</a>
+							</li>
+							<li>
+								<a
+									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
+									routerLink="/inbox"
+									translate
+								>
+									Inbox
+								</a>
+							</li>
 						</ul>
 					}
 					@case ('teacher') {
@@ -343,6 +361,10 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 					</div>
 					<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>
 						Your name and photo will show on the page of your school.
+					</p>
+				} @else if (schools.failed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>
+						Could not load the list. Try again later.
 					</p>
 				} @else if (schools.loaded()) {
 					<p class="text-[var(--c-text-muted)]" translate>No schools yet.</p>
