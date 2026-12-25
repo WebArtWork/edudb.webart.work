@@ -231,6 +231,22 @@ export const apps: EduApp[] = [
 		],
 	},
 	{
+		slug: 'astronomy',
+		name: 'Astronomy',
+		url: 'https://astronomy.webart.work',
+		tagline: 'From the night sky to the Big Bang.',
+		categories: ['astronomy'],
+		desc: 'Astronomy for grade 11 of the Ukrainian school: the sky and time, planets, stars, galaxies and the Universe, with problems that get new numbers every time. The lessons are drafts until a teacher has checked them.',
+		price: 'Free',
+		platforms: 'Web',
+		features: [
+			'30 lessons and 240 questions',
+			'Short and full versions of every lesson',
+			'Endless problems on orbits, distances and telescopes',
+			'Practice that follows your rating',
+		],
+	},
+	{
 		slug: 'english',
 		name: 'English',
 		url: 'https://english.webart.work',
