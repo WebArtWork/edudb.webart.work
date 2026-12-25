@@ -10,6 +10,7 @@ import { provideNgxUi, provideStartup } from '@wawjs/ngx-ui';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { companyProfile } from './feature/company/company.data';
+import { deviceLanguage } from './feature/i18n/device-language';
 
 export const appConfig: ApplicationConfig = {
 	providers: [
@@ -48,8 +49,8 @@ export const appConfig: ApplicationConfig = {
 		provideClientHydration(withEventReplay()),
 		provideTranslate({
 			defaultLanguage: environment.defaultLanguage,
-			// Ukrainian until the visitor picks another language (a saved choice wins over the detector).
-			detectLanguage: [() => environment.initialLanguage],
+			// a saved choice wins over the detector
+			detectLanguage: [deviceLanguage],
 			languages: environment.languages,
 			folder: '/i18n/',
 		}),

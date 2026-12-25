@@ -63,8 +63,11 @@
 					try {
 						// ngx-translate saves the language through the ngx-core store, which prefixes keys
 						// with 'waStore' by default (provideNgxCore({ store: { prefix } })).
-						// no saved choice means Ukrainian (environment.initialLanguage), while the prerendered text is English
-						var language = localStorage.getItem('waStoretranslate.language') || 'ua';
+						// no saved choice: the same rule as deviceLanguage(), while the prerendered text is English
+						var device = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+						var language =
+							localStorage.getItem('waStoretranslate.language') ||
+							(!device || /^uk\b/i.test(device) ? 'ua' : 'en');
 						var base = root.getAttribute('data-startup-language');
 						show = !!language && !!base && language !== base;
 					} catch (e) {}
