@@ -13,7 +13,7 @@ import {
 import { INITIAL_AI_PROFILES } from './feature/chat/ai-profiles';
 import { companyProfile } from './feature/company/company.data';
 
-function publicRouteMeta(path: string) {
+function routeMeta(path: string) {
 	const filename = path.slice(1).replaceAll('/', '-') || 'home';
 
 	return {
@@ -25,7 +25,7 @@ function publicRouteMeta(path: string) {
 const notFoundRoute = {
 	data: {
 		meta: {
-			...publicRouteMeta('/404'),
+			...routeMeta('/404'),
 			title: 'Page not found',
 			robots: 'noindex, nofollow',
 		},
@@ -37,7 +37,7 @@ const notFoundRoute = {
 /** Route metadata for a page: a clean title and description, with its own preview image. */
 const page = (path: string, title: string, description: string, slug?: string) => ({
 	slug,
-	meta: { ...publicRouteMeta(path), title, description },
+	meta: { ...routeMeta(path), title, description },
 });
 
 export const routes: Routes = [
@@ -46,7 +46,7 @@ export const routes: Routes = [
 		pathMatch: 'full',
 		data: {
 			meta: {
-				...publicRouteMeta('/'),
+				...routeMeta('/'),
 				titleSuffix: '',
 			},
 		},
@@ -121,17 +121,11 @@ export const routes: Routes = [
 	},
 	{
 		path: 'ranking-rules',
-		data: {
-			meta: {
-				...page(
-					'/ranking-rules',
-					'Ranking rules',
-					'How EduDB compares learners across very different apps: app ratings, share of players and app size.',
-				).meta,
-				// shares the ranking preview image
-				image: buildAbsoluteUrl(companyProfile.siteUrl, '/social/rankings.jpg'),
-			},
-		},
+		data: page(
+			'/ranking-rules',
+			'Ranking rules',
+			'How EduDB compares learners across very different apps: app ratings, share of players and app size.',
+		),
 		loadComponent: () =>
 			import('./pages/ranking-rules/ranking-rules.component').then(
 				(m) => m.RankingRulesComponent,
@@ -142,7 +136,7 @@ export const routes: Routes = [
 		canActivate: [adminGuard],
 		data: {
 			meta: {
-				...buildRouteMeta(companyProfile, '/admin/access'),
+				...routeMeta('/admin/access'),
 				title: 'Access',
 				robots: 'noindex, nofollow',
 			},
@@ -157,7 +151,7 @@ export const routes: Routes = [
 		canActivate: [adminGuard],
 		data: {
 			meta: {
-				...buildRouteMeta(companyProfile, '/admin/schools'),
+				...routeMeta('/admin/schools'),
 				title: 'Manage schools',
 				robots: 'noindex, nofollow',
 			},
@@ -172,7 +166,7 @@ export const routes: Routes = [
 		canActivate: [adminGuard],
 		data: {
 			meta: {
-				...buildRouteMeta(companyProfile, '/admin/universities'),
+				...routeMeta('/admin/universities'),
 				title: 'Manage universities',
 				robots: 'noindex, nofollow',
 			},
@@ -188,7 +182,7 @@ export const routes: Routes = [
 		canActivate: [directorGuard],
 		data: {
 			meta: {
-				...buildRouteMeta(companyProfile, '/director'),
+				...routeMeta('/director'),
 				title: 'Director dashboard',
 				robots: 'noindex, nofollow',
 			},
@@ -204,7 +198,7 @@ export const routes: Routes = [
 		canActivate: [teacherGuard],
 		data: {
 			meta: {
-				...buildRouteMeta(companyProfile, '/teacher'),
+				...routeMeta('/teacher'),
 				title: 'Teacher dashboard',
 				robots: 'noindex, nofollow',
 			},
@@ -220,7 +214,7 @@ export const routes: Routes = [
 		data: {
 			profileId: id,
 			meta: {
-				...publicRouteMeta(`/chat/${id}`),
+				...routeMeta(`/chat/${id}`),
 				title: `Chat with ${name}`,
 				description: `Ask ${name}, an EduDB co-founder, about EduDB.`,
 				robots: 'noindex, nofollow',
@@ -230,7 +224,7 @@ export const routes: Routes = [
 	})),
 	{
 		path: 'chat/:profileId',
-		data: { meta: { ...publicRouteMeta('/chat'), title: 'Chat', robots: 'noindex, nofollow' } },
+		data: { meta: { ...routeMeta('/chat'), title: 'Chat', robots: 'noindex, nofollow' } },
 		loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent),
 	},
 	{
@@ -238,7 +232,7 @@ export const routes: Routes = [
 		canActivate: [guestGuard],
 		data: {
 			meta: {
-				...publicRouteMeta('/sign'),
+				...routeMeta('/sign'),
 				title: 'Sign in',
 				description: 'Sign in to EduDB with your Google account.',
 				robots: 'noindex, nofollow',
@@ -251,7 +245,7 @@ export const routes: Routes = [
 		canActivate: [authGuard, notOnboardedGuard],
 		data: {
 			meta: {
-				...buildRouteMeta(companyProfile, '/onboarding'),
+				...routeMeta('/onboarding'),
 				title: 'Welcome',
 				description: 'Tell us a bit about yourself.',
 				robots: 'noindex, nofollow',
@@ -265,7 +259,7 @@ export const routes: Routes = [
 		canActivate: [authGuard, onboardedGuard],
 		data: {
 			meta: {
-				...buildRouteMeta(companyProfile, '/profile'),
+				...routeMeta('/profile'),
 				title: 'Your profile',
 				description: 'Your EduDB profile: account, points and ranking.',
 				robots: 'noindex, nofollow',
