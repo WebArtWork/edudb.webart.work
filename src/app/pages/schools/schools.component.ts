@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import type { Student } from '../../feature/edudb/edudb.models';
 import { hueOf } from '../../feature/edudb/edudb.queries';
-import { SchoolsService } from '../../feature/schools/schools.service';
+import { PublicSchoolsService } from '../../feature/schools/public-schools.service';
 
 /** `/schools` is the list; `/schools#<slug>` is one school with its rating (Firestore documents). */
 @Component({
@@ -230,7 +230,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 	`,
 })
 export class SchoolsComponent {
-	protected readonly schools = inject(SchoolsService);
+	protected readonly schools = inject(PublicSchoolsService);
 	protected readonly slug = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
 
 	protected readonly students = signal<Student[]>([]);

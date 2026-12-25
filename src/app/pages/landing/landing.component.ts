@@ -9,7 +9,7 @@ import { TeacherCardComponent } from '../../components/teacher-card/teacher-card
 import { apps } from '../../feature/edudb/edudb.data';
 import { categoriesByGroup, categoryGroups } from '../../feature/edudb/edudb.queries';
 import { FOUNDER_ROLES, INITIAL_AI_PROFILES } from '../../feature/chat/ai-profiles';
-import { TeachersService } from '../../feature/teachers/teachers.service';
+import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
 	imports: [
@@ -28,7 +28,7 @@ export class LandingComponent {
 		label: categoryGroups[key],
 		categories: categoriesByGroup(key),
 	}));
-	protected readonly teachers = inject(TeachersService);
+	protected readonly teachers = inject(PublicTeachersService);
 	protected readonly featuredTeachers = computed(() => this.teachers.teachers().slice(0, 3));
 	protected readonly featuredApps = apps.slice(0, 3);
 	protected readonly allAppSlugs = apps.map((app) => app.slug);

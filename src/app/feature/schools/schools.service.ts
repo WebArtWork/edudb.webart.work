@@ -1,6 +1,4 @@
 import { inject, Service, signal } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { demoSchools, demoStudents } from '../edudb/demo.data';
 import type { School, Student } from '../edudb/edudb.models';
 import { freeSlug } from '../edudb/slug';
 import { FirebaseService } from '../firebase/firebase.service';
@@ -85,8 +83,6 @@ export class SchoolsService {
 
 	/** The people who chose the school, best first. Points are written by the apps. */
 	async students(slug: string): Promise<Student[]> {
-		if (environment.demo) return demoStudents(slug);
-
 		const db = await this._firebase.firestore();
 
 		if (!db) return [];
@@ -138,15 +134,6 @@ export class SchoolsService {
 	}
 
 	private async _fetch(): Promise<void> {
-		// demo mode: sample schools, nothing is read from Firestore
-		if (environment.demo) {
-			this.schools.set(demoSchools);
-			this.failed.set(false);
-			this.loaded.set(true);
-
-			return;
-		}
-
 		const db = await this._firebase.firestore();
 
 		if (!db) return;

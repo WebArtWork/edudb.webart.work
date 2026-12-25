@@ -5,7 +5,7 @@ import { TranslateDirective } from '@wawjs/ngx-translate';
 import { subjectPhoto } from '../../feature/edudb/edudb.media';
 import type { Category } from '../../feature/edudb/edudb.data';
 import { appsOfCategory, teachersOfCategory } from '../../feature/edudb/edudb.queries';
-import { TeachersService } from '../../feature/teachers/teachers.service';
+import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
 	selector: 'app-category-card',
@@ -56,7 +56,7 @@ export class CategoryCardComponent {
 	protected readonly photo = computed(() => subjectPhoto(this.category().slug));
 
 	protected readonly appCount = computed(() => appsOfCategory(this.category()).length);
-	private readonly _teachers = inject(TeachersService);
+	private readonly _teachers = inject(PublicTeachersService);
 	protected readonly teacherCount = computed(
 		() => teachersOfCategory(this._teachers.teachers(), this.category()).length,
 	);

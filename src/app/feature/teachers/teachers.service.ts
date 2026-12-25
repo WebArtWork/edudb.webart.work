@@ -1,7 +1,5 @@
 import { inject, Service, signal } from '@angular/core';
-import { environment } from '../../../environments/environment';
 import type { Teacher } from '../edudb/edudb.data';
-import { demoTeachers } from '../edudb/demo.data';
 import { FirebaseService } from '../firebase/firebase.service';
 
 /** The teachers (Firestore: edudb_teachers). Read once and kept; they only exist in the browser. */
@@ -29,15 +27,6 @@ export class TeachersService {
 	}
 
 	private async _fetch(): Promise<void> {
-		// demo mode: sample teachers, nothing is read from Firestore
-		if (environment.demo) {
-			this.teachers.set(demoTeachers);
-			this.failed.set(false);
-			this.loaded.set(true);
-
-			return;
-		}
-
 		const db = await this._firebase.firestore();
 
 		if (!db) return;

@@ -12,7 +12,7 @@ import {
 	teachersOfCategory,
 } from '../../feature/edudb/edudb.queries';
 import { subjectPhoto } from '../../feature/edudb/edudb.media';
-import { TeachersService } from '../../feature/teachers/teachers.service';
+import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
 	imports: [
@@ -131,7 +131,7 @@ export class CategoryComponent {
 	protected readonly category = getCategory(inject(ActivatedRoute).snapshot.data['slug']);
 	protected readonly photo = this.category ? subjectPhoto(this.category.slug) : '';
 	protected readonly apps = this.category ? appsOfCategory(this.category) : [];
-	protected readonly teacherDirectory = inject(TeachersService);
+	protected readonly teacherDirectory = inject(PublicTeachersService);
 	protected readonly teachers = computed(() => {
 		const category = this.category;
 

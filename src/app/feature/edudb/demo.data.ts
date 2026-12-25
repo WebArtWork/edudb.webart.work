@@ -1,5 +1,5 @@
 import type { Teacher } from './edudb.data';
-import type { School, Student, University } from './edudb.models';
+import type { School, Student } from './edudb.models';
 
 /**
  * Sample teachers, schools and students for demo mode (`environment.demo`). The people are made up. Real
@@ -250,12 +250,3 @@ export function demoStudents(slug: string): Student[] {
 		};
 	}).sort((a, b) => b.points - a.points || a.displayName.localeCompare(b.displayName));
 }
-
-export const demoUniversities: University[] = [
-	{ slug: 'knu-kyiv', name: 'Taras Shevchenko National University', city: 'Kyiv' },
-	{ slug: 'lpnu-lviv', name: 'Lviv Polytechnic National University', city: 'Lviv' },
-	{ slug: 'kpi-kyiv', name: 'Igor Sikorsky Kyiv Polytechnic Institute', city: 'Kyiv' },
-	{ slug: 'onu-odesa', name: 'Odesa I. I. Mechnikov National University', city: 'Odesa' },
-	{ slug: 'khnu-kharkiv', name: 'V. N. Karazin Kharkiv National University', city: 'Kharkiv' },
-	{ slug: 'knpu-kamianets', name: 'Ivan Ohiienko Kamianets-Podilskyi National University', city: 'Kamianets-Podilskyi' },
-].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));

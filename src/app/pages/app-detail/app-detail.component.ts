@@ -7,7 +7,7 @@ import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-
 import { categories } from '../../feature/edudb/edudb.data';
 import { appPhoto } from '../../feature/edudb/edudb.media';
 import { getApp, teachersOfApp } from '../../feature/edudb/edudb.queries';
-import { TeachersService } from '../../feature/teachers/teachers.service';
+import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
 	imports: [
@@ -170,7 +170,7 @@ export class AppDetailComponent {
 	protected readonly categoryLinks: TagLink[] = categories
 		.filter((category) => this.app?.categories.includes(category.slug))
 		.map((category) => ({ label: category.name, path: `/categories/${category.slug}` }));
-	protected readonly teacherDirectory = inject(TeachersService);
+	protected readonly teacherDirectory = inject(PublicTeachersService);
 	protected readonly teacherLinks = computed<TagLink[]>(() =>
 		(this.app ? teachersOfApp(this.teacherDirectory.teachers(), this.app) : []).map((teacher) => ({
 			label: teacher.name,
