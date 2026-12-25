@@ -177,6 +177,43 @@ export const routes: Routes = [
 			),
 	},
 	{
+		path: 'admin/people',
+		canActivate: [adminGuard],
+		data: {
+			meta: {
+				...routeMeta('/admin/people'),
+				title: 'App people',
+				robots: 'noindex, nofollow',
+			},
+		},
+		loadComponent: () =>
+			import('./pages/admin-people/admin-people.component').then(
+				(m) => m.AdminPeopleComponent,
+			),
+	},
+	{
+		// the messages of learners, for the people responsible for an app
+		path: 'inbox',
+		canActivate: [authGuard],
+		data: {
+			meta: { ...routeMeta('/inbox'), title: 'Inbox', robots: 'noindex, nofollow' },
+		},
+		loadComponent: () => import('./pages/inbox/inbox.component').then((m) => m.InboxComponent),
+	},
+	{
+		// opened by the "Report or ask" link of an app, with the lesson in the query
+		path: 'ask',
+		data: {
+			meta: {
+				...routeMeta('/ask'),
+				title: 'Report or ask',
+				description: 'Write to the people who make an EduDB app.',
+				robots: 'noindex, nofollow',
+			},
+		},
+		loadComponent: () => import('./pages/ask/ask.component').then((m) => m.AskComponent),
+	},
+	{
 		// the school director role: everything under /director
 		path: 'director',
 		canActivate: [directorGuard],

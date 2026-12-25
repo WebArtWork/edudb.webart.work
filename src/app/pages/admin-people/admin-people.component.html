@@ -1,0 +1,112 @@
+<div class="directory-page">
+	<p class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--c-primary)]" translate>Admin</p>
+	<h1 class="mt-2 text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl" translate>App people</h1>
+	<p class="mt-4 max-w-[60ch] text-lg text-[var(--c-text-muted)]" translate>
+		They read and answer the messages of learners about the app. Their name and photo are public.
+	</p>
+
+	<label class="mt-8 grid max-w-xl gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+		<span translate>App</span>
+		<select
+			class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+			[disabled]="busy()"
+			(change)="choose($any($event.target).value)"
+		>
+			@for (item of apps; track item.slug) {
+				<option [value]="item.slug" [selected]="item.slug === app()" [translate]="item.name">{{ item.name }}</option>
+			}
+		</select>
+	</label>
+
+	@if (people().length) {
+		<ul class="mt-6 grid max-w-xl gap-3">
+			@for (person of people(); track person.uid) {
+				<li class="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4">
+					<div>
+						<p class="font-semibold text-[var(--c-text-strong)]">{{ person.name }}</p>
+						<p class="text-sm text-[var(--c-text-muted)]" [translate]="roleLabels[person.role]">{{ roleLabels[person.role] }}</p>
+					</div>
+					<div class="flex gap-2">
+						<button
+							type="button"
+							class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
+							[disabled]="busy()"
+							(click)="edit(person)"
+							translate
+						>
+							Edit
+						</button>
+						<button
+							type="button"
+							class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
+							[disabled]="busy()"
+							(click)="remove(person)"
+							translate
+						>
+							Remove
+						</button>
+					</div>
+				</li>
+			}
+		</ul>
+	} @else if (failed()) {
+		<p class="mt-6 text-[var(--c-text-muted)]" role="alert" translate>Could not load the list. Try again later.</p>
+	} @else if (loaded()) {
+		<p class="mt-6 text-[var(--c-text-muted)]" translate>Nobody yet. Until somebody is added, only an admin sees the messages.</p>
+	} @else {
+		<p class="mt-6 text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
+	}
+
+	<h2 class="mb-4 mt-10 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]" translate>Add or change a person</h2>
+	<form class="grid max-w-xl gap-4" (submit)="save($event)">
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span translate>Code of the person</span>
+			<input
+				class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+				[formField]="personForm.uid"
+				autocomplete="off"
+			/>
+			<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>The person signs in, opens /inbox and sends you the code from there.</span>
+		</label>
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span translate>Name of the person</span>
+			<input
+				class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+				[formField]="personForm.name"
+				autocomplete="off"
+			/>
+		</label>
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span translate>Photo address (optional)</span>
+			<input
+				type="url"
+				class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+				[formField]="personForm.photoUrl"
+				placeholder="https://"
+				autocomplete="off"
+			/>
+		</label>
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span translate>Role</span>
+			<select
+				class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+				[formField]="personForm.role"
+			>
+				@for (role of roles; track role) {
+					<option [value]="role" [translate]="roleLabels[role]">{{ roleLabels[role] }}</option>
+				}
+			</select>
+		</label>
+		<button
+			type="submit"
+			class="theme-interactive theme-focus inline-flex min-h-11 items-center justify-self-start rounded-full bg-[var(--c-primary)] px-5 text-sm font-semibold text-[var(--c-on-primary)] disabled:opacity-60"
+			[disabled]="busy() || !valid()"
+			translate
+		>
+			Save
+		</button>
+		@if (error()) {
+			<p class="text-sm text-[var(--c-secondary)]" role="alert" translate>Something went wrong. Please try again.</p>
+		}
+	</form>
+</div>

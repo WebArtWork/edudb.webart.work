@@ -1,0 +1,110 @@
+<div class="directory-page">
+	<h1 class="text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl" translate>
+		Report or ask
+	</h1>
+	<p class="mt-4 max-w-[60ch] text-lg text-[var(--c-text-muted)]" translate>
+		Write to the people who make the app. Only you, they and the EduDB admin can read it.
+	</p>
+
+	<form class="mt-8 grid max-w-xl gap-4" (submit)="send($event)">
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span translate>App</span>
+			<select
+				class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+				[formField]="askForm.app"
+			>
+				<option value="" translate>Choose an app</option>
+				@for (item of apps; track item.slug) {
+					<option [value]="item.slug" [translate]="item.name">{{ item.name }}</option>
+				}
+			</select>
+		</label>
+		@if (context().title) {
+			<p class="break-words rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-3 py-2.5 text-sm text-[var(--c-text)]">
+				<span class="block font-semibold text-[var(--c-text-strong)]" translate>About</span>
+				{{ context().title }}
+			</p>
+		}
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span translate>What is it?</span>
+			<select
+				class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+				[formField]="askForm.kind"
+			>
+				@for (kind of kinds; track kind) {
+					<option [value]="kind" [translate]="kindLabels[kind]">{{ kindLabels[kind] }}</option>
+				}
+			</select>
+		</label>
+		<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
+			<span translate>Your message</span>
+			<textarea
+				class="theme-focus min-h-32 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 py-2 font-normal"
+				[formField]="askForm.text"
+			></textarea>
+			<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
+				Please do not write your phone number, address or passwords.
+			</span>
+		</label>
+		@if (draft().text.length > limit) {
+			<p class="text-sm text-[var(--c-secondary)]" role="alert" translate>Messages can be at most 2,000 characters.</p>
+		}
+		@if (user()) {
+			<button
+				type="submit"
+				class="theme-interactive theme-focus inline-flex min-h-12 items-center justify-self-start rounded-full bg-[var(--c-primary)] px-6 font-bold text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)] disabled:opacity-60"
+				[disabled]="busy() || !app() || !draft().text.trim() || draft().text.length > limit"
+				translate
+			>
+				Send
+			</button>
+		} @else if (user() === null) {
+			<p class="text-sm text-[var(--c-text)]" translate>Sign in to send it and to see the answer. Your message stays here.</p>
+			<button
+				type="button"
+				class="theme-interactive theme-focus inline-flex min-h-12 items-center justify-self-start rounded-full bg-[var(--c-primary)] px-6 font-bold text-[var(--c-on-primary)] hover:bg-[var(--c-primary-hover)]"
+				(click)="signIn()"
+				translate
+			>
+				Sign in with Google
+			</button>
+		}
+		@if (signInFailed()) {
+			<p class="text-sm text-[var(--c-secondary)]" role="alert" translate>Could not sign in. Please try again.</p>
+		}
+		@if (sent()) {
+			<p class="font-semibold text-[var(--c-text-strong)]" role="status" translate>Sent. The answer will be on this page.</p>
+		}
+		@if (error()) {
+			<p class="text-sm text-[var(--c-secondary)]" role="alert" translate>Something went wrong. Please try again.</p>
+		}
+	</form>
+
+	@if (people().length) {
+		<h2 class="mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]" translate>Who reads it</h2>
+		<ul class="flex flex-wrap gap-3">
+			@for (person of people(); track person.uid) {
+				<li class="flex items-center gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 py-3">
+					@if (person.photoUrl) {
+						<img [src]="person.photoUrl" alt="" width="40" height="40" class="size-10 rounded-full object-cover" referrerpolicy="no-referrer" />
+					}
+					<div>
+						<p class="font-semibold text-[var(--c-text-strong)]">{{ person.name }}</p>
+						<p class="text-sm text-[var(--c-text-muted)]" [translate]="roleLabels[person.role]">{{ roleLabels[person.role] }}</p>
+					</div>
+				</li>
+			}
+		</ul>
+	}
+
+	@if (mine().length) {
+		<h2 class="mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]" translate>Your messages</h2>
+		<div class="grid max-w-3xl gap-4">
+			@for (report of mine(); track report.id) {
+				<app-report-thread [report]="report" [people]="people()" writer="learner" (changed)="reload()" />
+			}
+		</div>
+	} @else if (listFailed()) {
+		<p class="mt-8 text-sm text-[var(--c-secondary)]" role="alert" translate>Could not load your messages. Reload the page to try again.</p>
+	}
+</div>
