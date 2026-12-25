@@ -59,6 +59,10 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 				<p class="mt-3 text-sm text-[var(--c-text-muted)]" translate>
 					Editing your page is coming soon.
 				</p>
+			} @else if (teachers.failed()) {
+				<p class="text-[var(--c-text-muted)]" role="alert" translate>
+					Could not load the list. Try again later.
+				</p>
 			} @else if (teachers.loaded()) {
 				<p class="text-[var(--c-text-muted)]" translate>Your teacher page was not found.</p>
 			} @else {

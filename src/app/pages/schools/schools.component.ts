@@ -55,7 +55,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 									Students
 								</dt>
 								<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-									{{ students().length }}
+									{{ studentsLoaded() && !studentsFailed() ? students().length : '—' }}
 								</dd>
 							</div>
 							<div
@@ -68,12 +68,18 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 									Total points
 								</dt>
 								<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-									{{ total() }}
+									{{ studentsLoaded() && !studentsFailed() ? total() : '—' }}
 								</dd>
 							</div>
 						</dl>
 
-						@if (students().length) {
+						@if (studentsFailed()) {
+							<p class="text-[var(--c-text-muted)]" role="alert" translate>
+								Could not load the list. Try again later.
+							</p>
+						} @else if (!studentsLoaded()) {
+							<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
+						} @else if (students().length) {
 							<div
 								class="overflow-x-auto rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)]"
 							>
@@ -156,7 +162,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 									</tbody>
 								</table>
 							</div>
-						} @else if (studentsLoaded()) {
+						} @else {
 							<p class="text-[var(--c-text-muted)]" translate>
 								No students yet. Students pick their school in their profile.
 							</p>
@@ -165,6 +171,10 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 							Points come from the apps and are added to the school rating.
 						</p>
 					</article>
+				} @else if (schools.failed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>
+						Could not load the list. Try again later.
+					</p>
 				} @else if (schools.loaded()) {
 					<h1 class="text-3xl font-bold text-[var(--c-text-strong)]" translate>
 						School not found
@@ -175,7 +185,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 						>
 					</p>
 				} @else {
-					<p class="text-[var(--c-text-muted)]" translate>Loading...</p>
+					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
 				}
 			} @else {
 				<h1
@@ -225,6 +235,7 @@ export class SchoolsComponent {
 
 	protected readonly students = signal<Student[]>([]);
 	protected readonly studentsLoaded = signal(false);
+	protected readonly studentsFailed = signal(false);
 	protected readonly school = computed(() => {
 		const slug = this.slug();
 
@@ -237,18 +248,28 @@ export class SchoolsComponent {
 	constructor() {
 		void this.schools.load();
 
-		effect(() => {
+		effect((onCleanup) => {
 			const school = this.school();
+			let current = true;
+			onCleanup(() => { current = false; });
 
 			this.students.set([]);
 			this.studentsLoaded.set(false);
+			this.studentsFailed.set(false);
 
 			if (school) {
 				void this.schools
 					.students(school.slug)
-					.then((list) => this.students.set(list))
-					.catch(() => this.students.set([]))
-					.finally(() => this.studentsLoaded.set(true));
+					.then((list) => {
+						if (!current) return;
+						this.students.set(list);
+						this.studentsLoaded.set(true);
+					})
+					.catch(() => {
+						if (!current) return;
+						this.studentsFailed.set(true);
+						this.studentsLoaded.set(true);
+					});
 			}
 		});
 	}

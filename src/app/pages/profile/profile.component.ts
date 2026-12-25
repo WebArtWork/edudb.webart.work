@@ -344,6 +344,10 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 					<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>
 						Your name and photo will show on the page of your school.
 					</p>
+				} @else if (schools.failed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>
+						Could not load the list. Try again later.
+					</p>
 				} @else if (schools.loaded()) {
 					<p class="text-[var(--c-text-muted)]" translate>No schools yet.</p>
 				} @else {

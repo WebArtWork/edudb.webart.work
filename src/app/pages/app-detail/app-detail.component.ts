@@ -136,10 +136,14 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 				</h2>
 				@if (teacherLinks().length) {
 					<app-tag-links [items]="teacherLinks()" />
-				} @else {
+				} @else if (teacherDirectory.failed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>Teachers couldn’t be loaded.</p>
+				} @else if (teacherDirectory.loaded()) {
 					<p class="text-[var(--c-text-muted)]" translate>
 						No teacher recommends this app yet.
 					</p>
+				} @else {
+					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading teachers…</p>
 				}
 			</article>
 		}
@@ -157,12 +161,16 @@ export class AppDetailComponent {
 	protected readonly categoryLinks: TagLink[] = categories
 		.filter((category) => this.app?.categories.includes(category.slug))
 		.map((category) => ({ label: category.name, path: `/categories/${category.slug}` }));
-	private readonly _teachers = inject(TeachersService);
+	protected readonly teacherDirectory = inject(TeachersService);
 	protected readonly teacherLinks = computed<TagLink[]>(() =>
-		(this.app ? teachersOfApp(this._teachers.teachers(), this.app) : []).map((teacher) => ({
+		(this.app ? teachersOfApp(this.teacherDirectory.teachers(), this.app) : []).map((teacher) => ({
 			label: teacher.name,
 			path: '/teachers',
 			fragment: teacher.slug,
 		})),
 	);
+
+	constructor() {
+		void this.teacherDirectory.load();
+	}
 }

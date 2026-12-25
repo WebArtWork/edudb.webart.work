@@ -103,6 +103,10 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 							<app-tag-links [items]="appLinks()" />
 						}
 					</article>
+				} @else if (teachers.failed()) {
+					<p class="text-[var(--c-text-muted)]" role="alert" translate>
+						Could not load the list. Try again later.
+					</p>
 				} @else if (teachers.loaded()) {
 					<h1 class="text-3xl font-bold text-[var(--c-text-strong)]" translate>
 						Teacher not found
@@ -113,7 +117,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 						>
 					</p>
 				} @else {
-					<p class="text-[var(--c-text-muted)]" translate>Loading...</p>
+					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
 				}
 			} @else {
 				<h1

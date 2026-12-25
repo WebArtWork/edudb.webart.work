@@ -359,7 +359,7 @@
 	"1. The rating inside each app": "1. Рейтинг у кожному застосунку",
 	"The developers of each app decide its rating formula, because they know their subject best. We put that formula on the EduDB server.": "Формулу рейтингу визначають розробники кожного застосунку, бо вони найкраще знають свій предмет. Ми переносимо цю формулу на сервер EduDB.",
 	"Your rating is calculated only on the EduDB server. Nobody can change it from the browser, and the same rules apply to everyone.": "Ваш рейтинг рахується лише на сервері EduDB. Ніхто не може змінити його з браузера, і правила однакові для всіх.",
-	"An app without its own formula uses the standard one: everyone starts at 1000, a correct answer raises the rating and a wrong one lowers it. A hard question gives more for a correct answer than an easy one.": "Застосунок без власної формули використовує стандартну: усі починають з 1000, правильна відповідь підвищує рейтинг, а неправильна знижує. Складне питання дає за правильну відповідь більше, ніж легке.",
+	"An app without its own formula uses the standard one. Everyone starts at 1000. Correct answers raise the rating, and wrong answers lower it. A hard question gives more for a correct answer than an easy one.": "Застосунок без власної формули використовує стандартну. Усі починають з 1000. Правильні відповіді підвищують рейтинг, а неправильні знижують. Складне питання дає за правильну відповідь більше, ніж легке.",
 	"Only learning in the apps changes a rating. Teachers, schools and achievements never do.": "Рейтинг змінює лише навчання в застосунках. Викладачі, школи й досягнення на нього не впливають.",
 	"2. Who counts in an app": "2. Хто враховується в застосунку",
 	"You have answered at least 30 questions in the app, so your rating has settled.": "Ви відповіли щонайменше на 30 питань у застосунку, тож ваш рейтинг уже усталився.",
@@ -436,5 +436,7 @@
 	"Retry": "Повторити",
 	"{{name}} is typing…": "{{name}} друкує…",
 	"Write a message": "Напишіть повідомлення",
-	"Send message": "Надіслати повідомлення"
+	"Send message": "Надіслати повідомлення",
+	"Messages can be at most 4,000 characters.": "Повідомлення може містити не більше 4000 символів.",
+	"Could not load students. Reload the page to try again.": "Не вдалося завантажити учнів. Оновіть сторінку, щоб спробувати ще раз."
 }

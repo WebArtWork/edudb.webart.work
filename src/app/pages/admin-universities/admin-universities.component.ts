@@ -123,7 +123,7 @@ const EMPTY: University = { slug: '', name: '', city: '' };
 							<div class="flex flex-wrap items-center gap-2">
 								<button
 									type="button"
-									class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
+									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
 									(click)="edit(item)"
 									translate
 								>
@@ -132,7 +132,7 @@ const EMPTY: University = { slug: '', name: '', city: '' };
 								@if (confirming() === item.slug) {
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full bg-red-600 px-4 text-sm font-semibold text-white"
+										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-red-600 px-4 text-sm font-semibold text-white"
 										(click)="remove(item)"
 										translate
 									>
@@ -141,7 +141,7 @@ const EMPTY: University = { slug: '', name: '', city: '' };
 								} @else {
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-10 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-red-600"
+										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-red-600"
 										(click)="confirming.set(item.slug)"
 										translate
 									>
@@ -152,6 +152,10 @@ const EMPTY: University = { slug: '', name: '', city: '' };
 						</li>
 					}
 				</ul>
+			} @else if (universities.failed()) {
+				<p class="text-[var(--c-text-muted)]" role="alert" translate>
+					Could not load the list. Try again later.
+				</p>
 			} @else if (universities.loaded()) {
 				<p class="text-[var(--c-text-muted)]" translate>No universities yet.</p>
 			} @else {

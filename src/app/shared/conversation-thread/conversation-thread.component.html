@@ -39,7 +39,7 @@
 								<span translate>Sending…</span>
 							} @else if (message.delivery === 'failed') {
 								<span translate>Not sent</span>
-								<button type="button" class="theme-focus min-h-8 font-semibold underline" [disabled]="sending() || !canSend()" (click)="retry(message)" translate>Retry</button>
+								<button type="button" class="theme-focus min-h-11 min-w-11 font-semibold underline" [disabled]="sending() || !canSend()" (click)="retry(message)" translate>Retry</button>
 							}
 						</div>
 					</div>
@@ -57,13 +57,18 @@
 			}
 		</ol>
 	</div>
+	@if (draft().text.length > 4000) {
+		<p id="conversation-draft-limit" class="shrink-0 text-sm text-[var(--c-secondary)]" role="alert" translate>Messages can be at most 4,000 characters.</p>
+	}
 	<form class="flex bg-[var(--c-bg-primary)] shrink-0 items-end gap-2 rounded-[1.75rem] border border-[var(--c-border)] p-1.5" (submit)="$event.preventDefault(); send()">
 		<label class="sr-only" for="conversation-draft" translate>Write a message</label>
 		<textarea
 			id="conversation-draft"
 			[formField]="messageForm.text"
 			rows="1"
-			class="min-h-11 max-h-32 min-w-0 flex-1 resize-none bg-transparent px-3 py-2.5 text-base leading-6 text-[var(--c-text-strong)] outline-none [field-sizing:content] placeholder:text-[var(--c-text-muted)]"
+			class="theme-focus min-h-11 max-h-32 min-w-0 flex-1 resize-none rounded-2xl bg-transparent px-3 py-2.5 text-base leading-6 text-[var(--c-text-strong)] [field-sizing:content] placeholder:text-[var(--c-text-muted)]"
+			[attr.aria-invalid]="draft().text.length > 4000 ? 'true' : null"
+			[attr.aria-describedby]="draft().text.length > 4000 ? 'conversation-draft-limit' : null"
 			[translate]="{ placeholder: 'Write a message' }"
 			(keydown.enter)="onEnter($event)"
 		></textarea>

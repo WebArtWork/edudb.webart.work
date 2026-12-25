@@ -79,8 +79,8 @@ interface TotalRow {
 					browser, and the same rules apply to everyone.
 				</li>
 				<li translate>
-					An app without its own formula uses the standard one: everyone starts at 1000, a
-					correct answer raises the rating and a wrong one lowers it. A hard question gives
+					An app without its own formula uses the standard one. Everyone starts at 1000.
+					Correct answers raise the rating, and wrong answers lower it. A hard question gives
 					more for a correct answer than an easy one.
 				</li>
 				<li translate>

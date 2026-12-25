@@ -16,7 +16,7 @@ export interface TagLink {
 			@for (item of items(); track item.path + (item.fragment ?? '')) {
 				<li>
 					<a
-						class="theme-interactive theme-focus inline-block rounded-full bg-[var(--c-bg-tertiary)] px-3 py-1 text-sm font-semibold text-[var(--c-text-strong)] hover:text-[var(--c-primary)]"
+						class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-[var(--c-bg-tertiary)] px-3 text-sm font-semibold text-[var(--c-text-strong)] hover:text-[var(--c-primary)]"
 						[routerLink]="item.path"
 						[fragment]="item.fragment"
 						[translate]="item.label"
