@@ -378,12 +378,17 @@ export const apps: EduApp[] = [
 		slug: 'medicine',
 		name: 'Medicine',
 		url: 'https://medicine.webart.work',
-		tagline: 'Medical learning platform (in progress).',
+		tagline: 'The human body, diseases and first aid, from the start.',
 		categories: ['medicine'],
-		desc: 'We’re preparing the first medicine lessons.',
+		desc: 'The human body, infections, tests, clinical thinking and first aid, explained in Ukrainian and English. For students who think about a medical profession. The lessons are drafts until a doctor has checked them, and they do not replace medical advice.',
 		price: 'Free',
 		platforms: 'Web',
-		features: ['Structured lessons', 'Study-friendly pages', 'Content coming soon'],
+		features: [
+			'30 lessons and 240 questions',
+			'Short and full versions of every lesson',
+			'First aid by the official Ukrainian order',
+			'Practice that follows your rating',
+		],
 	},
 	{
 		slug: 'realestate',
@@ -391,10 +396,15 @@ export const apps: EduApp[] = [
 		url: 'https://realestate.webart.work',
 		tagline: 'Read about buying, selling and managing property.',
 		categories: ['real-estate'],
-		desc: 'A property learning platform covering the ideas behind buying, selling, investing and managing real estate.',
+		desc: '283 lessons on property: how it is bought and sold, valued, managed, built and marketed. Every lesson has a short and a full version with its sources.',
 		price: 'Free',
 		platforms: 'Web',
-		features: ['Property basics', 'Investing concepts', 'Market basics', 'Practical examples'],
+		features: [
+			'283 lessons in 12 topics',
+			'Short and full versions of every lesson',
+			'Search by title and topic',
+			'Links to the sources of every lesson',
+		],
 	},
 ];
 
