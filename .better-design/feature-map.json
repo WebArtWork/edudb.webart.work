@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "product": "EduDB",
+  "features": [
+    {
+      "id": "admin-access",
+      "name": "Admin access",
+      "flows": [
+        {
+          "id": "admin-access-component",
+          "name": "Admin access",
+          "steps": [
+            {
+              "name": "Admin access",
+              "route": "/admin/access",
+              "screen": "src/app/pages/admin-access/admin-access.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "admin-schools",
+      "name": "Admin schools",
+      "flows": [
+        {
+          "id": "admin-schools-component",
+          "name": "Admin schools",
+          "steps": [
+            {
+              "name": "Admin schools",
+              "route": "/admin/schools",
+              "screen": "src/app/pages/admin-schools/admin-schools.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "admin-universities",
+      "name": "Admin universities",
+      "flows": [
+        {
+          "id": "admin-universities-component",
+          "name": "Admin universities",
+          "steps": [
+            {
+              "name": "Admin universities",
+              "route": "/admin/universities",
+              "screen": "src/app/pages/admin-universities/admin-universities.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "app-detail",
+      "name": "App detail",
+      "flows": [
+        {
+          "id": "app-detail-component",
+          "name": "App detail",
+          "steps": [
+            {
+              "name": "App detail",
+              "route": "/apps/:slug",
+              "screen": "src/app/pages/app-detail/app-detail.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "apps",
+      "name": "Apps",
+      "flows": [
+        {
+          "id": "apps-component",
+          "name": "Apps",
+          "steps": [
+            {
+              "name": "Apps",
+              "route": "/apps",
+              "screen": "src/app/pages/apps/apps.component.ts",
+              "components": [
+                "src/app/components/app-card/app-card.component.ts"
+              ],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "categories",
+      "name": "Categories",
+      "flows": [
+        {
+          "id": "categories-component",
+          "name": "Categories",
+          "steps": [
+            {
+              "name": "Categories",
+              "route": "/categories",
+              "screen": "src/app/pages/categories/categories.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "category",
+      "name": "Category",
+      "flows": [
+        {
+          "id": "category-component",
+          "name": "Category",
+          "steps": [
+            {
+              "name": "Category",
+              "route": "/categories/:slug",
+              "screen": "src/app/pages/category/category.component.ts",
+              "components": [
+                "src/app/components/category-card/category-card.component.ts"
+              ],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "chat",
+      "name": "Chat",
+      "flows": [
+        {
+          "id": "chat-component",
+          "name": "Chat",
+          "steps": [
+            {
+              "name": "Chat",
+              "route": "/chat/:profileId",
+              "screen": "src/app/pages/chat/chat.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "director-dashboard",
+      "name": "Director dashboard",
+      "flows": [
+        {
+          "id": "director-dashboard-component",
+          "name": "Director dashboard",
+          "steps": [
+            {
+              "name": "Director dashboard",
+              "route": "/director",
+              "screen": "src/app/pages/director-dashboard/director-dashboard.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "landing",
+      "name": "Landing",
+      "flows": [
+        {
+          "id": "landing-component",
+          "name": "Landing",
+          "steps": [
+            {
+              "name": "Landing",
+              "route": "/",
+              "screen": "src/app/pages/landing/landing.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "not-found",
+      "name": "Not found",
+      "flows": [
+        {
+          "id": "not-found-component",
+          "name": "Not found",
+          "steps": [
+            {
+              "name": "Not found",
+              "route": "/404",
+              "screen": "src/app/pages/not-found/not-found.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "onboarding",
+      "name": "Onboarding",
+      "flows": [
+        {
+          "id": "onboarding-component",
+          "name": "Onboarding",
+          "steps": [
+            {
+              "name": "Onboarding",
+              "route": "/onboarding",
+              "screen": "src/app/pages/onboarding/onboarding.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "profile",
+      "name": "Profile",
+      "flows": [
+        {
+          "id": "profile-component",
+          "name": "Profile",
+          "steps": [
+            {
+              "name": "Profile",
+              "route": "/profile",
+              "screen": "src/app/pages/profile/profile.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "ranking-rules",
+      "name": "Ranking rules",
+      "flows": [
+        {
+          "id": "ranking-rules-component",
+          "name": "Ranking rules",
+          "steps": [
+            {
+              "name": "Ranking rules",
+              "route": "/ranking-rules",
+              "screen": "src/app/pages/ranking-rules/ranking-rules.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "rankings",
+      "name": "Rankings",
+      "flows": [
+        {
+          "id": "rankings-component",
+          "name": "Rankings",
+          "steps": [
+            {
+              "name": "Rankings",
+              "route": "/rankings",
+              "screen": "src/app/pages/rankings/rankings.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "schools",
+      "name": "Schools",
+      "flows": [
+        {
+          "id": "schools-component",
+          "name": "Schools",
+          "steps": [
+            {
+              "name": "Schools",
+              "route": "/schools",
+              "screen": "src/app/pages/schools/schools.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "sign",
+      "name": "Sign",
+      "flows": [
+        {
+          "id": "sign-component",
+          "name": "Sign",
+          "steps": [
+            {
+              "name": "Sign",
+              "route": "/sign",
+              "screen": "src/app/pages/sign/sign.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "teacher-dashboard",
+      "name": "Teacher dashboard",
+      "flows": [
+        {
+          "id": "teacher-dashboard-component",
+          "name": "Teacher dashboard",
+          "steps": [
+            {
+              "name": "Teacher dashboard",
+              "route": "/teacher",
+              "screen": "src/app/pages/teacher-dashboard/teacher-dashboard.component.ts",
+              "components": [],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    },
+    {
+      "id": "teachers",
+      "name": "Teachers",
+      "flows": [
+        {
+          "id": "teachers-component",
+          "name": "Teachers",
+          "steps": [
+            {
+              "name": "Teachers",
+              "route": "/teachers",
+              "screen": "src/app/pages/teachers/teachers.component.ts",
+              "components": [
+                "src/app/components/teacher-card/teacher-card.component.ts"
+              ],
+              "data": []
+            }
+          ]
+        }
+      ],
+      "components": []
+    }
+  ]
+}
