@@ -4,8 +4,6 @@ export const environment: {
 	companyId: string;
 	/** The language of the texts written in the code (English). Translations are looked up from it. */
 	defaultLanguage: string;
-	/** The language shown first, until a visitor picks another one. */
-	initialLanguage: string;
 	/** Public web config of the shared learning Firebase project: safe to ship. Access is enforced by Firebase Auth and Firestore rules. */
 	firebase: {
 		apiKey: string;
@@ -42,7 +40,6 @@ export const environment: {
 		measurementId: 'G-47F1HP9G2M',
 	},
 	defaultLanguage: 'en',
-	initialLanguage: 'ua',
 	demo: true,
 	appCheck: { siteKey: '6LdFukwuAAAAAK3lDz5fp8S-vzp20WBWpwqmB2_5' },
 	aiModel: 'gemini-3.5-flash-lite',
