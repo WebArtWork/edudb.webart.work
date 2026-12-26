@@ -1,0 +1,1 @@
+var e={coder:`software`,realestate:`real-estate`,trainup:`fitness`};function r(t){return`images/${t}.webp`}function n(t){return r(e[t]??t)}export{r as n,n as t};
