@@ -18,6 +18,7 @@ export class FooterComponent {
 	protected readonly currentYear = new Date().getFullYear();
 	protected readonly pageLinks = computed<FooterPageLink[]>(() => [
 		{ label: 'Categories', path: '/categories' },
+		{ label: 'Businesses', path: '/business' },
 		{ label: 'Teachers', path: '/teachers' },
 		{ label: 'Schools', path: '/schools' },
 		{ label: 'Apps', path: '/apps' },

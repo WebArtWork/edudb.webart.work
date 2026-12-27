@@ -1,0 +1,118 @@
+import { NgOptimizedImage } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
+import { businessRoles, type BusinessRole } from '../../feature/edudb/business-roles.data';
+import { businessGroups } from '../../feature/edudb/businesses.data';
+import { getBusiness, injectText } from '../../feature/edudb/businesses.queries';
+import { subjectPhoto } from '../../feature/edudb/edudb.media';
+import { getCategory } from '../../feature/edudb/edudb.queries';
+
+const categoryLinks = (slugs: readonly string[]): TagLink[] =>
+	slugs.map((slug) => ({
+		label: getCategory(slug)?.name ?? slug,
+		path: `/categories/${slug}`,
+	}));
+
+@Component({
+	imports: [NgOptimizedImage, RouterLink, TagLinksComponent, TranslateDirective],
+	template: `
+		@if (business && details) {
+			<article class="directory-page">
+				<p class="mb-4 flex flex-wrap gap-x-2 text-sm text-[var(--c-text-muted)]">
+					<a class="theme-focus underline" routerLink="/business" translate>Businesses</a>
+					<span aria-hidden="true">/</span>
+					<span>{{ text()(business.name) }}</span>
+				</p>
+				<header class="detail-hero">
+					<div>
+						<p class="eyebrow">{{ text()(groups[business.group]) }}</p>
+						<h1
+							class="mt-2 text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
+						>
+							{{ text()(business.name) }}
+						</h1>
+						<p class="mt-4 max-w-[60ch] text-xl text-[var(--c-text-muted)]">
+							{{ text()(business.tagline) }}
+						</p>
+						<p class="mt-4 font-semibold text-[var(--c-text-strong)]">
+							{{ text()(details.form) }}
+						</p>
+						@if (details.licence; as licence) {
+							<p class="mt-2 max-w-[65ch] text-[var(--c-text)]">
+								{{ text()(licence) }}
+								<span translate
+									>Check the current requirements before you open.</span
+								>
+							</p>
+						}
+					</div>
+					<div class="detail-photo">
+						<img [ngSrc]="photo" width="576" height="384" alt="" priority />
+					</div>
+				</header>
+
+				@for (section of sections; track section.title) {
+					<h2
+						class="page-section-title mb-2 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
+						[translate]="section.title"
+					>
+						{{ section.title }}
+					</h2>
+					<p
+						class="mb-4 max-w-[65ch] text-[var(--c-text-muted)]"
+						[translate]="section.note"
+					>
+						{{ section.note }}
+					</p>
+					<ul class="grid gap-3 md:grid-cols-2">
+						@for (role of section.roles; track role.name.en) {
+							<li
+								class="flex flex-col rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 py-4"
+							>
+								<h3 class="text-lg font-bold text-[var(--c-text-strong)]">
+									{{ text()(role.name) }}
+								</h3>
+								<p class="mt-1 text-[var(--c-text)]">{{ text()(role.does) }}</p>
+								@if (role.education) {
+									<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>
+										This role needs professional education. Lessons on EduDB are
+										only a start.
+									</p>
+								}
+								<app-tag-links class="mt-auto block pt-3" [items]="role.links" />
+							</li>
+						}
+					</ul>
+				}
+			</article>
+		}
+	`,
+})
+export class BusinessComponent {
+	protected readonly text = injectText();
+	protected readonly groups = businessGroups;
+	protected readonly business = getBusiness(inject(ActivatedRoute).snapshot.data['slug']);
+	protected readonly details = this.business ? businessRoles[this.business.slug] : undefined;
+	private readonly _roles = this.details?.roles ?? [];
+	protected readonly photo = subjectPhoto(this.details?.photo ?? 'business');
+	protected readonly sections = [
+		{
+			title: 'Needed from the first day',
+			note: 'In a small business one person often has several of these roles.',
+			roles: this._rolesOf('core'),
+		},
+		{
+			title: 'Can be combined or outsourced',
+			note: 'Someone from the team can do this work, or you can pay for it as a service.',
+			roles: this._rolesOf('shared'),
+		},
+	];
+
+	private _rolesOf(need: BusinessRole['need']) {
+		return this._roles
+			.filter((role) => role.need === need)
+			.map((role) => ({ ...role, links: categoryLinks(role.categories) }));
+	}
+}
