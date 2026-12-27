@@ -14,6 +14,7 @@ export class TopbarComponent {
 	protected readonly navLinks = [
 		{ label: 'Teachers', path: '/teachers' },
 		{ label: 'Database', path: '/categories' },
+		{ label: 'Businesses', path: '/business' },
 		{ label: 'Apps', path: '/apps' },
 		{ label: 'Schools', path: '/schools' },
 		{ label: 'Ranking', path: '/rankings' },

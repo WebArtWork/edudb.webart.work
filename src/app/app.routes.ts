@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { buildAbsoluteUrl, buildRouteMeta } from '@wawjs/ngx-default';
+import { businesses } from './feature/edudb/businesses.data';
 import { apps, categories } from './feature/edudb/edudb.data';
 import {
 	adminGuard,
@@ -40,6 +41,13 @@ const page = (path: string, title: string, description: string, slug?: string) =
 	meta: { ...routeMeta(path), title, description },
 });
 
+/** Businesses share the preview image of the Business category until they have their own. */
+const businessPage = (path: string, title: string, description: string, slug?: string) => {
+	const data = page(path, title, description, slug);
+
+	return { ...data, meta: { ...data.meta, image: routeMeta('/categories/business').image } };
+};
+
 export const routes: Routes = [
 	{
 		path: '',
@@ -76,6 +84,30 @@ export const routes: Routes = [
 		),
 		loadComponent: () =>
 			import('./pages/category/category.component').then((m) => m.CategoryComponent),
+	})),
+
+	{
+		path: 'business',
+		pathMatch: 'full',
+		data: businessPage(
+			'/business',
+			'Businesses',
+			'Businesses in Ukraine: which roles each one needs and what to learn for every role.',
+		),
+		loadComponent: () =>
+			import('./pages/businesses/businesses.component').then((m) => m.BusinessesComponent),
+	},
+	// One prerendered page per business.
+	...businesses.map((business) => ({
+		path: `business/${business.slug}`,
+		data: businessPage(
+			`/business/${business.slug}`,
+			business.name.en,
+			`${business.tagline.en} Roles in the team and what to learn for each.`,
+			business.slug,
+		),
+		loadComponent: () =>
+			import('./pages/business/business.component').then((m) => m.BusinessComponent),
 	})),
 
 	{
