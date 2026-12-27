@@ -408,7 +408,7 @@ export const apps: EduApp[] = [
 	},
 ];
 
-export const categories: Category[] = [
+const categoryList = [
 	{
 		slug: 'ukrainian',
 		name: 'Ukrainian language',
@@ -563,7 +563,12 @@ export const categories: Category[] = [
 		tagline: 'Training plans and healthy habits.',
 		desc: 'Workout planning for people and for those who coach them.',
 	},
-];
+] as const satisfies readonly Category[];
+
+/** The slug of a category that exists: a wrong slug in static data fails the build. */
+export type CategorySlug = (typeof categoryList)[number]['slug'];
+
+export const categories: readonly Category[] = categoryList;
 
 export const categoryGroups: Record<CategoryGroup, string> = {
 	school: 'School lessons',
