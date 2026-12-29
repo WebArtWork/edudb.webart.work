@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { form, FormField, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { GroupFactsComponent } from '../../components/group-facts/group-facts.component';
 import { categories, type Teacher } from '../../feature/edudb/edudb.data';
@@ -14,24 +15,36 @@ import { GroupsService } from '../../feature/groups/groups.service';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
-const emptyDraft = (category: string): GroupDraft => ({
+const wholeNumber = (value: number | null) =>
+	Number.isInteger(value) ? undefined : { kind: 'wholeNumber' };
+
+/** The form: a box for each weekday from Monday, and the private text on how to attend. */
+interface GroupForm extends Omit<GroupDraft, 'days' | 'duration' | 'seats'> {
+	days: boolean[];
+	duration: number | null;
+	seats: number | null;
+	details: string;
+}
+
+const emptyForm = (category: string): GroupForm => ({
 	title: '',
 	category,
 	level: levelsOf(category)[0],
 	format: 'online',
-	days: [],
+	days: weekdays.map(() => false),
 	time: '17:00',
 	duration: 60,
 	startsOn: '',
 	endsOn: '',
 	seats: 8,
 	open: true,
+	details: '',
 });
 
 /** The teacher's group classes: create, change, delete, and answer the requests to join. */
 @Component({
 	selector: 'app-own-groups',
-	imports: [GroupFactsComponent, TranslateDirective],
+	imports: [FormField, GroupFactsComponent, TranslateDirective],
 	template: `
 		<h2 class="page-section-title mb-3 text-2xl font-bold" translate>Your group classes</h2>
 		@if (groups.error() || requests.error()) {
@@ -50,11 +63,15 @@ const emptyDraft = (category: string): GroupDraft => ({
 						}
 						@if (requestsOf(group.id); as people) {
 							@if (people.length) {
-								<h4 class="mt-5 font-bold text-[var(--c-text-strong)]" translate>Students</h4>
+								<h4 class="mt-5 font-bold text-[var(--c-text-strong)]" translate>
+									Students
+								</h4>
 								<ul class="mt-2 grid gap-2">
 									@for (person of people; track person.uid) {
 										<li class="flex flex-wrap items-center gap-2">
-											<span class="mr-auto min-w-0 break-words text-[var(--c-text)]">
+											<span
+												class="mr-auto min-w-0 break-words text-[var(--c-text)]"
+											>
 												{{ person.name }}
 												<span
 													class="text-sm text-[var(--c-text-muted)]"
@@ -66,7 +83,9 @@ const emptyDraft = (category: string): GroupDraft => ({
 												<button
 													type="button"
 													class="group-button theme-focus"
-													[disabled]="busy() || group.taken >= group.seats"
+													[disabled]="
+														busy() || group.taken >= group.seats
+													"
 													(click)="answer(person, 'accepted')"
 													translate
 												>
@@ -79,9 +98,17 @@ const emptyDraft = (category: string): GroupDraft => ({
 													class="group-button theme-focus"
 													[disabled]="busy()"
 													(click)="answer(person, 'declined')"
-													[translate]="person.status === 'accepted' ? 'Remove from the group' : 'Decline'"
+													[translate]="
+														person.status === 'accepted'
+															? 'Remove from the group'
+															: 'Decline'
+													"
 												>
-													{{ person.status === 'accepted' ? 'Remove from the group' : 'Decline' }}
+													{{
+														person.status === 'accepted'
+															? 'Remove from the group'
+															: 'Decline'
+													}}
 												</button>
 											}
 										</li>
@@ -103,8 +130,14 @@ const emptyDraft = (category: string): GroupDraft => ({
 								type="button"
 								class="group-button theme-focus"
 								[disabled]="busy()"
-								(click)="confirming() === group.id ? remove(group) : confirming.set(group.id)"
-								[translate]="confirming() === group.id ? 'Confirm delete' : 'Delete'"
+								(click)="
+									confirming() === group.id
+										? remove(group)
+										: confirming.set(group.id)
+								"
+								[translate]="
+									confirming() === group.id ? 'Confirm delete' : 'Delete'
+								"
 							>
 								{{ confirming() === group.id ? 'Confirm delete' : 'Delete' }}
 							</button>
@@ -127,7 +160,7 @@ const emptyDraft = (category: string): GroupDraft => ({
 			</p>
 		}
 
-		@if (draft(); as value) {
+		@if (editorOpen()) {
 			<form class="group-card mt-6 grid gap-4 sm:grid-cols-2" (submit)="save($event)">
 				<h3
 					class="text-lg font-bold text-[var(--c-text-strong)] sm:col-span-2"
@@ -137,20 +170,17 @@ const emptyDraft = (category: string): GroupDraft => ({
 				</h3>
 				<label class="form-field sm:col-span-2">
 					<span translate>Title</span>
-					<input
-						class="theme-focus"
-						required
-						maxlength="120"
-						autocomplete="off"
-						[value]="value.title"
-						(input)="set({ title: $any($event.target).value })"
-					/>
+					<input class="theme-focus" autocomplete="off" [formField]="groupForm.title" />
 				</label>
 				<label class="form-field">
 					<span translate>Category</span>
-					<select class="theme-focus" (change)="setCategory($any($event.target).value)">
+					<select
+						class="theme-focus"
+						[formField]="groupForm.category"
+						(change)="fitLevel()"
+					>
 						@for (category of categoryOptions(); track category.value) {
-							<option [value]="category.value" [selected]="category.value === value.category">
+							<option [value]="category.value">
 								{{ category.label }}
 							</option>
 						}
@@ -158,26 +188,25 @@ const emptyDraft = (category: string): GroupDraft => ({
 				</label>
 				<label class="form-field">
 					<span translate>Level</span>
-					<select class="theme-focus" (change)="set({ level: $any($event.target).value })">
+					<select class="theme-focus" [formField]="groupForm.level">
 						@for (level of levelOptions(); track level.value) {
-							<option [value]="level.value" [selected]="level.value === value.level">
+							<option [value]="level.value">
 								{{ level.label }}
 							</option>
 						}
 					</select>
 				</label>
 				<fieldset class="sm:col-span-2">
-					<legend class="mb-2 text-sm font-semibold text-[var(--c-text-strong)]" translate>
+					<legend
+						class="mb-2 text-sm font-semibold text-[var(--c-text-strong)]"
+						translate
+					>
 						Days
 					</legend>
 					<div class="flex flex-wrap gap-2">
 						@for (day of weekdays; track day; let index = $index) {
 							<label class="group-button theme-interactive flex items-center gap-2">
-								<input
-									type="checkbox"
-									[checked]="value.days.includes(index + 1)"
-									(change)="toggleDay(index + 1)"
-								/>
+								<input type="checkbox" [formField]="groupForm.days[index]" />
 								<span [translate]="day">{{ day }}</span>
 							</label>
 						}
@@ -185,103 +214,77 @@ const emptyDraft = (category: string): GroupDraft => ({
 				</fieldset>
 				<label class="form-field">
 					<span translate>Starts at (Kyiv time)</span>
-					<input
-						class="theme-focus"
-						type="time"
-						required
-						[value]="value.time"
-						(input)="set({ time: $any($event.target).value })"
-					/>
+					<input class="theme-focus" type="time" [formField]="groupForm.time" />
 				</label>
 				<label class="form-field">
 					<span translate>Length of a lesson, minutes</span>
-					<input
-						class="theme-focus"
-						type="number"
-						required
-						min="15"
-						max="300"
-						[value]="value.duration"
-						(input)="set({ duration: $any($event.target).valueAsNumber })"
-					/>
+					<input class="theme-focus" type="number" [formField]="groupForm.duration" />
 				</label>
 				<label class="form-field">
 					<span translate>First day</span>
-					<input
-						class="theme-focus"
-						type="date"
-						required
-						[value]="value.startsOn"
-						(input)="set({ startsOn: $any($event.target).value })"
-					/>
+					<input class="theme-focus" type="date" [formField]="groupForm.startsOn" />
 				</label>
 				<label class="form-field">
 					<span translate>Last day</span>
 					<input
 						class="theme-focus"
 						type="date"
-						required
-						[min]="value.startsOn"
-						[value]="value.endsOn"
-						(input)="set({ endsOn: $any($event.target).value })"
+						[min]="model().startsOn"
+						[formField]="groupForm.endsOn"
 					/>
 				</label>
 				<label class="form-field">
 					<span translate>Format</span>
-					<select class="theme-focus" (change)="set({ format: $any($event.target).value })">
-						<option value="online" [selected]="value.format === 'online'" translate>Online</option>
-						<option value="place" [selected]="value.format === 'place'" translate>In person</option>
+					<select class="theme-focus" [formField]="groupForm.format">
+						<option value="online" translate>Online</option>
+						<option value="place" translate>In person</option>
 					</select>
 				</label>
 				<label class="form-field">
 					<span translate>Seats</span>
-					<input
-						class="theme-focus"
-						type="number"
-						required
-						[min]="minSeats()"
-						max="100"
-						[value]="value.seats"
-						(input)="set({ seats: $any($event.target).valueAsNumber })"
-					/>
+					<input class="theme-focus" type="number" [formField]="groupForm.seats" />
 				</label>
 				<label class="form-field sm:col-span-2">
 					<span translate>How to attend</span>
 					<textarea
 						class="theme-focus"
 						rows="3"
-						maxlength="1000"
-						[value]="details()"
-						(input)="details.set($any($event.target).value)"
+						[formField]="groupForm.details"
 					></textarea>
 					<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
 						The link to the lesson or the address. Only the students you accept see it.
 					</span>
 				</label>
 				<label class="flex min-h-11 items-center gap-2 text-[var(--c-text)] sm:col-span-2">
-					<input
-						type="checkbox"
-						[checked]="value.open"
-						(change)="set({ open: $any($event.target).checked })"
-					/>
+					<input type="checkbox" [formField]="groupForm.open" />
 					<span translate>Take new students</span>
 				</label>
 				<div class="flex flex-wrap gap-2 sm:col-span-2">
 					<button
 						type="submit"
 						class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
-						[disabled]="!valid() || busy()"
+						[disabled]="groupForm().invalid() || busy()"
 						translate
 					>
 						Save
 					</button>
-					<button type="button" class="group-button theme-focus" (click)="draft.set(null)" translate>
+					<button
+						type="button"
+						class="group-button theme-focus"
+						(click)="editorOpen.set(false)"
+						translate
+					>
 						Cancel
 					</button>
 				</div>
 			</form>
 		} @else {
-			<button type="button" class="action-link theme-focus mt-6 cursor-pointer" (click)="add()" translate>
+			<button
+				type="button"
+				class="action-link theme-focus mt-6 cursor-pointer"
+				(click)="add()"
+				translate
+			>
 				Add a group
 			</button>
 		}
@@ -307,8 +310,8 @@ export class OwnGroupsComponent {
 	protected readonly requests = resource({ loader: () => this._groups.requests() });
 	protected readonly list = computed(() => (this.groups.hasValue() ? this.groups.value() : []));
 
-	protected readonly draft = signal<GroupDraft | null>(null);
-	protected readonly details = signal('');
+	protected readonly editorOpen = signal(false);
+	protected readonly model = signal<GroupForm>(emptyForm(''));
 	/** The group in the form, or `null` for a new one. */
 	protected readonly editing = signal<Group | null>(null);
 	protected readonly confirming = signal('');
@@ -328,30 +331,36 @@ export class OwnGroupsComponent {
 		}));
 	});
 	protected readonly levelOptions = computed(() =>
-		levelsOf(this.draft()?.category ?? '').map((value) => ({
+		levelsOf(this.model().category).map((value) => ({
 			value,
 			label: this._translate.translate(levelNames[value])(),
 		})),
 	);
 	/** The accepted students keep their seats. */
 	protected readonly minSeats = computed(() => Math.max(1, this.editing()?.taken ?? 0));
-	protected readonly valid = computed(() => {
-		const draft = this.draft();
-
-		return (
-			!!draft &&
-			!!draft.title.trim() &&
-			draft.days.length > 0 &&
-			!!draft.time &&
-			Number.isInteger(draft.duration) &&
-			draft.duration >= 15 &&
-			draft.duration <= 300 &&
-			!!draft.startsOn &&
-			draft.endsOn >= draft.startsOn &&
-			Number.isInteger(draft.seats) &&
-			draft.seats >= this.minSeats() &&
-			draft.seats <= 100
+	/** The rules of the database check the same. */
+	protected readonly groupForm = form(this.model, (fields) => {
+		required(fields.title);
+		validate(fields.title, ({ value }) => (value().trim() ? undefined : { kind: 'blank' }));
+		maxLength(fields.title, 120);
+		validate(fields.days, ({ value }) =>
+			value().includes(true) ? undefined : { kind: 'noDays' },
 		);
+		required(fields.time);
+		required(fields.duration);
+		min(fields.duration, 15);
+		max(fields.duration, 300);
+		validate(fields.duration, ({ value }) => wholeNumber(value()));
+		required(fields.startsOn);
+		required(fields.endsOn);
+		validate(fields.endsOn, ({ value, valueOf }) =>
+			value() >= valueOf(fields.startsOn) ? undefined : { kind: 'endsBeforeStart' },
+		);
+		required(fields.seats);
+		min(fields.seats, () => this.minSeats());
+		max(fields.seats, 100);
+		validate(fields.seats, ({ value }) => wholeNumber(value()));
+		maxLength(fields.details, 1000);
 	});
 
 	protected requestsOf(groupId: string): GroupMember[] {
@@ -360,40 +369,23 @@ export class OwnGroupsComponent {
 			: [];
 	}
 
-	protected set(change: Partial<GroupDraft>) {
-		this.draft.update((draft) => draft && { ...draft, ...change });
-	}
+	/** Another category can have other levels. */
+	protected fitLevel() {
+		const levels = levelsOf(this.model().category);
 
-	protected setCategory(category: string) {
-		const levels = levelsOf(category);
-		const level = this.draft()?.level ?? '';
-
-		this.set({ category, level: levels.includes(level) ? level : levels[0] });
-	}
-
-	protected toggleDay(day: number) {
-		const days = this.draft()?.days ?? [];
-
-		this.set({
-			days: days.includes(day) ? days.filter((item) => item !== day) : [...days, day].sort(),
-		});
+		if (!levels.includes(this.model().level))
+			this.model.update((model) => ({ ...model, level: levels[0] }));
 	}
 
 	protected add() {
 		this.editing.set(null);
-		this.details.set('');
-		this.draft.set(emptyDraft(this.categoryOptions()[0].value));
+		this.model.set(emptyForm(this.categoryOptions()[0].value));
+		this.editorOpen.set(true);
 	}
 
 	protected edit(group: Group) {
 		return this._run(async () => {
-			const { title, category, level, format, days, time, duration, startsOn, endsOn, seats, open } =
-				group;
-
-			// read first: saving without it would erase the link
-			this.details.set(await this._groups.howToAttend(group.id));
-			this.editing.set(group);
-			this.draft.set({
+			const {
 				title,
 				category,
 				level,
@@ -405,25 +397,47 @@ export class OwnGroupsComponent {
 				endsOn,
 				seats,
 				open,
+			} = group;
+
+			// read first: saving without it would erase the link
+			const details = await this._groups.howToAttend(group.id);
+
+			this.editing.set(group);
+			this.model.set({
+				title,
+				category,
+				level,
+				format,
+				days: weekdays.map((_, index) => days.includes(index + 1)),
+				time,
+				duration,
+				startsOn,
+				endsOn,
+				seats,
+				open,
+				details,
 			});
+			this.editorOpen.set(true);
 		});
 	}
 
 	protected save(event: Event) {
 		event.preventDefault();
 
-		const draft = this.draft();
+		if (this.groupForm().invalid()) return;
 
-		if (!draft || !this.valid()) return;
+		const { details, days, duration, seats, title, ...rest } = this.model();
+		const draft: GroupDraft = {
+			...rest,
+			title: title.trim(),
+			days: weekdays.flatMap((_, index) => (days[index] ? [index + 1] : [])),
+			duration: duration ?? 0,
+			seats: seats ?? 0,
+		};
 
 		void this._run(async () => {
-			await this._groups.save(
-				this.teacher(),
-				{ ...draft, title: draft.title.trim() },
-				this.details().trim(),
-				this.editing()?.id,
-			);
-			this.draft.set(null);
+			await this._groups.save(this.teacher(), draft, details.trim(), this.editing()?.id);
+			this.editorOpen.set(false);
 		});
 	}
 
@@ -435,7 +449,7 @@ export class OwnGroupsComponent {
 		return this._run(async () => {
 			await this._groups.remove(group.id);
 			this.confirming.set('');
-			if (this.editing()?.id === group.id) this.draft.set(null);
+			if (this.editing()?.id === group.id) this.editorOpen.set(false);
 		});
 	}
 

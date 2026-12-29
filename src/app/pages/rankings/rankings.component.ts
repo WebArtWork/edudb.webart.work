@@ -141,6 +141,8 @@ export class RankingsComponent {
 
 				this.kind.set(kind ?? 'teachers');
 				this.category.set(categories.some(({ slug }) => slug === category) ? category : '');
+				// Back to a rating of another city; without one in the address the choice stays
+				this._cityService.show(query.get('city') ?? '');
 				this._ready.set(true);
 			});
 		});

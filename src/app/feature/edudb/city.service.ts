@@ -25,6 +25,11 @@ export class CityService {
 		});
 	}
 
+	/** Shows the city of an address without replacing the visitor's own choice. */
+	show(city: string) {
+		if (cities.includes(city)) this._city.set(city);
+	}
+
 	choose(city: string) {
 		this._city.set(city);
 
