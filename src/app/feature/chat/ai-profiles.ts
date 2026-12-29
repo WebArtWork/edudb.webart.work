@@ -38,11 +38,12 @@ export const INITIAL_AI_PROFILES: AiProfile[] = [
 
 export const EDUDB_FACTS = [
 	'EduDB is a directory of education apps and teachers, with one ranking that compares learners across the apps.',
-	'Subjects are called categories and sit in three groups: School (15 categories, from Ukrainian language and Maths to Geography), Hobbies (Chess and logic, Fitness) and Work (Business, Software, Real estate, Medicine, Cooking).',
+	'Subjects are called categories and sit in three groups: School (14 categories, from Ukrainian language and Maths to Geography), Hobbies (Astronomy, Chess and logic, Fitness) and Work (Business, Software, Real estate, Medicine, Cooking).',
 	'Each education app belongs to a category, for example Maths, Physics, Chess, Coder, Cooking, Medicine, Business, Real estate and TrainUp.',
 	'The site lists teachers and schools, and signed-in people can have a profile, with an onboarding for teachers and directors.',
 	'The ranking rules page explains how ratings from different apps become one EduDB score.',
-	'The rankings still show sample players while the platform is finished.',
+	'All categories are listed on the home page. The Rating page compares teachers, schools and students, and can be filtered by city and category.',
+	'The rankings still show sample people and points while the platform is finished.',
 	'The interface supports English and Ukrainian, and Google sign-in is used.',
 	'The platform is in development. No release dates, pricing, future commitments or guarantees have been announced.',
 ];

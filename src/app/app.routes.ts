@@ -62,17 +62,8 @@ export const routes: Routes = [
 			import('./pages/landing/landing.component').then((m) => m.LandingComponent),
 	},
 
-	{
-		path: 'categories',
-		pathMatch: 'full',
-		data: page(
-			'/categories',
-			'Categories',
-			'Browse apps and teachers by school subject or field of work.',
-		),
-		loadComponent: () =>
-			import('./pages/categories/categories.component').then((m) => m.CategoriesComponent),
-	},
+	// The categories are listed on the landing page. Old links to their own page still work.
+	{ path: 'categories', pathMatch: 'full', redirectTo: '/' },
 	// One prerendered page per category.
 	...categories.map((category) => ({
 		path: `categories/${category.slug}`,
@@ -145,8 +136,8 @@ export const routes: Routes = [
 		path: 'rankings',
 		data: page(
 			'/rankings',
-			'Ranking',
-			'The overall EduDB player ranking, plus the ranking of every category and app.',
+			'Rating',
+			'The rating of teachers, schools and students on EduDB, by city and category.',
 		),
 		loadComponent: () =>
 			import('./pages/rankings/rankings.component').then((m) => m.RankingsComponent),

@@ -8,7 +8,7 @@
 				Browse by subject, from school maths and physics to coding and cooking.
 			</p>
 			<div class="home-actions">
-				<a class="action-link theme-focus" routerLink="/categories">
+				<a class="action-link theme-focus" routerLink="/" fragment="home-categories">
 					<span translate>Browse categories</span>
 					<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
 				</a>
@@ -31,8 +31,7 @@
 
 	<section class="home-categories" aria-labelledby="home-categories">
 		<div class="section-heading">
-			<h2 id="home-categories" translate>Browse by subject</h2>
-			<a class="text-link theme-focus" routerLink="/categories" translate>All categories</a>
+			<h2 id="home-categories" translate>Categories</h2>
 		</div>
 		@for (group of groups; track group.label) {
 			<h3 class="catalog-group" [translate]="group.label">{{ group.label }}</h3>
@@ -78,10 +77,20 @@
 
 	<section class="home-ranking" aria-labelledby="home-ranking">
 		<div class="section-heading">
-			<h2 id="home-ranking" translate>Top players</h2>
-			<a class="text-link theme-focus" routerLink="/rankings" translate>Full ranking</a>
+			<h2 id="home-ranking" translate>Top students</h2>
+			<a
+				class="text-link theme-focus"
+				routerLink="/rankings"
+				[queryParams]="{ tab: 'students' }"
+				translate
+				>Full ranking</a
+			>
 		</div>
-		<app-rank-table [appSlugs]="allAppSlugs" [limit]="5" caption="Overall ranking, top 5" />
+		<app-rating-table
+			[rows]="topStudents"
+			caption="Overall ranking, top 5"
+			nameLabel="Student"
+		/>
 	</section>
 
 	<section class="home-team" aria-labelledby="home-team">
