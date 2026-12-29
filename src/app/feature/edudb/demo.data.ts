@@ -178,6 +178,24 @@ export const demoTeachers: Teacher[] = (<Omit<Teacher, 'uid'>[]>[
 	.map((teacher) => ({ ...teacher, uid: `demo-${teacher.slug}` }))
 	.sort((a, b) => a.name.localeCompare(b.name));
 
+/** The city of each sample teacher. Real teacher documents have no city yet. */
+export const demoTeacherCities: Record<string, string> = {
+	'olena-kovalenko': 'Kyiv',
+	'andrii-melnyk': 'Kharkiv',
+	'iryna-shevchuk': 'Lviv',
+	'sophie-miller': 'Kyiv',
+	'markus-weber': 'Lviv',
+	'camille-laurent': 'Odesa',
+	'marta-nowak': 'Lutsk',
+	'carlos-ruiz': 'Odesa',
+	'taras-bondar': 'Dnipro',
+	'oksana-petrenko': 'Kamianets-Podilskyi',
+	'bohdan-lysenko': 'Chernivtsi',
+	'viktor-hrytsenko': 'Lviv',
+	'dana-koval': 'Vinnytsia',
+	'ihor-savchenko': 'Kyiv',
+};
+
 export const demoSchools: School[] = [
 	{
 		slug: 'kamianets-lyceum-1',

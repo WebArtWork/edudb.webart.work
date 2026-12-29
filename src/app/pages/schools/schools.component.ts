@@ -16,7 +16,7 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 					<a class="theme-focus underline" routerLink="/schools" translate>Schools</a>
 					@if (school(); as school) {
 						<span aria-hidden="true">/</span>
-						<span>{{ school.name }}</span>
+						<span [translate]="school.name">{{ school.name }}</span>
 					}
 				</p>
 
@@ -24,16 +24,21 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 					<article>
 						<p
 							class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--c-primary)]"
+							[translate]="school.city"
 						>
 							{{ school.city }}
 						</p>
 						<h1
 							class="text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
+							[translate]="school.name"
 						>
 							{{ school.name }}
 						</h1>
 						@if (school.description) {
-							<p class="mt-4 max-w-[65ch] text-[var(--c-text)]">
+							<p
+								class="mt-4 max-w-[65ch] text-[var(--c-text)]"
+								[translate]="school.description"
+							>
 								{{ school.description }}
 							</p>
 						}
@@ -206,10 +211,16 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 									routerLink="/schools"
 									[fragment]="item.slug"
 								>
-									<h3 class="text-base font-semibold text-[var(--c-text-strong)]">
+									<h3
+										class="text-base font-semibold text-[var(--c-text-strong)]"
+										[translate]="item.name"
+									>
 										{{ item.name }}
 									</h3>
-									<p class="text-sm text-[var(--c-text-muted)]">
+									<p
+										class="text-sm text-[var(--c-text-muted)]"
+										[translate]="item.city"
+									>
 										{{ item.city }}
 									</p>
 								</a>

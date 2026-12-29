@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -8,7 +8,10 @@ import { fileURLToPath } from 'node:url';
  * Routes come from the build itself: every prerendered `index.html` is a page. Pages whose rendered
  * HTML has a `noindex` robots meta (for example the 404 page) are left out, so a new page only needs
  * its route; it never has to be added here by hand.
+ *
+ * Also writes a page for each retired address, so old links and search engines are sent on.
  */
+const redirects = { categories: '/' };
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 const outputDir = path.join(rootDir, 'dist/app/browser');
@@ -38,6 +41,11 @@ routes.sort((a, b) =>
 
 await writeFile(path.join(outputDir, 'sitemap.xml'), buildSitemap(routes, siteUrl));
 await writeFile(path.join(outputDir, 'robots.txt'), buildRobots(siteUrl));
+
+for (const [from, to] of Object.entries(redirects)) {
+	await mkdir(path.join(outputDir, from), { recursive: true });
+	await writeFile(path.join(outputDir, from, 'index.html'), buildRedirect(to, siteUrl));
+}
 
 console.log(`sitemap.xml: ${routes.length} route(s)`);
 
@@ -107,6 +115,23 @@ function buildSitemap(routes, siteUrl) {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls}
 </urlset>
+`;
+}
+
+/** GitHub Pages cannot answer with a redirect; an instant refresh is what search engines accept instead. */
+function buildRedirect(to, siteUrl) {
+	return `<!doctype html>
+<html lang="uk">
+	<head>
+		<meta charset="utf-8" />
+		<title>EduDB</title>
+		<link rel="canonical" href="${escapeXml(siteUrl + to)}" />
+		<meta http-equiv="refresh" content="0; url=${escapeXml(to)}" />
+	</head>
+	<body>
+		<a href="${escapeXml(to)}">EduDB</a>
+	</body>
+</html>
 `;
 }
 

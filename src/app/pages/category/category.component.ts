@@ -27,7 +27,11 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 		@if (category) {
 			<article class="directory-page">
 				<p class="mb-4 flex flex-wrap gap-x-2 text-sm text-[var(--c-text-muted)]">
-					<a class="theme-focus underline" routerLink="/categories" translate
+					<a
+						class="theme-focus underline"
+						routerLink="/"
+						fragment="home-categories"
+						translate
 						>Categories</a
 					>
 					<span aria-hidden="true">/</span>
