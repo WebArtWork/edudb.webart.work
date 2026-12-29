@@ -2,10 +2,11 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
+import { CitySelectComponent } from '../../components/city-select/city-select.component';
 
 @Component({
 	selector: 'app-topbar',
-	imports: [NgOptimizedImage, RouterLink, RouterLinkActive, TranslateDirective],
+	imports: [CitySelectComponent, NgOptimizedImage, RouterLink, RouterLinkActive, TranslateDirective],
 	templateUrl: './topbar.component.html',
 })
 export class TopbarComponent {

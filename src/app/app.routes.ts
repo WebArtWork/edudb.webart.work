@@ -11,11 +11,14 @@ import {
 	onboardedGuard,
 	teacherGuard,
 } from './feature/auth/auth.guard';
+import type { PageWords, Words } from './feature/seo/page-meta.service';
 import { INITIAL_AI_PROFILES } from './feature/chat/ai-profiles';
 import { companyProfile } from './feature/company/company.data';
 
 function routeMeta(path: string) {
-	const filename = path.slice(1).replaceAll('/', '-') || 'home';
+	// the images of the categories are named after their first address
+	const filename =
+		path.replace(/^\/category\//, '/categories/').slice(1).replaceAll('/', '-') || 'home';
 
 	return {
 		...buildRouteMeta(companyProfile, path),
@@ -35,17 +38,18 @@ const notFoundRoute = {
 		import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent),
 };
 
-/** Route metadata for a page: a clean title and description, with its own preview image. */
-const page = (path: string, title: string, description: string, slug?: string) => ({
+/** Route metadata for a page: its title and description (see PageMetaService), with its own preview image. */
+const page = (path: string, title: Words[], description: Words[], slug?: string) => ({
 	slug,
-	meta: { ...routeMeta(path), title, description },
+	meta: routeMeta(path),
+	words: { title, description } satisfies PageWords,
 });
 
 /** Businesses share the preview image of the Business category until they have their own. */
-const businessPage = (path: string, title: string, description: string, slug?: string) => {
+const businessPage = (path: string, title: Words[], description: Words[], slug?: string) => {
 	const data = page(path, title, description, slug);
 
-	return { ...data, meta: { ...data.meta, image: routeMeta('/categories/business').image } };
+	return { ...data, meta: { ...data.meta, image: routeMeta('/category/business').image } };
 };
 
 export const routes: Routes = [
@@ -64,13 +68,18 @@ export const routes: Routes = [
 
 	// The categories are listed on the landing page. Old links to their own page still work.
 	{ path: 'categories', pathMatch: 'full', redirectTo: '/' },
+	...categories.map(({ slug }) => ({
+		path: `categories/${slug}`,
+		pathMatch: 'full' as const,
+		redirectTo: `/category/${slug}`,
+	})),
 	// One prerendered page per category.
 	...categories.map((category) => ({
-		path: `categories/${category.slug}`,
+		path: `category/${category.slug}`,
 		data: page(
-			`/categories/${category.slug}`,
-			category.name,
-			`${category.tagline} Apps, teachers and ranking.`,
+			`/category/${category.slug}`,
+			[category.name, ': apps and teachers'],
+			[category.name, '.', category.tagline, 'Apps, teachers and the rating in one place.'],
 			category.slug,
 		),
 		loadComponent: () =>
@@ -82,8 +91,8 @@ export const routes: Routes = [
 		pathMatch: 'full',
 		data: businessPage(
 			'/business',
-			'Businesses',
-			'Businesses in Ukraine: which roles each one needs and what to learn for every role.',
+			['Businesses in Ukraine: roles and learning'],
+			['Businesses in Ukraine: which roles each one needs and what to learn for every role.'],
 		),
 		loadComponent: () =>
 			import('./pages/businesses/businesses.component').then((m) => m.BusinessesComponent),
@@ -93,8 +102,8 @@ export const routes: Routes = [
 		path: `business/${business.slug}`,
 		data: businessPage(
 			`/business/${business.slug}`,
-			business.name.en,
-			`${business.tagline.en} Roles in the team and what to learn for each.`,
+			[business.name, ': roles and what to learn'],
+			[business.tagline, 'Who the team needs from the first day and what to learn for each role.'],
 			business.slug,
 		),
 		loadComponent: () =>
@@ -104,7 +113,13 @@ export const routes: Routes = [
 	{
 		path: 'teachers',
 		pathMatch: 'full',
-		data: page('/teachers', 'Teachers', 'Browse teachers, mentors and coaches by subject.'),
+		data: page(
+			'/teachers',
+			['Teachers and group classes'],
+			[
+				'Teachers, mentors and coaches by subject and city: what they teach, their group classes, hours and levels.',
+			],
+		),
 		loadComponent: () =>
 			import('./pages/teachers/teachers.component').then((m) => m.TeachersComponent),
 	},
@@ -113,8 +128,8 @@ export const routes: Routes = [
 		pathMatch: 'full',
 		data: page(
 			'/schools',
-			'Schools',
-			'Explore schools on EduDB and see how students rank by points.',
+			['Schools of Ukraine and their rating'],
+			['Schools on EduDB by city, their place in the rating and the points of their students.'],
 		),
 		loadComponent: () =>
 			import('./pages/schools/schools.component').then((m) => m.SchoolsComponent),
@@ -122,12 +137,23 @@ export const routes: Routes = [
 	{
 		path: 'apps',
 		pathMatch: 'full',
-		data: page('/apps', 'Apps', 'Browse education apps for school subjects and for work.'),
+		data: page(
+			'/apps',
+			['Education apps for school and work'],
+			[
+				'Education apps for school subjects, the НМТ, hobbies and work: lessons, practice and questions.',
+			],
+		),
 		loadComponent: () => import('./pages/apps/apps.component').then((m) => m.AppsComponent),
 	},
 	...apps.map((app) => ({
 		path: `apps/${app.slug}`,
-		data: page(`/apps/${app.slug}`, app.name, app.tagline, app.slug),
+		data: page(
+			`/apps/${app.slug}`,
+			[app.name, ': education app'],
+			[app.name, '.', app.tagline, app.desc],
+			app.slug,
+		),
 		loadComponent: () =>
 			import('./pages/app-detail/app-detail.component').then((m) => m.AppDetailComponent),
 	})),
@@ -136,8 +162,8 @@ export const routes: Routes = [
 		path: 'rankings',
 		data: page(
 			'/rankings',
-			'Rating',
-			'The rating of teachers, schools and students on EduDB, by city and category.',
+			['Rating of teachers, schools and students'],
+			['The rating of teachers, schools and students on EduDB, by city and category.'],
 		),
 		loadComponent: () =>
 			import('./pages/rankings/rankings.component').then((m) => m.RankingsComponent),
@@ -146,8 +172,10 @@ export const routes: Routes = [
 		path: 'ranking-rules',
 		data: page(
 			'/ranking-rules',
-			'Ranking rules',
-			'How EduDB compares learners across very different apps: app ratings, share of players and app size.',
+			['How the rating is calculated'],
+			[
+				'How EduDB compares learners across very different apps: app ratings, share of players and app size.',
+			],
 		),
 		loadComponent: () =>
 			import('./pages/ranking-rules/ranking-rules.component').then(

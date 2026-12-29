@@ -6,11 +6,15 @@ import { RankTableComponent } from '../../components/rank-table/rank-table.compo
 import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
 import { categories } from '../../feature/edudb/edudb.data';
 import { appPhoto } from '../../feature/edudb/edudb.media';
+import { AppUsersComponent } from '../../components/app-users/app-users.component';
+import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
 import { getApp, teachersOfApp } from '../../feature/edudb/edudb.queries';
 import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
 	imports: [
+		AppUsersComponent,
+		CityEmptyComponent,
 		NgOptimizedImage,
 		RankTableComponent,
 		RouterLink,
@@ -20,11 +24,6 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 	template: `
 		@if (app) {
 			<article class="directory-page">
-				<p class="mb-4 flex flex-wrap gap-x-2 text-sm text-[var(--c-text-muted)]">
-					<a class="theme-focus underline" routerLink="/apps" translate>Apps</a>
-					<span aria-hidden="true">/</span>
-					<span [translate]="app.name">{{ app.name }}</span>
-				</p>
 				<header class="detail-hero">
 					<div>
 						<p class="eyebrow" translate>Education app</p>
@@ -37,6 +36,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 						>
 							{{ app.tagline }}
 						</p>
+						<app-app-users class="mt-4" [slug]="app.slug" />
 						<p class="mt-4 max-w-[65ch]" [translate]="app.desc">{{ app.desc }}</p>
 						<a
 							class="action-link theme-focus mt-5"
@@ -145,6 +145,8 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 				</h2>
 				@if (teacherLinks().length) {
 					<app-tag-links [items]="teacherLinks()" />
+				} @else if (elsewhere()) {
+					<app-city-empty text="No teachers in this city yet." />
 				} @else if (teacherDirectory.failed()) {
 					<p class="text-[var(--c-text-muted)]" role="alert" translate>Teachers couldn’t be loaded.</p>
 				} @else if (teacherDirectory.loaded()) {
@@ -169,10 +171,14 @@ export class AppDetailComponent {
 	}));
 	protected readonly categoryLinks: TagLink[] = categories
 		.filter((category) => this.app?.categories.includes(category.slug))
-		.map((category) => ({ label: category.name, path: `/categories/${category.slug}` }));
+		.map((category) => ({ label: category.name, path: `/category/${category.slug}` }));
 	protected readonly teacherDirectory = inject(PublicTeachersService);
+	/** Teachers who recommend this app exist, whatever their city. */
+	protected readonly elsewhere = computed(
+		() => !!this.app && teachersOfApp(this.teacherDirectory.teachers(), this.app).length > 0,
+	);
 	protected readonly teacherLinks = computed<TagLink[]>(() =>
-		(this.app ? teachersOfApp(this.teacherDirectory.teachers(), this.app) : []).map((teacher) => ({
+		(this.app ? teachersOfApp(this.teacherDirectory.inCity(), this.app) : []).map((teacher) => ({
 			label: teacher.name,
 			path: '/teachers',
 			fragment: teacher.slug,

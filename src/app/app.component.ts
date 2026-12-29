@@ -1,11 +1,13 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser, ViewportScroller } from '@angular/common';
 import { Component, effect, inject, PLATFORM_ID } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router, RouterOutlet, Scroll } from '@angular/router';
 import { CanonicalService } from '@wawjs/ngx-default';
 import { LanguageService } from '@wawjs/ngx-translate';
 import { ThemeService } from '@wawjs/ngx-ui';
 import { environment } from '../environments/environment';
 import { CompanySeoService } from './feature/company/company-seo.service';
+import { PageMetaService } from './feature/seo/page-meta.service';
 import { FooterComponent } from './layouts/footer/footer.component';
 import { TopbarComponent } from './layouts/topbar/topbar.component';
 
@@ -31,8 +33,25 @@ export class App {
 	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
 	constructor() {
+		const scroller = inject(ViewportScroller);
+
+		// The router opens a page at the top, but not one with a fragment that is no element on it, such as
+		// /teachers#<slug>. Going back still returns to the old position.
+		inject(Router)
+			.events.pipe(takeUntilDestroyed())
+			.subscribe((event) => {
+				if (
+					event instanceof Scroll &&
+					event.anchor &&
+					!event.position &&
+					!this._document.getElementById(event.anchor)
+				)
+					scroller.scrollToPosition([0, 0]);
+			});
+
 		this._canonicalService.initialize();
 		this._companySeoService.apply();
+		inject(PageMetaService);
 
 		// Browser chrome color follows the active mode (not the OS), using the page background.
 		effect(() => {

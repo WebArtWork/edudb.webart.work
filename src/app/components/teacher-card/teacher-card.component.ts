@@ -2,10 +2,11 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Teacher } from '../../feature/edudb/edudb.data';
 import { hueOf, initials } from '../../feature/edudb/edudb.queries';
+import { RatingPlacesComponent } from '../rating-places/rating-places.component';
 
 @Component({
 	selector: 'app-teacher-card',
-	imports: [RouterLink],
+	imports: [RatingPlacesComponent, RouterLink],
 	template: `
 		<a
 			class="theme-interactive theme-focus flex h-full flex-col gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-5 hover:border-[var(--c-primary)]"
@@ -41,6 +42,7 @@ import { hueOf, initials } from '../../feature/edudb/edudb.queries';
 			@if (teacher().short) {
 				<p class="text-sm leading-6 text-[var(--c-text)]">{{ teacher().short }}</p>
 			}
+			<app-rating-places class="mt-auto" kind="teachers" [slug]="teacher().slug" />
 		</a>
 	`,
 })

@@ -1,8 +1,10 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
+import { AppUsersComponent } from '../../components/app-users/app-users.component';
 import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
+import { businessApps } from '../../feature/edudb/business-apps.data';
 import { businessRoles, type BusinessRole } from '../../feature/edudb/business-roles.data';
 import { businessGroups } from '../../feature/edudb/businesses.data';
 import { getBusiness, injectText } from '../../feature/edudb/businesses.queries';
@@ -12,19 +14,14 @@ import { getCategory } from '../../feature/edudb/edudb.queries';
 const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 	slugs.map((slug) => ({
 		label: getCategory(slug)?.name ?? slug,
-		path: `/categories/${slug}`,
+		path: `/category/${slug}`,
 	}));
 
 @Component({
-	imports: [NgOptimizedImage, RouterLink, TagLinksComponent, TranslateDirective],
+	imports: [AppUsersComponent, NgOptimizedImage, TagLinksComponent, TranslateDirective],
 	template: `
 		@if (business && details) {
 			<article class="directory-page">
-				<p class="mb-4 flex flex-wrap gap-x-2 text-sm text-[var(--c-text-muted)]">
-					<a class="theme-focus underline" routerLink="/business" translate>Businesses</a>
-					<span aria-hidden="true">/</span>
-					<span>{{ text()(business.name) }}</span>
-				</p>
 				<header class="detail-hero">
 					<div>
 						<p class="eyebrow">{{ text()(groups[business.group]) }}</p>
@@ -52,6 +49,48 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 						<img [ngSrc]="photo" width="576" height="384" alt="" priority />
 					</div>
 				</header>
+
+				@if (apps.length) {
+					<h2
+						class="page-section-title mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
+						translate
+					>
+						Apps for this business
+					</h2>
+					<ul class="grid gap-3 md:grid-cols-2">
+						@for (app of apps; track app.slug) {
+							<li>
+								<a
+									class="catalog-card theme-interactive theme-focus"
+									[href]="app.url"
+									rel="noopener"
+								>
+									<img
+										class="catalog-card-photo"
+										[src]="app.photo"
+										width="1200"
+										height="630"
+										alt=""
+										loading="lazy"
+									/>
+									<div class="catalog-card-body">
+										<div class="catalog-card-heading">
+											<h3 class="catalog-card-title">{{ app.name }}</h3>
+											<span
+												class="catalog-card-arrow material-symbols-outlined"
+												aria-hidden="true"
+												>open_in_new</span
+											>
+										</div>
+										<p class="catalog-card-copy">{{ text()(app.tagline) }}</p>
+										<app-app-users [slug]="app.slug" />
+										<p class="catalog-card-meta">{{ app.platforms }}</p>
+									</div>
+								</a>
+							</li>
+						}
+					</ul>
+				}
 
 				@for (section of sections; track section.title) {
 					<h2
@@ -94,6 +133,7 @@ export class BusinessComponent {
 	protected readonly text = injectText();
 	protected readonly groups = businessGroups;
 	protected readonly business = getBusiness(inject(ActivatedRoute).snapshot.data['slug']);
+	protected readonly apps = businessApps.filter((app) => app.business === this.business?.slug);
 	protected readonly details = this.business ? businessRoles[this.business.slug] : undefined;
 	private readonly _roles = this.details?.roles ?? [];
 	protected readonly photo = subjectPhoto(this.details?.photo ?? 'business');

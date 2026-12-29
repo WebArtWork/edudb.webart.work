@@ -42,6 +42,13 @@ routes.sort((a, b) =>
 await writeFile(path.join(outputDir, 'sitemap.xml'), buildSitemap(routes, siteUrl));
 await writeFile(path.join(outputDir, 'robots.txt'), buildRobots(siteUrl));
 
+for (const { route } of routes) {
+	const slug = route.match(/^\/category\/([^/]+)\/$/)?.[1];
+
+	// the categories were at /categories/<slug> before
+	if (slug) redirects[`categories/${slug}`] = route;
+}
+
 for (const [from, to] of Object.entries(redirects)) {
 	await mkdir(path.join(outputDir, from), { recursive: true });
 	await writeFile(path.join(outputDir, from, 'index.html'), buildRedirect(to, siteUrl));
@@ -106,7 +113,7 @@ function buildSitemap(routes, siteUrl) {
 	const urls = routes
 		.map(
 			({ route, image }) => `	<url>
-		<loc>${escapeXml(`${siteUrl}${route === '/' ? '' : route}`)}</loc>${image ? `\n\t\t<image:image><image:loc>${escapeXml(image)}</image:loc></image:image>` : ''}
+		<loc>${escapeXml(`${siteUrl}${route}`)}</loc>${image ? `\n\t\t<image:image><image:loc>${escapeXml(image)}</image:loc></image:image>` : ''}
 	</url>`,
 		)
 		.join('\n');
