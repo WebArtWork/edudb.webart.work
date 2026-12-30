@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
+import { form, FormField, maxLength } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../feature/auth/auth.service';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
@@ -10,7 +11,7 @@ import { JobFactsComponent } from '../job-facts/job-facts.component';
 /** Open jobs, each with what the visitor can do about it. */
 @Component({
 	selector: 'app-job-list',
-	imports: [CityEmptyComponent, JobFactsComponent, RouterLink, TranslateDirective],
+	imports: [CityEmptyComponent, FormField, JobFactsComponent, RouterLink, TranslateDirective],
 	template: `
 		<ul class="grid items-start gap-3 md:grid-cols-2">
 			@for (job of jobs(); track job.id) {
@@ -74,16 +75,14 @@ import { JobFactsComponent } from '../job-facts/job-facts.component';
 											<input
 												class="theme-focus"
 												autocomplete="off"
-												maxlength="200"
-												[value]="contact()"
-												(input)="contact.set($any($event.target).value)"
+												[formField]="contactField"
 											/>
 										</label>
 										<div class="flex flex-wrap gap-2">
 											<button
 												type="submit"
 												class="action-link theme-focus cursor-pointer disabled:opacity-60"
-												[disabled]="busy()"
+												[disabled]="busy() || contactField().invalid()"
 												translate
 											>
 												Send the application
@@ -153,6 +152,7 @@ export class JobListComponent {
 	/** The id of the job in the form. */
 	protected readonly applying = signal('');
 	protected readonly contact = signal('');
+	protected readonly contactField = form(this.contact, (field) => maxLength(field, 200));
 	protected readonly busy = signal(false);
 	protected readonly failed = signal('');
 
@@ -178,7 +178,7 @@ export class JobListComponent {
 
 		const me = this.me.hasValue() ? this.me.value().candidate : null;
 
-		if (!me || this.busy()) return;
+		if (!me || this.busy() || this.contactField().invalid()) return;
 
 		this.busy.set(true);
 		this.failed.set('');

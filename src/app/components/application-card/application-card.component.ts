@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
+import { form, FormField, maxLength } from '@angular/forms/signals';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AwardsService } from '../../feature/work/awards.service';
 import type { Application, Award } from '../../feature/work/work.models';
@@ -26,7 +27,7 @@ const statusTexts = {
 /** One application or proposal: its state, the answer, and the contacts. What it is about goes in as content. */
 @Component({
 	selector: 'app-application-card',
-	imports: [TranslateDirective],
+	imports: [FormField, TranslateDirective],
 	template: `
 		<ng-content />
 		<p
@@ -60,18 +61,14 @@ const statusTexts = {
 			<form class="mt-3 flex flex-wrap items-end gap-2" (submit)="share($event)">
 				<label class="form-field flex-1 basis-60">
 					<span translate>My contact for them, only if you want to share it</span>
-					<input
-						class="theme-focus"
-						autocomplete="off"
-						maxlength="200"
-						[value]="contact()"
-						(input)="contact.set($any($event.target).value)"
-					/>
+					<input class="theme-focus" autocomplete="off" [formField]="contactField" />
 				</label>
 				<button
 					type="submit"
 					class="group-button theme-focus"
-					[disabled]="busy() || contact().trim() === myContact()"
+					[disabled]="
+						busy() || contactField().invalid() || contact().trim() === myContact()
+					"
 					translate
 				>
 					Save
@@ -178,6 +175,7 @@ export class ApplicationCardComponent {
 			: this.application().studentContact,
 	);
 	protected readonly contact = linkedSignal(() => this.myContact());
+	protected readonly contactField = form(this.contact, (field) => maxLength(field, 200));
 	/** The practical achievement this owner has given for this business. */
 	protected readonly given = computed(() => {
 		const id = this._awards.idOf(this._award());
@@ -191,6 +189,8 @@ export class ApplicationCardComponent {
 
 	protected share(event: Event) {
 		event.preventDefault();
+
+		if (this.contactField().invalid()) return;
 
 		const contact = this.contact().trim();
 

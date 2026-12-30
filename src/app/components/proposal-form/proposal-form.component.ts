@@ -1,4 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { form, FormField, maxLength, required } from '@angular/forms/signals';
 import { TranslateService } from '@wawjs/ngx-translate';
 import { businessRoles } from '../../feature/edudb/business-roles.data';
 import type { BusinessSlug } from '../../feature/edudb/businesses.data';
@@ -10,15 +11,15 @@ import { WorkService } from '../../feature/work/work.service';
 /** Owner: offers one of their open jobs to a student. */
 @Component({
 	selector: 'app-proposal-form',
-	imports: [TranslateDirective],
+	imports: [FormField, TranslateDirective],
 	template: `
 		@if (open()) {
 			<form class="grid gap-3" (submit)="send($event)">
 				<label class="form-field">
 					<span translate>Job</span>
-					<select class="theme-focus" (change)="jobId.set($any($event.target).value)">
+					<select class="theme-focus" [formField]="proposalForm.jobId">
 						@for (job of left(); track job.id) {
-							<option [value]="job.id" [selected]="job.id === jobId()">
+							<option [value]="job.id">
 								{{ label(job) }}
 							</option>
 						}
@@ -29,16 +30,14 @@ import { WorkService } from '../../feature/work/work.service';
 					<input
 						class="theme-focus"
 						autocomplete="off"
-						maxlength="200"
-						[value]="contact()"
-						(input)="contact.set($any($event.target).value)"
+						[formField]="proposalForm.contact"
 					/>
 				</label>
 				<div class="flex flex-wrap gap-2">
 					<button
 						type="submit"
 						class="action-link theme-focus cursor-pointer disabled:opacity-60"
-						[disabled]="busy()"
+						[disabled]="busy() || proposalForm().invalid()"
 						translate
 					>
 						Send the proposal
@@ -88,8 +87,11 @@ export class ProposalFormComponent {
 	readonly sent = output<void>();
 
 	protected readonly open = signal(false);
-	protected readonly jobId = signal('');
-	protected readonly contact = signal('');
+	protected readonly model = signal({ jobId: '', contact: '' });
+	protected readonly proposalForm = form(this.model, (fields) => {
+		required(fields.jobId);
+		maxLength(fields.contact, 200);
+	});
 	protected readonly busy = signal(false);
 	protected readonly failed = signal(false);
 	/** The jobs this student can take and is not connected to yet. */
@@ -112,7 +114,7 @@ export class ProposalFormComponent {
 	}
 
 	protected start() {
-		this.jobId.set(this.left()[0].id);
+		this.model.update((model) => ({ ...model, jobId: this.left()[0].id }));
 		this.failed.set(false);
 		this.open.set(true);
 	}
@@ -120,15 +122,16 @@ export class ProposalFormComponent {
 	protected async send(event: Event) {
 		event.preventDefault();
 
-		const job = this.left().find(({ id }) => id === this.jobId());
+		const { jobId, contact } = this.model();
+		const job = this.left().find(({ id }) => id === jobId);
 
-		if (!job || this.busy()) return;
+		if (!job || this.busy() || this.proposalForm().invalid()) return;
 
 		this.busy.set(true);
 		this.failed.set(false);
 
 		try {
-			await this._work.propose(job, this.student(), this.contact().trim());
+			await this._work.propose(job, this.student(), contact.trim());
 			this.open.set(false);
 		} catch {
 			this.failed.set(true);
