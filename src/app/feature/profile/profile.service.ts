@@ -1,6 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { FirebaseService } from '../firebase/firebase.service';
+import { WORK_AGE } from '../work/work.models';
 import { ADULT_AGE, ageOf } from './age';
 
 /** The private details from the onboarding (Firestore: edudb_profiles/{uid}, readable only by the person). */
@@ -96,7 +97,8 @@ export class ProfileService {
 
 	/**
 	 * Saves the onboarding answers. After each step it is a draft (`onboarded` false), so nothing is lost when
-	 * the person leaves; the last step saves it with `onboarded` true, which opens the profile.
+	 * the person leaves; the last step saves it with `onboarded` true, which opens the profile. A listing of a
+	 * person available for work is saved with it, because a corrected birth date changes who may see them.
 	 */
 	async save(data: ProfileAnswers, onboarded: boolean): Promise<void> {
 		const user = await this._auth.whenReady();
@@ -104,13 +106,26 @@ export class ProfileService {
 
 		if (!user || !db) throw new Error('Sign in first.');
 
-		const { doc, serverTimestamp, setDoc } = await import('firebase/firestore');
+		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore');
 
-		await setDoc(doc(db, 'edudb_profiles', user.uid), {
+		const listing = await getDoc(doc(db, 'edudb_candidates', user.uid));
+		const age = ageOf(data.birthDate) ?? 0;
+		const adult = age >= ADULT_AGE;
+		const batch = writeBatch(db);
+
+		batch.set(doc(db, 'edudb_profiles', user.uid), {
 			...data,
 			onboarded,
 			updatedAt: serverTimestamp(),
 		});
+
+		if (listing.exists()) {
+			if (age < WORK_AGE) batch.delete(listing.ref);
+			else if (listing.get('adult') !== adult)
+				batch.update(listing.ref, { adult, updatedAt: serverTimestamp() });
+		}
+
+		await batch.commit();
 
 		const saved: PersonProfile = { ...data, onboarded };
 

@@ -120,7 +120,7 @@ export class WorkService {
 
 	/**
 	 * The students available for a kind of business who have proved a skill for it: an achievement in one of the
-	 * `categories` of its roles, or a practical one from an owner. Owners also get people of 16 and 17.
+	 * `categories` of its roles, or a practical one from an owner of the same kind of business. Owners also get people of 16 and 17.
 	 */
 	async candidates(
 		business: string,
@@ -163,7 +163,8 @@ export class WorkService {
 				...person,
 				awards: awards.filter(
 					({ uid, kind, skill }) =>
-						uid === person.uid && (kind === 'owner' || categories.includes(skill)),
+						uid === person.uid &&
+						(kind === 'owner' ? skill === business : categories.includes(skill)),
 				),
 			}))
 			.filter((person) => person.awards.length)
