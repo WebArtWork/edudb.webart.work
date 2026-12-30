@@ -9,7 +9,10 @@ import { WorkService } from '../../feature/work/work.service';
 	imports: [RouterLink, TranslateDirective],
 	template: `
 		<ol>
-			@for (company of companies.hasValue() ? companies.value() : []; track company.uid) {
+			@for (
+				company of companies.hasValue() ? companies.value().slice(0, 5) : [];
+				track company.uid
+			) {
 				<li>
 					<a
 						class="site-footer-link theme-focus"
@@ -37,5 +40,5 @@ import { WorkService } from '../../feature/work/work.service';
 export class TopCompaniesComponent {
 	private readonly _work = inject(WorkService);
 
-	protected readonly companies = resource({ loader: () => this._work.topCompanies(5) });
+	protected readonly companies = resource({ loader: () => this._work.rankedCompanies() });
 }

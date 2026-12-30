@@ -22,14 +22,16 @@ import { ScrollTableComponent } from '../scroll-table/scroll-table.component';
 				<thead>
 					<tr class="uppercase text-[var(--c-text-muted)]">
 						<th scope="col" class="w-px px-4 py-2 text-left" translate>Rank</th>
-						<th
-							scope="col"
-							class="px-4 py-2 text-left"
-							[translate]="nameLabel()"
-						>
+						<th scope="col" class="px-4 py-2 text-left" [translate]="nameLabel()">
 							{{ nameLabel() }}
 						</th>
-						<th scope="col" class="table-score px-4 py-2 text-right" translate>Points</th>
+						<th
+							scope="col"
+							class="table-score px-4 py-2 text-right"
+							[translate]="scoreLabel()"
+						>
+							{{ scoreLabel() }}
+						</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -94,6 +96,7 @@ export class RatingTableComponent {
 	readonly caption = input.required<string>();
 	/** The heading of the name column: Teacher, School or Student. */
 	readonly nameLabel = input.required<string>();
+	readonly scoreLabel = input('Points');
 
 	protected hue(value: string) {
 		return hueOf(value);

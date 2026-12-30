@@ -45,7 +45,7 @@ export class FooterComponent {
 			title: 'Rankings',
 			links: [
 				{ label: 'All rankings', path: '/rankings' },
-				...(['Schools', 'Universities', 'Academies', 'Students'] as const).map((label) => ({
+				...(['Schools', 'Universities', 'Academies', 'Businesses', 'Students'] as const).map((label) => ({
 					label,
 					path: '/rankings',
 					query: { tab: label.toLowerCase() },

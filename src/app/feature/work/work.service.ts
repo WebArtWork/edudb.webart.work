@@ -20,6 +20,11 @@ export interface ProvedCandidate extends Candidate {
 	awards: Award[];
 }
 
+/** A company with the number of its open jobs. */
+export interface RankedCompany extends Company {
+	jobs: number;
+}
+
 /** Jobs, students available for work, and what connects them: applications and proposals. */
 @Service()
 export class WorkService {
@@ -49,19 +54,23 @@ export class WorkService {
 			: companies;
 	}
 
-	/** The companies of all kinds with the most open jobs. */
-	async topCompanies(limit: number): Promise<Company[]> {
-		if (environment.samples) return sampleCompanies.slice(0, limit);
-
-		const [companies, jobs] = await Promise.all([this._companies(), this._jobs('open', true)]);
+	/** The companies of all kinds, the ones with the most open jobs first. */
+	async rankedCompanies(): Promise<RankedCompany[]> {
+		const [companies, jobs] = environment.samples
+			? [
+					sampleCompanies,
+					sampleCompanies.flatMap(({ slug, business }) =>
+						sampleJobs(business).filter(({ companySlug }) => companySlug === slug),
+					),
+				]
+			: await Promise.all([this._companies(), this._jobs('open', true)]);
 		const count = new Map<string, number>();
 
 		for (const { ownerUid } of jobs) count.set(ownerUid, (count.get(ownerUid) ?? 0) + 1);
 
-		// the names are in order already, and the sort keeps it
 		return companies
-			.sort((a, b) => (count.get(b.uid) ?? 0) - (count.get(a.uid) ?? 0))
-			.slice(0, limit);
+			.map((company) => ({ ...company, jobs: count.get(company.uid) ?? 0 }))
+			.sort((a, b) => b.jobs - a.jobs || a.name.localeCompare(b.name));
 	}
 
 	/** Owner: what is needed to send a proposal: the open jobs, and everyone they are in touch with. */

@@ -213,8 +213,8 @@ export const routes: Routes = [
 		path: 'rankings',
 		data: page(
 			'/rankings',
-			['Rankings of teachers, schools, universities and academies'],
-			['Compare teachers, schools, universities, academies and students of Ukraine: places in the country and the city, by subject.'],
+			['Rankings of teachers, places to study and businesses'],
+			['Compare teachers, schools, universities, academies, businesses and students of Ukraine, by subject and city.'],
 		),
 		loadComponent: () =>
 			import('./pages/rankings/rankings.component').then((m) => m.RankingsComponent),
