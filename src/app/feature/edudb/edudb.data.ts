@@ -249,6 +249,22 @@ export const apps: EduApp[] = [
 		],
 	},
 	{
+		slug: 'music',
+		name: 'Music',
+		url: 'https://music.webart.work',
+		tagline: 'From the first note to the opera.',
+		categories: ['music'],
+		desc: 'Music theory for beginners: notes, rhythm, keys, chords, forms, instruments and the history of Ukrainian and world music, with tasks for training your ear. The lessons are drafts until a teacher has checked them.',
+		price: 'Free',
+		platforms: 'Web',
+		features: [
+			'30 lessons and 240 questions',
+			'Short and full versions of every lesson',
+			'Listen and name intervals, chords, scales and rhythms',
+			'Practice that follows your rating',
+		],
+	},
+	{
 		slug: 'english',
 		name: 'English',
 		url: 'https://english.webart.work',
@@ -564,6 +580,13 @@ const categoryList = [
 		group: 'hobbies',
 		tagline: 'Training plans and healthy habits.',
 		desc: 'Workout planning for people and for those who coach them.',
+	},
+	{
+		slug: 'music',
+		name: 'Music',
+		group: 'hobbies',
+		tagline: 'Notes, rhythm, harmony and a trained ear.',
+		desc: 'How music is written and built, and how to hear it: theory, instruments and the history of music.',
 	},
 ] as const satisfies readonly Category[];
 
