@@ -236,15 +236,18 @@ export class TeacherGroupsComponent {
 				await this._auth.signInWithGoogle();
 
 				// they may have asked before, or this may be their own group
+				const signedInUid = this._auth.user()?.uid;
 				const mine = await this._groups.mine();
 
-				this.mine.set(mine);
-				if (mine[group.id] || group.ownerUid === this._auth.user()?.uid) return;
+				this._changeMine(signedInUid, () => mine);
+				if (mine[group.id] || group.ownerUid === signedInUid) return;
 			}
+
+			const uid = this._auth.user()?.uid;
 
 			await this._groups.join(group);
 			// not a reload: one that already runs could bring the list from before the request
-			this.mine.update((mine) => ({ ...mine, [group.id]: 'pending' }));
+			this._changeMine(uid, (mine) => ({ ...mine, [group.id]: 'pending' }));
 		});
 	}
 
@@ -261,13 +264,11 @@ export class TeacherGroupsComponent {
 				return;
 			}
 
+			const uid = this._auth.user()?.uid;
+
 			await this._groups.leave(group.id);
 			this.leaving.set('');
-			this.mine.update((mine) => {
-				const { [group.id]: _, ...rest } = mine ?? {};
-
-				return rest;
-			});
+			this._changeMine(uid, ({ [group.id]: _, ...rest }) => rest);
 			this.groups.reload();
 		});
 	}
@@ -278,6 +279,15 @@ export class TeacherGroupsComponent {
 
 			this.details.update((all) => ({ ...all, [group.id]: text }));
 		});
+	}
+
+	/** Only while the person who asked is still the one signed in. */
+	private _changeMine(
+		uid: string | undefined,
+		change: (mine: Record<string, MemberStatus>) => Record<string, MemberStatus>,
+	) {
+		if (uid && uid === this._auth.user()?.uid)
+			this.mine.set(change(this.mine.hasValue() ? this.mine.value() : {}));
 	}
 
 	private async _run(group: Group, action: () => Promise<void>) {

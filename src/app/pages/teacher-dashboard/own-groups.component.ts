@@ -282,7 +282,8 @@ const emptyForm = (category: string): GroupForm => ({
 		} @else {
 			<button
 				type="button"
-				class="action-link theme-focus mt-6 cursor-pointer"
+				class="action-link theme-focus mt-6 cursor-pointer disabled:cursor-default disabled:opacity-60"
+				[disabled]="busy()"
 				(click)="add()"
 				translate
 			>
