@@ -1,8 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
-import { cities } from '../../feature/edudb/cities.data';
-import { CityService } from '../../feature/edudb/city.service';
+import { cities, cityName } from '../../feature/edudb/cities.data';
 import type { School, Student } from '../../feature/edudb/edudb.models';
 import { SLUG_PATTERN } from '../../feature/edudb/slug';
 import { SchoolsService } from '../../feature/schools/schools.service';
@@ -213,7 +212,6 @@ const EMPTY: School = { slug: '', name: '', city: '', description: '' };
 	`,
 })
 export class AdminSchoolsComponent {
-	private readonly _cities = inject(CityService);
 	protected readonly schools = inject(SchoolsService);
 	protected readonly cities = cities;
 
@@ -274,7 +272,7 @@ export class AdminSchoolsComponent {
 				{
 					slug: draft.slug,
 					name: draft.name.trim(),
-					city: this._cities.nameOf(draft.city),
+					city: cityName(draft.city),
 					description: draft.description.trim(),
 					directorUid: draft.directorUid ?? '',
 				},
