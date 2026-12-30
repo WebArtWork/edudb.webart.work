@@ -10,12 +10,10 @@ import { provideNgxUi, provideStartup } from '@wawjs/ngx-ui';
 import { environment } from '../environments/environment';
 import { routes } from './app.routes';
 import { companyProfile } from './feature/company/company.data';
-import { deviceLanguage } from './feature/i18n/device-language';
 
 export const translateConfig: ProvideTranslateConfig = {
 	defaultLanguage: environment.defaultLanguage,
-	// a saved choice wins over the detector
-	detectLanguage: [deviceLanguage],
+	// without a detector: Ukrainian for everybody until they pick a language, whatever the device says
 	languages: environment.languages,
 	folder: '/i18n/',
 };

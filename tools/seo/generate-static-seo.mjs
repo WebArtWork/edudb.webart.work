@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
  *
  * Also writes a page for each retired address, so old links and search engines are sent on.
  */
-const redirects = { categories: '/' };
+const redirects = { categories: '/', business: '/businesses/' };
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../..');
 const outputDir = path.join(rootDir, 'dist/app/browser');

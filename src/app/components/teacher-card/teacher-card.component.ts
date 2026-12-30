@@ -8,10 +8,8 @@ import { RatingPlacesComponent } from '../rating-places/rating-places.component'
 	selector: 'app-teacher-card',
 	imports: [RatingPlacesComponent, RouterLink],
 	template: `
-		<a
-			class="theme-interactive theme-focus flex h-full flex-col gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-5 hover:border-[var(--c-primary)]"
-			routerLink="/teachers"
-			[fragment]="teacher().slug"
+		<div
+			class="theme-interactive relative flex h-full flex-col gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-5 hover:border-[var(--c-primary)]"
 		>
 			<div class="flex items-center gap-3">
 				@if (photo()) {
@@ -34,7 +32,9 @@ import { RatingPlacesComponent } from '../rating-places/rating-places.component'
 				}
 				<div>
 					<h3 class="text-base font-semibold text-[var(--c-text-strong)]">
-						{{ teacher().name }}
+						<a class="card-link" routerLink="/teachers" [fragment]="teacher().slug">{{
+							teacher().name
+						}}</a>
 					</h3>
 					<p class="text-sm text-[var(--c-text-muted)]">{{ teacher().role }}</p>
 				</div>
@@ -42,12 +42,20 @@ import { RatingPlacesComponent } from '../rating-places/rating-places.component'
 			@if (teacher().short) {
 				<p class="text-sm leading-6 text-[var(--c-text)]">{{ teacher().short }}</p>
 			}
-			<app-rating-places class="mt-auto" kind="teachers" [slug]="teacher().slug" />
-		</a>
+			<app-rating-places
+				class="mt-auto"
+				kind="teachers"
+				[slug]="teacher().slug"
+				[categories]="category() ? [category()] : teacher().categories"
+				[row]="true"
+			/>
+		</div>
 	`,
 })
 export class TeacherCardComponent {
 	readonly teacher = input.required<Teacher>();
+	/** The category of the list; only its places are shown then. */
+	readonly category = input('');
 
 	protected photo() {
 		const url = this.teacher().photoUrl;

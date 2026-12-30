@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AppCardComponent } from '../../components/app-card/app-card.component';
 import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
 import { RankTableComponent } from '../../components/rank-table/rank-table.component';
@@ -13,10 +13,11 @@ import {
 	teachersOfCategory,
 } from '../../feature/edudb/edudb.queries';
 import { AppUsersService } from '../../feature/edudb/app-users.service';
-import { subjectPhoto } from '../../feature/edudb/edudb.media';
+import { subjectPhoto, catalogPhotoLoader, detailPhotoSizes } from '../../feature/edudb/edudb.media';
 import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
+	providers: [catalogPhotoLoader],
 	imports: [
 		AppCardComponent,
 		CityEmptyComponent,
@@ -57,7 +58,10 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 						</p>
 					</div>
 					<div class="detail-photo">
-						<img [ngSrc]="photo" width="576" height="384" alt="" priority />
+						<img
+							[ngSrc]="photo.src" [ngSrcset]="photo.srcset" [width]="photo.width"
+							[height]="photo.height" [sizes]="photoSizes" alt="" priority
+						/>
 					</div>
 				</header>
 
@@ -109,7 +113,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 				@if (teachers().length) {
 					<ul class="catalog-grid">
 						@for (teacher of teachers(); track teacher.slug) {
-							<li><app-teacher-card [teacher]="teacher" /></li>
+							<li><app-teacher-card [teacher]="teacher" [category]="category.slug" /></li>
 						}
 					</ul>
 				} @else if (elsewhere()) {
@@ -127,7 +131,8 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 })
 export class CategoryComponent {
 	protected readonly category = getCategory(inject(ActivatedRoute).snapshot.data['slug']);
-	protected readonly photo = this.category ? subjectPhoto(this.category.slug) : '';
+	protected readonly photo = subjectPhoto(this.category?.slug ?? 'business');
+	protected readonly photoSizes = detailPhotoSizes;
 	protected readonly apps = this.category ? appsOfCategory(this.category) : [];
 	private readonly _appUsers = inject(AppUsersService);
 	protected readonly appsByUsers = computed(() => this._appUsers.sort(this.apps));

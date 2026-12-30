@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { form, FormField, max, maxLength, min, required, validate } from '@angular/forms/signals';
-import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
+import { TranslateService } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { GroupFactsComponent } from '../../components/group-facts/group-facts.component';
 import { categories, type Teacher } from '../../feature/edudb/edudb.data';
 import {

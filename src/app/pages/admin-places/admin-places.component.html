@@ -1,0 +1,264 @@
+<div class="directory-page">
+	<h1 class="sr-only" [translate]="texts.title">{{ texts.title }}</h1>
+	<app-admin-nav />
+
+	<div class="admin-columns mt-5">
+		<section [attr.aria-busy]="busy()">
+			@if (inCity().length) {
+				<ul class="grid gap-3">
+					@for (place of inCity(); track place.slug) {
+						<li class="group-card flex flex-wrap items-center justify-between gap-3">
+							<div class="min-w-0">
+								<h2 class="break-words font-semibold text-[var(--c-text-strong)]">
+									<a
+										class="theme-focus hover:underline"
+										[routerLink]="'/' + kind"
+										[fragment]="place.slug"
+										>{{ place.name }}</a
+									>
+								</h2>
+								<p class="text-sm text-[var(--c-text-muted)]">
+									<span [translate]="place.city">{{ place.city }}</span
+									>, #{{ place.slug }}
+								</p>
+								@if (kind === 'academies') {
+									<p class="text-sm text-[var(--c-text-muted)]">
+										<span translate>Courses</span>: {{ coursesOf(place) }}
+									</p>
+								}
+							</div>
+							<div class="flex flex-wrap gap-2">
+								<button
+									type="button"
+									class="group-button theme-focus"
+									[disabled]="busy()"
+									(click)="edit(place, heading)"
+									translate
+								>
+									Edit
+								</button>
+								<button
+									type="button"
+									class="group-button theme-focus"
+									[disabled]="busy()"
+									(click)="
+										confirming() === place.slug
+											? remove(place)
+											: confirming.set(place.slug)
+									"
+									[translate]="
+										confirming() === place.slug ? 'Confirm delete' : 'Delete'
+									"
+								>
+									{{ confirming() === place.slug ? 'Confirm delete' : 'Delete' }}
+								</button>
+							</div>
+						</li>
+					}
+				</ul>
+			} @else if (list.items().length) {
+				<app-city-empty [text]="texts.noneInCity" />
+			} @else if (list.failed()) {
+				<p class="text-[var(--c-text-muted)]" role="alert" translate>
+					Could not load the list. Try again later.
+				</p>
+			} @else if (list.loaded()) {
+				<p class="text-[var(--c-text-muted)]" [translate]="texts.none">{{ texts.none }}</p>
+			} @else {
+				<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
+			}
+		</section>
+
+		<form class="group-card grid gap-4" (submit)="save($event)">
+			<h2
+				#heading
+				class="text-lg font-bold text-[var(--c-text-strong)]"
+				tabindex="-1"
+				[translate]="editing() ? texts.edit : texts.add"
+			>
+				{{ editing() ? texts.edit : texts.add }}
+			</h2>
+			<label class="form-field">
+				<span translate>Name</span>
+				<input
+					class="theme-focus"
+					autocomplete="off"
+					[formField]="placeForm.name"
+					(input)="nameTyped()"
+				/>
+			</label>
+			<label class="form-field">
+				<span translate>City</span>
+				<input
+					class="theme-focus"
+					autocomplete="off"
+					list="place-cities"
+					[formField]="placeForm.city"
+				/>
+				<datalist id="place-cities">
+					@for (city of cities; track city) {
+						<option [value]="city" [translate]="city">{{ city }}</option>
+					}
+				</datalist>
+			</label>
+			<label class="form-field">
+				<span translate>Page address</span>
+				<input
+					class="theme-focus disabled:opacity-60"
+					autocomplete="off"
+					[formField]="placeForm.slug"
+					(input)="slugTyped()"
+				/>
+				<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
+					Lower case letters, digits and dashes. It cannot be changed later.
+				</span>
+			</label>
+			<label class="form-field">
+				<span translate>Description</span>
+				<textarea class="theme-focus" rows="4" [formField]="placeForm.description"></textarea>
+			</label>
+
+			@if (kind === 'schools' && editing()) {
+				<label class="form-field">
+					<span translate>Director</span>
+					<select class="theme-focus" [formField]="placeForm.directorUid">
+						<option value="" translate>No director</option>
+						@if (model().directorUid && !candidates().length) {
+							<option [value]="model().directorUid">{{ model().directorUid }}</option>
+						}
+						@for (person of candidates(); track person.uid) {
+							<option [value]="person.uid">
+								{{ person.displayName || person.uid }}
+							</option>
+						}
+					</select>
+					<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
+						Students who chose this school can be its director.
+					</span>
+				</label>
+			}
+
+			@if (kind === 'academies') {
+				<h3 class="mt-2 font-bold text-[var(--c-text-strong)]" translate>Courses</h3>
+				@for (course of model().courses; track $index; let index = $index) {
+					<fieldset class="course-fields">
+						<legend class="sr-only">
+							<span translate>Course</span> {{ index + 1 }}
+						</legend>
+						<label class="form-field sm:col-span-2">
+							<span translate>Title</span>
+							<input
+								class="theme-focus"
+								autocomplete="off"
+								[formField]="placeForm.courses[index].name"
+							/>
+						</label>
+						<label class="form-field">
+							<span translate>Category</span>
+							<select
+								class="theme-focus"
+								[formField]="placeForm.courses[index].category"
+								(change)="fitLevel(index)"
+							>
+								<option value="" translate>Choose a category</option>
+								@for (category of categoryOptions(); track category.value) {
+									<option [value]="category.value">{{ category.label }}</option>
+								}
+							</select>
+						</label>
+						<label class="form-field">
+							<span translate>Level</span>
+							<select
+								class="theme-focus"
+								[formField]="placeForm.courses[index].level"
+							>
+								@for (level of levelsOf(course.category); track level.value) {
+									<option [value]="level.value">{{ level.label }}</option>
+								}
+							</select>
+						</label>
+						<label class="form-field">
+							<span translate>Weeks</span>
+							<input
+								class="theme-focus"
+								type="number"
+								[formField]="placeForm.courses[index].weeks"
+							/>
+						</label>
+						<label class="form-field">
+							<span translate>Price, ₴ (0 is free)</span>
+							<input
+								class="theme-focus"
+								type="number"
+								[formField]="placeForm.courses[index].price"
+							/>
+						</label>
+						<label class="form-field sm:col-span-2">
+							<span translate>Description</span>
+							<textarea
+								class="theme-focus"
+								rows="2"
+								[formField]="placeForm.courses[index].description"
+							></textarea>
+						</label>
+						<button
+							type="button"
+							class="group-button theme-focus justify-self-start sm:col-span-2"
+							(click)="removeCourse(index)"
+							translate
+						>
+							Remove the course
+						</button>
+					</fieldset>
+				}
+				@if (model().courses.length < maxCourses) {
+					<button
+						type="button"
+						class="group-button theme-focus justify-self-start"
+						(click)="addCourse()"
+						translate
+					>
+						Add a course
+					</button>
+				}
+			}
+
+			<div class="flex flex-wrap gap-2">
+				<button
+					type="submit"
+					class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
+					[disabled]="placeForm().invalid() || busy()"
+					translate
+				>
+					Save
+				</button>
+				@if (editing()) {
+					<button
+						type="button"
+						class="group-button theme-focus"
+						[disabled]="busy()"
+						(click)="reset()"
+						translate
+					>
+						Cancel
+					</button>
+				}
+			</div>
+			@if (error()) {
+				<p class="font-semibold text-red-600 dark:text-red-400" role="alert" translate>
+					Something went wrong. Please try again.
+				</p>
+			}
+			@if (renamed(); as slug) {
+				<p
+					class="text-sm font-semibold text-[var(--c-text-muted)]"
+					role="status"
+					[translate]="'That slug was taken, so it was saved as #{{slug}}.'"
+					[vars]="{ slug }"
+				>
+					That slug was taken, so it was saved as #{{ slug }}.
+				</p>
+			}
+		</form>
+	</div>
+</div>

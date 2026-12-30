@@ -28,9 +28,10 @@
 		<picture class="home-photo">
 			<img
 				ngSrc="images/library.webp"
+				ngSrcset="384w, 760w"
 				width="760"
 				height="500"
-				sizes="(max-width: 760px) 100vw, 48vw"
+				sizes="(max-width: 760px) 92vw, (max-width: 1280px) 46vw, 600px"
 				alt=""
 				priority
 			/>
@@ -42,9 +43,9 @@
 			<h2 id="home-parts" translate>What you can do on EduDB</h2>
 		</div>
 		<ul class="home-parts-grid">
-			@for (part of parts; track part.path) {
+			@for (part of parts; track part.title) {
 				<li>
-					<a class="home-part theme-interactive theme-focus" [routerLink]="part.path">
+					<a class="home-part theme-interactive theme-focus" [routerLink]="part.path" [queryParams]="part.query">
 						<span class="material-symbols-outlined" aria-hidden="true">{{ part.icon }}</span>
 						<h3 class="catalog-card-title" [translate]="part.title">{{ part.title }}</h3>
 						<p class="catalog-card-copy" [translate]="part.text">{{ part.text }}</p>
@@ -109,7 +110,7 @@
 	<section class="home-business" aria-labelledby="home-business">
 		<div class="section-heading">
 			<h2 id="home-business" translate>What to learn for your business</h2>
-			<a class="text-link theme-focus" routerLink="/business" translate>All businesses</a>
+			<a class="text-link theme-focus" routerLink="/businesses" translate>All businesses</a>
 		</div>
 		<ul class="catalog-grid">
 			@for (business of featuredBusinesses; track business.slug) {
@@ -155,7 +156,7 @@
 							<h3 class="team-name" [id]="'team-name-' + member.id" [translate]="member.name">{{ member.name }}</h3>
 							<p class="team-role" [translate]="member.role">{{ member.role }}</p>
 						</div>
-						<span class="team-chat" aria-hidden="true">chat</span>
+						<span class="team-chat material-symbols-outlined" aria-hidden="true">chat</span>
 					</div>
 					<ul class="team-list">
 						@for (item of member.responsibilities; track item) {

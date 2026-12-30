@@ -4,6 +4,9 @@ import { cities, cityName } from './cities.data';
 
 const storageKey = 'edudb.city';
 
+/** `?city=all`: the whole country, also for a visitor who has chosen a city. */
+export const ALL_CITIES = 'all';
+
 /**
  * The city chosen in the top bar. It applies to every page and stays on this device. A page opened with
  * `?city=Lviv` shows that city without replacing the visitor's own choice.
@@ -21,13 +24,21 @@ export class CityService {
 		afterNextRender(() => {
 			const shared = new URLSearchParams(this._window?.location.search).get('city') ?? '';
 
+			if (shared === ALL_CITIES) return;
+
 			this._city.set([shared, this._saved()].find((city) => cities.includes(city)) ?? '');
 		});
 	}
 
 	/** Shows the city of an address without replacing the visitor's own choice. */
 	show(city: string) {
-		if (cities.includes(city)) this._city.set(city);
+		if (city === ALL_CITIES) this._city.set('');
+		else if (cities.includes(city)) this._city.set(city);
+	}
+
+	/** The city for an address that shows the same to everybody; null when it needs none. */
+	forAddress(): string | null {
+		return this._city() || (this._saved() ? ALL_CITIES : null);
 	}
 
 	choose(city: string) {

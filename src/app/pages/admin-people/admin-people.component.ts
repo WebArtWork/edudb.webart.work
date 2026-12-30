@@ -1,6 +1,9 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateService } from '@wawjs/ngx-translate';
+import { AdminNavComponent } from '../../components/admin-nav/admin-nav.component';
+import { FilterSelectComponent } from '../../components/filter-select/filter-select.component';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { apps } from '../../feature/edudb/edudb.data';
 import {
 	type AppPerson,
@@ -14,13 +17,17 @@ const EMPTY = { uid: '', name: '', photoUrl: '', role: 'lead' as string };
 
 /** Admin: who is responsible for each app. They read and answer the messages of its learners in the inbox. */
 @Component({
-	imports: [FormField, TranslateDirective],
+	imports: [AdminNavComponent, FilterSelectComponent, FormField, TranslateDirective],
 	templateUrl: './admin-people.component.html',
 })
 export class AdminPeopleComponent {
 	private readonly _reports = inject(ReportsService);
+	private readonly _translate = inject(TranslateService);
 
-	protected readonly apps = apps;
+	protected readonly appLabel = this._translate.translate('App');
+	protected readonly appOptions = computed(() =>
+		apps.map(({ slug, name }) => ({ value: slug, label: this._translate.translate(name)() })),
+	);
 	protected readonly roles = PERSON_ROLES;
 	protected readonly roleLabels = PERSON_ROLE_LABELS;
 	protected readonly app = signal(apps[0].slug);

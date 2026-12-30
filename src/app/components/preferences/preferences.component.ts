@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
+import { LanguageService, TranslateService } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { ThemeService } from '@wawjs/ngx-ui';
 import { environment } from '../../../environments/environment';
 
@@ -21,7 +22,7 @@ import { environment } from '../../../environments/environment';
 				<span class="w-24 text-sm font-semibold text-[var(--c-text-muted)]" translate
 					>Theme</span
 				>
-				<div class="flex gap-2" role="group" aria-label="Theme">
+				<div class="flex gap-2" role="group" [translate]="{ ariaLabel: 'Theme' }">
 					@for (option of themes; track option.mode) {
 						<button
 							type="button"
@@ -47,7 +48,7 @@ import { environment } from '../../../environments/environment';
 				<span class="w-24 text-sm font-semibold text-[var(--c-text-muted)]" translate
 					>Language</span
 				>
-				<div class="flex gap-2" role="group" aria-label="Language">
+				<div class="flex gap-2" role="group" [translate]="{ ariaLabel: 'Language' }">
 					@for (language of languages; track language.code) {
 						<button
 							type="button"

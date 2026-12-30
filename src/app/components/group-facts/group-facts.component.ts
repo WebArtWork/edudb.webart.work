@@ -1,5 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { LanguageService, TranslateDirective } from '@wawjs/ngx-translate';
+import { LanguageService } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { getCategory } from '../../feature/edudb/edudb.queries';
 import { endTime, levelNames, type Group } from '../../feature/groups/group.models';
 

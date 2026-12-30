@@ -1,8 +1,9 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { CitySelectComponent } from '../../components/city-select/city-select.component';
+import { injectMenuLinks } from '../menu-links';
 
 @Component({
 	selector: 'app-topbar',
@@ -12,11 +13,5 @@ import { CitySelectComponent } from '../../components/city-select/city-select.co
 export class TopbarComponent {
 	readonly skipRequested = output<void>();
 
-	protected readonly navLinks = [
-		{ label: 'Teachers', path: '/teachers' },
-		{ label: 'Schools', path: '/schools' },
-		{ label: 'Apps', path: '/apps' },
-		{ label: 'Businesses', path: '/business' },
-		{ label: 'Rating', path: '/rankings' },
-	];
+	protected readonly navLinks = injectMenuLinks();
 }

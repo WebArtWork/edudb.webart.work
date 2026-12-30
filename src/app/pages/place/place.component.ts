@@ -1,43 +1,64 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { afterNextRender, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
-import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import { CourseCardComponent } from '../../components/course-card/course-card.component';
 import { RatingPlacesComponent } from '../../components/rating-places/rating-places.component';
-import type { Student } from '../../feature/edudb/edudb.models';
+import type { Academy, PlaceKind, Student } from '../../feature/edudb/edudb.models';
 import { hueOf } from '../../feature/edudb/edudb.queries';
-import { PublicSchoolsService } from '../../feature/schools/public-schools.service';
+import { PublicPlacesService } from '../../feature/places/public-places.service';
 
-/** `/schools` is the list; `/schools#<slug>` is one school with its rating (Firestore documents). */
+/**
+ * One school, university or academy with its rating: `/schools#<slug>`, `/universities#<slug>` and
+ * `/academies#<slug>` (places are Firestore documents). There are no lists of their own: without a slug the
+ * address leads to the rankings.
+ */
 @Component({
-	imports: [CityEmptyComponent, RatingPlacesComponent, RouterLink, TranslateDirective],
+	imports: [CourseCardComponent, RatingPlacesComponent, RouterLink, TranslateDirective],
 	template: `
 		<div class="directory-page">
 			@if (slug()) {
-				@if (school(); as school) {
+				@if (place(); as place) {
 					<article>
 						<p
 							class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--c-primary)]"
-							[translate]="school.city"
+							[translate]="place.city"
 						>
-							{{ school.city }}
+							{{ place.city }}
 						</p>
 						<h1
 							class="text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
-							[translate]="school.name"
+							[translate]="place.name"
 						>
-							{{ school.name }}
+							{{ place.name }}
 						</h1>
-						<app-rating-places class="mt-4" kind="schools" [slug]="school.slug" />
-						@if (school.description) {
+						<app-rating-places class="mt-4" [kind]="kind" [slug]="place.slug" />
+						@if (place.description) {
 							<p
 								class="mt-4 max-w-[65ch] text-[var(--c-text)]"
-								[translate]="school.description"
+								[translate]="place.description"
 							>
-								{{ school.description }}
+								{{ place.description }}
 							</p>
 						}
 
+						@if (courses().length) {
+							<h2
+								class="page-section-title mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
+								translate
+							>
+								Courses
+							</h2>
+							<ul class="grid items-start gap-4 lg:grid-cols-2">
+								@for (course of courses(); track $index) {
+									<li><app-course-card [course]="course" /></li>
+								}
+							</ul>
+						} @else if (kind === 'academies') {
+							<p class="mt-6 text-[var(--c-text-muted)]" translate>No courses yet.</p>
+						}
+
+						@if (places.hasStudents(kind)) {
 						<h2
 							class="page-section-title mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
 							translate
@@ -55,7 +76,7 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 									Students
 								</dt>
 								<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-									{{ studentsLoaded() && !studentsFailed() ? students().length : '—' }}
+									{{ studentsLoaded() && !studentsFailed() ? students().length : '-' }}
 								</dd>
 							</div>
 							<div
@@ -68,7 +89,7 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 									Total points
 								</dt>
 								<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-									{{ studentsLoaded() && !studentsFailed() ? total() : '—' }}
+									{{ studentsLoaded() && !studentsFailed() ? total() : '-' }}
 								</dd>
 							</div>
 						</dl>
@@ -88,7 +109,7 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 										class="border-b border-[var(--c-border)] px-4 py-3 text-left font-semibold text-[var(--c-text-strong)]"
 										translate
 									>
-										Students of the school
+										Students
 									</caption>
 									<thead>
 										<tr
@@ -163,88 +184,73 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 								</table>
 							</div>
 						} @else {
-							<p class="text-[var(--c-text-muted)]" translate>
-								No students yet. Students pick their school in their profile.
-							</p>
+							<p class="text-[var(--c-text-muted)]" translate>No students yet.</p>
 						}
 						<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>
-							Points come from the apps and are added to the school rating.
+							Points come from the apps and are added to the rating.
 						</p>
+						}
 					</article>
-				} @else if (schools.failed()) {
+				} @else if (list.failed()) {
 					<p class="text-[var(--c-text-muted)]" role="alert" translate>
 						Could not load the list. Try again later.
 					</p>
-				} @else if (schools.loaded()) {
+				} @else if (list.loaded()) {
 					<h1 class="text-3xl font-bold text-[var(--c-text-strong)]" translate>
-						School not found
+						Page not found
 					</h1>
 					<p class="mt-3 text-[var(--c-text-muted)]">
-						<a class="theme-focus underline" routerLink="/schools" translate
-							>See all schools</a
+						<a
+							class="theme-focus underline"
+							routerLink="/rankings"
+							[queryParams]="{ tab: kind }"
+							translate
+							>See the rankings</a
 						>
 					</p>
 				} @else {
 					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
 				}
 			} @else {
-				<h1 class="sr-only" translate>Schools</h1>
-				@if (schools.inCity().length) {
-					<ul class="mt-8 catalog-grid">
-						@for (item of schools.inCity(); track item.slug) {
-							<li>
-								<a
-									class="theme-interactive theme-focus flex h-full flex-col gap-1 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-5 hover:border-[var(--c-primary)]"
-									routerLink="/schools"
-									[fragment]="item.slug"
-								>
-									<h3
-										class="text-base font-semibold text-[var(--c-text-strong)]"
-										[translate]="item.name"
-									>
-										{{ item.name }}
-									</h3>
-									<app-rating-places class="mt-auto pt-3" kind="schools" [slug]="item.slug" [city]="item.city" />
-								</a>
-							</li>
-						}
-					</ul>
-				} @else if (schools.schools().length) {
-					<app-city-empty class="mt-8" text="No schools in this city yet." />
-				} @else if (schools.failed()) {
-					<p class="mt-8 text-[var(--c-text-muted)]" translate>
-						Could not load the list. Try again later.
-					</p>
-				} @else if (schools.loaded()) {
-					<p class="mt-8 text-[var(--c-text-muted)]" translate>No schools yet.</p>
-				} @else {
-					<p class="mt-8 text-[var(--c-text-muted)]" translate>Loading...</p>
-				}
+				<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
 			}
 		</div>
 	`,
 })
-export class SchoolsComponent {
-	protected readonly schools = inject(PublicSchoolsService);
-	protected readonly slug = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
+export class PlaceComponent {
+	private readonly _route = inject(ActivatedRoute);
+
+	protected readonly places = inject(PublicPlacesService);
+	/** From the route: each kind has its own address. */
+	protected readonly kind = this._route.snapshot.data['kind'] as PlaceKind;
+	protected readonly list = this.places.of(this.kind);
+	protected readonly slug = toSignal(this._route.fragment, { initialValue: null });
 
 	protected readonly students = signal<Student[]>([]);
 	protected readonly studentsLoaded = signal(false);
 	protected readonly studentsFailed = signal(false);
-	protected readonly school = computed(() => {
+	protected readonly place = computed(() => {
 		const slug = this.slug();
 
-		return slug ? this.schools.schools().find((item) => item.slug === slug) : undefined;
+		return slug ? this.list.items().find((item) => item.slug === slug) : undefined;
 	});
+	protected readonly courses = computed(() => (this.place() as Academy | undefined)?.courses ?? []);
 	protected readonly total = computed(() =>
 		this.students().reduce((sum, student) => sum + (student.points || 0), 0),
 	);
 
 	constructor() {
-		void this.schools.load();
+		const router = inject(Router);
+
+		void this.list.load();
+		// not a redirect of the route: the prerendered page cannot see the fragment
+		afterNextRender(() => {
+			if (!this.slug())
+				void router.navigate(['/rankings'], { queryParams: { tab: this.kind }, replaceUrl: true });
+		});
 
 		effect((onCleanup) => {
-			const school = this.school();
+			const place = this.place();
 			let current = true;
 			onCleanup(() => { current = false; });
 
@@ -252,9 +258,9 @@ export class SchoolsComponent {
 			this.studentsLoaded.set(false);
 			this.studentsFailed.set(false);
 
-			if (school) {
-				void this.schools
-					.students(school.slug)
+			if (place) {
+				void this.places
+					.students(this.kind, place.slug)
 					.then((list) => {
 						if (!current) return;
 						this.students.set(list);

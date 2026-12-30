@@ -1,14 +1,14 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AppUsersComponent } from '../../components/app-users/app-users.component';
 import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
 import { businessApps } from '../../feature/edudb/business-apps.data';
 import { businessRoles, type BusinessRole } from '../../feature/edudb/business-roles.data';
 import { businessGroups } from '../../feature/edudb/businesses.data';
 import { getBusiness, injectText } from '../../feature/edudb/businesses.queries';
-import { subjectPhoto } from '../../feature/edudb/edudb.media';
+import { subjectPhoto, catalogPhotoLoader, detailPhotoSizes } from '../../feature/edudb/edudb.media';
 import { getCategory } from '../../feature/edudb/edudb.queries';
 
 const categoryLinks = (slugs: readonly string[]): TagLink[] =>
@@ -18,6 +18,7 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 	}));
 
 @Component({
+	providers: [catalogPhotoLoader],
 	imports: [AppUsersComponent, NgOptimizedImage, TagLinksComponent, TranslateDirective],
 	template: `
 		@if (business && details) {
@@ -46,7 +47,10 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 						}
 					</div>
 					<div class="detail-photo">
-						<img [ngSrc]="photo" width="576" height="384" alt="" priority />
+						<img
+							[ngSrc]="photo.src" [ngSrcset]="photo.srcset" [width]="photo.width"
+							[height]="photo.height" [sizes]="photoSizes" alt="" priority
+						/>
 					</div>
 				</header>
 
@@ -137,6 +141,7 @@ export class BusinessComponent {
 	protected readonly details = this.business ? businessRoles[this.business.slug] : undefined;
 	private readonly _roles = this.details?.roles ?? [];
 	protected readonly photo = subjectPhoto(this.details?.photo ?? 'business');
+	protected readonly photoSizes = detailPhotoSizes;
 	protected readonly sections = [
 		{
 			title: 'Needed from the first day',

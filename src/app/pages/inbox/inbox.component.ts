@@ -1,5 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateService } from '@wawjs/ngx-translate';
+import { AdminNavComponent } from '../../components/admin-nav/admin-nav.component';
+import { FilterSelectComponent } from '../../components/filter-select/filter-select.component';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AuthService } from '../../feature/auth/auth.service';
 import { apps } from '../../feature/edudb/edudb.data';
 import {
@@ -13,11 +16,12 @@ import { ReportThreadComponent } from '../../shared/report-thread/report-thread.
 
 /** The messages of learners, for the people responsible for an app. Everyone sees only their own apps. */
 @Component({
-	imports: [ReportThreadComponent, TranslateDirective],
+	imports: [AdminNavComponent, FilterSelectComponent, ReportThreadComponent, TranslateDirective],
 	templateUrl: './inbox.component.html',
 })
 export class InboxComponent {
 	private readonly _reports = inject(ReportsService);
+	private readonly _translate = inject(TranslateService);
 
 	protected readonly kinds = REPORT_KIND_LABELS;
 	protected readonly statuses = REPORT_STATUS_LABELS;
@@ -33,6 +37,13 @@ export class InboxComponent {
 	protected readonly loading = signal(true);
 	protected readonly failed = signal(false);
 
+	protected readonly appLabel = this._translate.translate('App');
+	protected readonly appOptions = computed(() =>
+		this.myApps().map(({ slug, name }) => ({
+			value: slug,
+			label: this._translate.translate(name)(),
+		})),
+	);
 	protected readonly shown = computed(() =>
 		this.all() ? this.reports() : this.reports().filter((report) => report.status === 'open'),
 	);

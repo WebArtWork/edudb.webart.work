@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { CityService } from '../../feature/edudb/city.service';
 
 /** Shown instead of a list that has nothing for the city chosen in the top bar. */

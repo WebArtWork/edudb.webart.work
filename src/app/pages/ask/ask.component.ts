@@ -1,7 +1,7 @@
 import { afterNextRender, Component, computed, effect, inject, signal } from '@angular/core';
 import { form, FormField, maxLength } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AuthService } from '../../feature/auth/auth.service';
 import { apps } from '../../feature/edudb/edudb.data';
 import { getApp } from '../../feature/edudb/edudb.queries';

@@ -1,10 +1,20 @@
 import type { Teacher } from './edudb.data';
-import type { School, Student } from './edudb.models';
+import type { Academy, Place, PlaceKind, School, Student, University } from './edudb.models';
 
 /**
  * Sample teachers, schools and students for demo mode (`environment.demo`). The people are made up. Real
  * ones come from Firestore once demo mode is off.
  */
+/** The school of a teacher, in their own city. The others teach on their own. */
+const demoTeacherSchools: Record<string, string | undefined> = {
+	'olena-kovalenko': 'kyiv-gymnasium-12',
+	'sophie-miller': 'kyiv-gymnasium-12',
+	'andrii-melnyk': 'kharkiv-school-17',
+	'iryna-shevchuk': 'lviv-school-5',
+	'camille-laurent': 'odesa-lyceum-3',
+	'oksana-petrenko': 'kamianets-lyceum-1',
+};
+
 export const demoTeachers: Teacher[] = (<Omit<Teacher, 'uid'>[]>[
 	{
 		slug: 'olena-kovalenko',
@@ -175,7 +185,11 @@ export const demoTeachers: Teacher[] = (<Omit<Teacher, 'uid'>[]>[
 		photoUrl: '',
 	},
 ])
-	.map((teacher) => ({ ...teacher, uid: `demo-${teacher.slug}` }))
+	.map((teacher) => ({
+		...teacher,
+		uid: `demo-${teacher.slug}`,
+		school: demoTeacherSchools[teacher.slug],
+	}))
 	.sort((a, b) => a.name.localeCompare(b.name));
 
 /** The city of each sample teacher. Real teacher documents have no city yet. */
@@ -229,6 +243,133 @@ export const demoSchools: School[] = [
 	},
 ].sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
 
+const byCity = <T extends Place>(list: T[]): T[] =>
+	list.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
+
+const demoUniversities: University[] = byCity([
+	{
+		slug: 'kyiv-technical-university',
+		name: 'Technical University',
+		city: 'Kyiv',
+		description: 'Engineering, software and applied physics.',
+	},
+	{
+		slug: 'lviv-medical-university',
+		name: 'Medical University',
+		city: 'Lviv',
+		description: 'Medicine, pharmacy and biology.',
+	},
+	{
+		slug: 'kharkiv-economics-university',
+		name: 'University of Economics',
+		city: 'Kharkiv',
+		description: 'Business, finance and management.',
+	},
+	{
+		slug: 'kamianets-pedagogical-university',
+		name: 'Pedagogical University',
+		city: 'Kamianets-Podilskyi',
+		description: 'Trains teachers of languages, history and natural sciences.',
+	},
+]);
+
+const demoAcademies: Academy[] = byCity([
+	{
+		slug: 'lviv-it-academy',
+		name: 'IT Academy',
+		city: 'Lviv',
+		description: 'Evening courses for adults who want to work in software.',
+		courses: [
+			{
+				name: 'Web development from zero',
+				category: 'software',
+				level: 'beginner',
+				weeks: 16,
+				price: 18000,
+				description: 'Pages, styles and programs, with a project of your own at the end.',
+			},
+			{
+				name: 'Automated testing',
+				category: 'software',
+				level: 'intermediate',
+				weeks: 8,
+				price: 9500,
+				description: 'For people who already write simple programs.',
+			},
+		],
+	},
+	{
+		slug: 'kyiv-culinary-academy',
+		name: 'Culinary Academy',
+		city: 'Kyiv',
+		description: 'Practical courses for cooks and for people who cook at home.',
+		courses: [
+			{
+				name: 'Cook: the first profession',
+				category: 'cooking',
+				level: 'beginner',
+				weeks: 12,
+				price: 21000,
+				description: 'Knife skills, soups, sauces and work in a real kitchen.',
+			},
+			{
+				name: 'Own café: first steps',
+				category: 'business',
+				level: 'beginner',
+				weeks: 4,
+				price: 0,
+				description: 'Costs, menu, suppliers and the first month of work.',
+			},
+		],
+	},
+	{
+		slug: 'odesa-language-academy',
+		name: 'Language Academy',
+		city: 'Odesa',
+		description: 'Languages for work, moving and travel.',
+		courses: [
+			{
+				name: 'English for work',
+				category: 'english',
+				level: 'b1',
+				weeks: 12,
+				price: 7800,
+				description: 'Letters, meetings and interviews.',
+			},
+			{
+				name: 'German from zero',
+				category: 'german',
+				level: 'a1',
+				weeks: 14,
+				price: 8400,
+				description: 'The first level, with a test at the end.',
+			},
+		],
+	},
+	{
+		slug: 'dnipro-business-academy',
+		name: 'Business Academy',
+		city: 'Dnipro',
+		description: 'Short courses for owners of small businesses.',
+		courses: [
+			{
+				name: 'Marketing for a small business',
+				category: 'business',
+				level: 'beginner',
+				weeks: 6,
+				price: 5200,
+				description: 'Customers, advertising and prices.',
+			},
+		],
+	},
+]);
+
+export const demoPlaces = {
+	schools: demoSchools,
+	universities: demoUniversities,
+	academies: demoAcademies,
+} satisfies Record<PlaceKind, Place[]>;
+
 const studentNames = [
 	'Nova K.',
 	'Mathfox',
@@ -252,7 +393,33 @@ function seed(value: string): number {
 	return [...value].reduce((total, char) => (total * 131 + char.charCodeAt(0)) % 100003, 17);
 }
 
-/** Stable sample students for a school: the same names and points on every build, best first. */
+/** Sample students of a teacher, best first. Their points add up to the points of the teacher in the rankings. */
+export function demoTeacherStudents(slug: string, points: number): Student[] {
+	const start = seed(slug) % studentNames.length;
+	const count = 9 + (seed(`${slug}:students`) % 6);
+	const weights = Array.from({ length: count }, (_, index) => 3 + (seed(`${slug}:${index}`) % 10));
+	const total = weights.reduce((sum, weight) => sum + weight, 0);
+	let before = 0;
+
+	return weights
+		.map((weight, index) => {
+			// the difference of two rounded running totals, so nothing is lost to rounding
+			const from = Math.round((points * before) / total);
+
+			before += weight;
+
+			return {
+				uid: `demo-${slug}-${index}`,
+				displayName: studentNames[(start + index) % studentNames.length],
+				photoUrl: '',
+				schoolSlug: '',
+				points: Math.round((points * before) / total) - from,
+			};
+		})
+		.sort((a, b) => b.points - a.points || a.displayName.localeCompare(b.displayName));
+}
+
+/** Stable sample students for a school, university or academy: the same names and points on every build, best first. */
 export function demoStudents(slug: string): Student[] {
 	const start = seed(slug) % studentNames.length;
 

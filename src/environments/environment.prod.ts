@@ -41,7 +41,7 @@ export const environment: {
 		appId: '1:232437004513:web:8712a0949537a694611fa0',
 		measurementId: 'G-47F1HP9G2M',
 	},
-	defaultLanguage: 'en',
+	defaultLanguage: 'ua',
 	demo: true,
 	samples: false,
 	appCheck: { siteKey: '6LdFukwuAAAAAK3lDz5fp8S-vzp20WBWpwqmB2_5' },

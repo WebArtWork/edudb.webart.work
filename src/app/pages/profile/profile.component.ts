@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { AdminNavComponent } from '../../components/admin-nav/admin-nav.component';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { PreferencesComponent } from '../../components/preferences/preferences.component';
 import { AuthService } from '../../feature/auth/auth.service';
 import { categories } from '../../feature/edudb/edudb.data';
@@ -13,7 +14,7 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 
 /** The profile of the signed-in user (the route is behind `authGuard`). */
 @Component({
-	imports: [PreferencesComponent, RouterLink, TranslateDirective],
+	imports: [AdminNavComponent, PreferencesComponent, RouterLink, TranslateDirective],
 	template: `
 		@if (user(); as user) {
 			<div class="directory-page">
@@ -188,53 +189,7 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 				@switch (roles.role()) {
 					@case ('admin') {
 						<p class="text-[var(--c-text)]" translate>You are an admin.</p>
-						<ul class="mt-3 flex flex-wrap gap-3">
-							<li>
-								<a
-									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-[var(--c-primary)] px-5 text-sm font-semibold text-[var(--c-on-primary)]"
-									routerLink="/admin/access"
-									translate
-								>
-									Access
-								</a>
-							</li>
-							<li>
-								<a
-									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
-									routerLink="/admin/schools"
-									translate
-								>
-									Manage schools
-								</a>
-							</li>
-							<li>
-								<a
-									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
-									routerLink="/admin/universities"
-									translate
-								>
-									Manage universities
-								</a>
-							</li>
-							<li>
-								<a
-									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
-									routerLink="/admin/people"
-									translate
-								>
-									App people
-								</a>
-							</li>
-							<li>
-								<a
-									class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-5 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)]"
-									routerLink="/inbox"
-									translate
-								>
-									Inbox
-								</a>
-							</li>
-						</ul>
+						<app-admin-nav class="mt-3" />
 					}
 					@case ('teacher') {
 						<p class="text-[var(--c-text)]" translate>You are a teacher.</p>

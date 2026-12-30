@@ -16,6 +16,10 @@ export const serverRoutes: ServerRoute[] = [
 		renderMode: RenderMode.Client,
 	},
 	{
+		path: 'admin/academies',
+		renderMode: RenderMode.Client,
+	},
+	{
 		path: 'admin/people',
 		renderMode: RenderMode.Client,
 	},

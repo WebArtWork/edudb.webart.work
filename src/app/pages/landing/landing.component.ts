@@ -1,7 +1,7 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { type Params, RouterLink } from '@angular/router';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AppCardComponent } from '../../components/app-card/app-card.component';
 import { BusinessCardComponent } from '../../components/business-card/business-card.component';
 import { CategoryCardComponent } from '../../components/category-card/category-card.component';
@@ -11,6 +11,7 @@ import { TeacherCardComponent } from '../../components/teacher-card/teacher-card
 import { AppUsersService } from '../../feature/edudb/app-users.service';
 import { businesses } from '../../feature/edudb/businesses.data';
 import { apps, categories } from '../../feature/edudb/edudb.data';
+import { catalogPhotoLoader } from '../../feature/edudb/edudb.media';
 import { categoriesByGroup, categoryGroups } from '../../feature/edudb/edudb.queries';
 import { CityService } from '../../feature/edudb/city.service';
 import { buildRating } from '../../feature/edudb/rating.data';
@@ -30,6 +31,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 		TeacherCardComponent,
 	],
 	templateUrl: './landing.component.html',
+	providers: [catalogPhotoLoader],
 })
 export class LandingComponent {
 	private readonly _city = inject(CityService).city;
@@ -40,8 +42,8 @@ export class LandingComponent {
 		{ label: 'Apps', count: apps.length },
 		{ label: 'Businesses', count: businesses.length },
 	];
-	/** The parts of the platform, in the order of the menu. */
-	protected readonly parts = [
+	/** The parts of the platform. The list of schools is a tab of the rankings. */
+	protected readonly parts: { path: string; query?: Params; icon: string; title: string; text: string }[] = [
 		{
 			path: '/teachers',
 			icon: 'co_present',
@@ -49,10 +51,11 @@ export class LandingComponent {
 			text: 'Teachers by subject and city, with their group classes, hours and levels.',
 		},
 		{
-			path: '/schools',
+			path: '/rankings',
+			query: { tab: 'schools' },
 			icon: 'school',
-			title: 'Get to know schools',
-			text: 'Schools of your city and the results of their students.',
+			title: 'Choose where to study',
+			text: 'Schools, universities and academies with courses, by city and results.',
 		},
 		{
 			path: '/apps',
@@ -61,7 +64,7 @@ export class LandingComponent {
 			text: 'Lessons and practice for school, the НМТ, hobbies and work.',
 		},
 		{
-			path: '/business',
+			path: '/businesses',
 			icon: 'storefront',
 			title: 'Choose a profession',
 			text: 'Which roles a business needs and what to learn for each of them.',
@@ -70,7 +73,7 @@ export class LandingComponent {
 			path: '/rankings',
 			icon: 'leaderboard',
 			title: 'Compare results',
-			text: 'One rating of students, teachers and schools, by city and subject.',
+			text: 'One rating of students, teachers and places to study, by city and subject.',
 		},
 	];
 	protected readonly featuredBusinesses = businesses.filter(({ slug }) =>

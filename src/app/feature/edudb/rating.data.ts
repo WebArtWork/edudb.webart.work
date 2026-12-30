@@ -1,9 +1,15 @@
-import { demoSchools, demoStudents, demoTeacherCities, demoTeachers } from './demo.data';
+import {
+	demoPlaces,
+	demoStudents,
+	demoTeacherCities,
+	demoTeachers,
+	demoTeacherStudents,
+} from './demo.data';
 import { categories } from './edudb.data';
-import type { Student } from './edudb.models';
+import { placeKinds, type Place, type PlaceKind, type Student } from './edudb.models';
 
 /** Who is compared on the rating page, in the order of its tabs. */
-export const ratingKinds = ['teachers', 'schools', 'students'] as const;
+export const ratingKinds = ['teachers', ...placeKinds, 'students'] as const;
 
 export type RatingKind = (typeof ratingKinds)[number];
 
@@ -13,7 +19,7 @@ export interface RatingRow {
 	/** Shown under the name: the subject or school, then the city. */
 	details: string[];
 	points: number;
-	/** The page of the teacher or school. Students have none. */
+	/** The page of the teacher or place. Students have none. */
 	link?: { path: string; fragment: string };
 }
 
@@ -38,6 +44,17 @@ export function buildRating(
 		.slice(0, limit);
 }
 
+/** The best students of a teacher, by their points in the subjects of the teacher. Empty for an unknown teacher. */
+export function topStudentsOfTeacher(slug: string, limit = 10): RatingRow[] {
+	const teacher = ratings.teachers('').find((row) => row.id === slug);
+
+	if (!teacher) return [];
+
+	return demoTeacherStudents(slug, teacher.points)
+		.slice(0, limit)
+		.map(({ uid, displayName, points }) => ({ id: uid, name: displayName, details: [], points }));
+}
+
 export interface RatingPlace {
 	/** 1 is the best in Ukraine. */
 	country: number;
@@ -46,23 +63,25 @@ export interface RatingPlace {
 	cityName: string;
 }
 
-const places = new Map<RatingKind, Map<string, RatingPlace>>();
+/** By kind and category. */
+const places = new Map<string, Map<string, RatingPlace>>();
 
-/** The place in the rating of all categories, the same as on the rating page. */
-export function ratingPlace(kind: RatingKind, id: string): RatingPlace | undefined {
-	let ofKind = places.get(kind);
+/** The place in the rating of a category, or of all of them, the same as on the rating page. */
+export function ratingPlace(kind: RatingKind, id: string, category = ''): RatingPlace | undefined {
+	const key = `${kind}:${category}`;
+	let ofKind = places.get(key);
 
 	if (!ofKind) {
 		const inCity = new Map<string, number>();
 
 		ofKind = new Map();
-		for (const [index, row] of ranked(kind, '').entries()) {
+		for (const [index, row] of ranked(kind, category).entries()) {
 			const city = row.city ? (inCity.get(row.city) ?? 0) + 1 : 0;
 
 			inCity.set(row.city, city);
 			ofKind.set(row.id, { country: index + 1, city, cityName: row.city });
 		}
-		places.set(kind, ofKind);
+		places.set(key, ofKind);
 	}
 
 	return ofKind.get(id);
@@ -93,30 +112,37 @@ const ratings: Record<RatingKind, (category: string) => CityRow[]> = {
 				link: { path: '/teachers', fragment: teacher.slug },
 			};
 		}),
-	/** A school's points are the points of all its students, as on the page of the school. */
-	schools: (category) =>
-		demoSchools.map((school) => ({
-			id: school.slug,
-			name: school.name,
-			city: school.city,
-			details: [school.city],
-			points: demoStudents(school.slug).reduce(
-				(sum, student) => sum + studentPoints(student, category),
-				0,
-			),
-			link: { path: '/schools', fragment: school.slug },
-		})),
+	schools: (category) => placeRows('schools', category),
+	universities: (category) => placeRows('universities', category),
+	academies: (category) => placeRows('academies', category),
 	students: (category) =>
-		demoSchools.flatMap((school) =>
-			demoStudents(school.slug).map((student) => ({
-				id: student.uid,
-				name: student.displayName,
-				city: school.city,
-				details: [school.name, school.city],
-				points: studentPoints(student, category),
-			})),
-		),
+		placeKinds
+			.flatMap((kind): Place[] => demoPlaces[kind])
+			.flatMap((place) =>
+				demoStudents(place.slug).map((student) => ({
+					id: student.uid,
+					name: student.displayName,
+					city: place.city,
+					details: [place.name, place.city],
+					points: studentPoints(student, category),
+				})),
+			),
 };
+
+/** The points of a place are the points of all its students, as on its own page. */
+function placeRows(kind: PlaceKind, category: string): CityRow[] {
+	return demoPlaces[kind].map((place) => ({
+		id: place.slug,
+		name: place.name,
+		city: place.city,
+		details: [place.city],
+		points: demoStudents(place.slug).reduce(
+			(sum, student) => sum + studentPoints(student, category),
+			0,
+		),
+		link: { path: `/${kind}`, fragment: place.slug },
+	}));
+}
 
 /** The student's points in one category. The points of all categories add up to the student's total. */
 function studentPoints(student: Student, category: string): number {

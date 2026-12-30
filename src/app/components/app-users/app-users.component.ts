@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AppUsersService } from '../../feature/edudb/app-users.service';
 
 const numbers = new Intl.NumberFormat('uk');

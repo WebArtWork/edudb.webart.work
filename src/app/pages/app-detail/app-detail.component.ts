@@ -1,17 +1,19 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
+import { TranslateService } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { RankTableComponent } from '../../components/rank-table/rank-table.component';
 import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
 import { categories } from '../../feature/edudb/edudb.data';
-import { appPhoto } from '../../feature/edudb/edudb.media';
+import { appPhoto, catalogPhotoLoader, detailPhotoSizes } from '../../feature/edudb/edudb.media';
 import { AppUsersComponent } from '../../components/app-users/app-users.component';
 import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
 import { getApp, teachersOfApp } from '../../feature/edudb/edudb.queries';
 import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
+	providers: [catalogPhotoLoader],
 	imports: [
 		AppUsersComponent,
 		CityEmptyComponent,
@@ -58,7 +60,10 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 						</p>
 					</div>
 					<div class="detail-photo">
-						<img [ngSrc]="photo" width="576" height="384" alt="" priority />
+						<img
+							[ngSrc]="photo.src" [ngSrcset]="photo.srcset" [width]="photo.width"
+							[height]="photo.height" [sizes]="photoSizes" alt="" priority
+						/>
 					</div>
 				</header>
 
@@ -164,7 +169,8 @@ export class AppDetailComponent {
 	private readonly _translateService = inject(TranslateService);
 
 	protected readonly app = getApp(inject(ActivatedRoute).snapshot.data['slug']);
-	protected readonly photo = this.app ? appPhoto(this.app.slug) : '';
+	protected readonly photo = appPhoto(this.app?.slug ?? 'business');
+	protected readonly photoSizes = detailPhotoSizes;
 	protected readonly captionKey = '{{name}} ranking, top 10';
 	protected readonly openVars = computed(() => ({
 		name: this._translateService.translate(this.app?.name ?? '')(),

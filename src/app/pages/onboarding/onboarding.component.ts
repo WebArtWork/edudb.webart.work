@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AuthService } from '../../feature/auth/auth.service';
 import { categories } from '../../feature/edudb/edudb.data';
 import { placeLabel } from '../../feature/edudb/edudb.models';

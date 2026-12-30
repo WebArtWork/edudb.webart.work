@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { BusinessCardComponent } from '../../components/business-card/business-card.component';
 import {
 	businesses,

@@ -1,33 +1,21 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { AdminNavComponent } from '../../components/admin-nav/admin-nav.component';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import type { TeacherRequest } from '../../feature/edudb/edudb.models';
 import { AccessService } from '../../feature/roles/access.service';
 import { TeachersService } from '../../feature/teachers/teachers.service';
 
 /** Admin: approve or ignore the requests to become a teacher, and see the teachers. */
 @Component({
-	imports: [RouterLink, TranslateDirective],
+	imports: [AdminNavComponent, RouterLink, TranslateDirective],
 	template: `
 		<div class="directory-page">
-			<p
-				class="text-xs font-bold uppercase tracking-[0.08em] text-[var(--c-primary)]"
-				translate
-			>
-				Admin
-			</p>
-			<h1
-				class="mt-2 text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
-				translate
-			>
-				Access
-			</h1>
-			<p class="mt-4 max-w-[60ch] text-xl text-[var(--c-text-muted)]" translate>
-				People who asked to become teachers, and the current teachers.
-			</p>
+			<h1 class="sr-only" translate>Access</h1>
+			<app-admin-nav />
 
 			<h2
-				class="page-section-title mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
+				class="page-section-title mb-4 mt-8 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
 				translate
 			>
 				Teacher requests
@@ -36,7 +24,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 				<ul class="grid gap-3">
 					@for (request of access.requests(); track request.uid) {
 						<li
-							class="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4"
+							class="group-card flex flex-wrap items-center justify-between gap-3"
 						>
 							<div>
 								<p class="font-semibold text-[var(--c-text-strong)]">
@@ -50,7 +38,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 								<div class="flex gap-2">
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-[var(--c-primary)] px-4 text-sm font-semibold text-[var(--c-on-primary)] disabled:opacity-60"
+										class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
 										[disabled]="busy() === request.uid"
 										(click)="approve(request)"
 										translate
@@ -59,7 +47,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 									</button>
 									<button
 										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full border border-[var(--c-border)] px-4 text-sm font-semibold text-[var(--c-text-strong)] hover:border-[var(--c-primary)] disabled:opacity-60"
+										class="group-button theme-focus"
 										[disabled]="busy() === request.uid"
 										(click)="ignore(request)"
 										translate
@@ -103,7 +91,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 				<ul class="grid gap-3">
 					@for (teacher of teachers.teachers(); track teacher.slug) {
 						<li
-							class="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-4"
+							class="group-card flex flex-wrap items-center justify-between gap-3"
 						>
 							<div>
 								<p class="font-semibold text-[var(--c-text-strong)]">

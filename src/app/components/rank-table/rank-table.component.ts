@@ -1,12 +1,14 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
+import { TranslateService } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { apps } from '../../feature/edudb/edudb.data';
 import { hueOf } from '../../feature/edudb/edudb.queries';
 import { buildRanking } from '../../feature/edudb/ranking.data';
+import { ScrollTableComponent } from '../scroll-table/scroll-table.component';
 
 @Component({
 	selector: 'app-rank-table',
-	imports: [TranslateDirective],
+	imports: [ScrollTableComponent, TranslateDirective],
 	templateUrl: './rank-table.component.html',
 })
 export class RankTableComponent {

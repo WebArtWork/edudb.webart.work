@@ -1,16 +1,15 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { hueOf } from '../../feature/edudb/edudb.queries';
 import type { RatingRow } from '../../feature/edudb/rating.data';
+import { ScrollTableComponent } from '../scroll-table/scroll-table.component';
 
 @Component({
 	selector: 'app-rating-table',
-	imports: [RouterLink, TranslateDirective],
+	imports: [RouterLink, ScrollTableComponent, TranslateDirective],
 	template: `
-		<div
-			class="overflow-x-auto rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)]"
-		>
+		<app-scroll-table>
 			<table class="rank-table w-full border-collapse text-sm tabular-nums">
 				<caption
 					class="border-b border-[var(--c-border)] px-4 py-3 text-left font-semibold text-[var(--c-text-strong)]"
@@ -21,7 +20,7 @@ import type { RatingRow } from '../../feature/edudb/rating.data';
 					}}
 				</caption>
 				<thead>
-					<tr class="text-xs uppercase tracking-wider text-[var(--c-text-muted)]">
+					<tr class="uppercase text-[var(--c-text-muted)]">
 						<th scope="col" class="w-px px-4 py-2 text-left" translate>Rank</th>
 						<th
 							scope="col"
@@ -30,7 +29,7 @@ import type { RatingRow } from '../../feature/edudb/rating.data';
 						>
 							{{ nameLabel() }}
 						</th>
-						<th scope="col" class="px-4 py-2 text-right" translate>Points</th>
+						<th scope="col" class="table-score px-4 py-2 text-right" translate>Points</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -51,7 +50,7 @@ import type { RatingRow } from '../../feature/edudb/rating.data';
 									>
 										{{ row.name[0].toUpperCase() }}
 									</span>
-									<span class="min-w-0">
+									<span class="table-name">
 										@if (row.link; as link) {
 											<a
 												class="theme-focus text-[var(--c-text-strong)] underline-offset-4 hover:underline"
@@ -66,7 +65,7 @@ import type { RatingRow } from '../../feature/edudb/rating.data';
 											}}</span>
 										}
 										<span
-											class="flex flex-wrap gap-x-1.5 text-xs font-normal text-[var(--c-text-muted)]"
+											class="flex flex-wrap gap-x-1.5 font-normal text-[var(--c-text-muted)]"
 										>
 											@for (detail of row.details; track $index) {
 												<span [translate]="detail">{{ detail }}</span>
@@ -79,7 +78,7 @@ import type { RatingRow } from '../../feature/edudb/rating.data';
 								</span>
 							</th>
 							<td
-								class="px-4 py-2.5 text-right font-bold text-[var(--c-text-strong)]"
+								class="table-score px-4 py-2.5 text-right font-bold text-[var(--c-text-strong)]"
 							>
 								{{ row.points }}
 							</td>
@@ -87,7 +86,7 @@ import type { RatingRow } from '../../feature/edudb/rating.data';
 					}
 				</tbody>
 			</table>
-		</div>
+		</app-scroll-table>
 	`,
 })
 export class RatingTableComponent {

@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AuthService } from '../../feature/auth/auth.service';
 import type { Teacher } from '../../feature/edudb/edudb.data';
 import type { Group, MemberStatus } from '../../feature/groups/group.models';

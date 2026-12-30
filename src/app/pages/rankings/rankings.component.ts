@@ -1,17 +1,21 @@
 import { Location } from '@angular/common';
 import {
 	afterNextRender,
+	afterRenderEffect,
 	Component,
 	computed,
 	DestroyRef,
 	effect,
+	ElementRef,
 	inject,
 	signal,
+	viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
-import { FilterSelectComponent } from '../../components/filter-select/filter-select.component';
+import { TranslateService } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import { CategorySelectComponent } from '../../components/category-select/category-select.component';
 import { RatingTableComponent } from '../../components/rating-table/rating-table.component';
 import { CityService } from '../../feature/edudb/city.service';
 import { categories } from '../../feature/edudb/edudb.data';
@@ -28,21 +32,32 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 		name: 'School',
 		caption: 'Schools by the points of all their students',
 	},
+	universities: {
+		tab: 'Universities',
+		name: 'University',
+		caption: 'Universities by the points of all their students',
+	},
+	academies: {
+		tab: 'Academies',
+		name: 'Academy',
+		caption: 'Academies by the points of all their students',
+	},
 	students: { tab: 'Students', name: 'Student', caption: 'Students by their points in the apps' },
 };
 
 /**
- * The rating of teachers, schools or students. The choices, with the city of the top bar, stay in the
+ * The rating of teachers, schools, universities, academies or students. The choices, with the city of the top bar, stay in the
  * address: `?tab=schools&city=Lviv`.
  */
 @Component({
-	imports: [FilterSelectComponent, RatingTableComponent, RouterLink, TranslateDirective],
+	imports: [CategorySelectComponent, RatingTableComponent, RouterLink, TranslateDirective],
 	template: `
 		<div class="directory-page">
-			<h1 class="sr-only" translate>Rating</h1>
+			<h1 class="sr-only" translate>Rankings</h1>
 			<div class="flex flex-wrap items-center gap-3">
 				<div
-					class="flex rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-1"
+					#tabs
+					class="tab-row"
 					role="group"
 					[attr.aria-label]="tabsLabel()"
 				>
@@ -58,13 +73,7 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 						</button>
 					}
 				</div>
-				<app-filter-select
-					class="rating-category"
-					icon="category"
-					[label]="categoryLabel()"
-					[options]="categoryOptions()"
-					[(value)]="category"
-				/>
+				<app-category-select [(value)]="category" />
 			</div>
 
 			<div class="mt-5">
@@ -119,15 +128,8 @@ export class RankingsComponent {
 		buildRating(this.kind(), { city: this._cityService.city(), category: this.category() }),
 	);
 
+	private readonly _tabs = viewChild.required<ElementRef<HTMLElement>>('tabs');
 	protected readonly tabsLabel = this._translate.translate('Who to compare');
-	protected readonly categoryLabel = this._translate.translate('Category');
-	protected readonly categoryOptions = computed(() => [
-		{ value: '', label: this._translate.translate('All categories')() },
-		...categories.map(({ slug, name }) => ({
-			value: slug,
-			label: this._translate.translate(name)(),
-		})),
-	]);
 
 	constructor() {
 		const route = inject(ActivatedRoute);
@@ -150,6 +152,14 @@ export class RankingsComponent {
 		effect(() => {
 			if (this._ready()) this._writeAddress();
 		});
+
+		// on a phone the tabs scroll sideways: the chosen one stays in view
+		afterRenderEffect(() => {
+			const row = this._tabs().nativeElement;
+			const tab = row.children[ratingKinds.indexOf(this.kind())] as HTMLElement;
+
+			row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
+		});
 	}
 
 	protected showAll() {
@@ -164,7 +174,7 @@ export class RankingsComponent {
 	private _writeAddress() {
 		const queryParams = {
 			tab: this.kind() === 'teachers' ? null : this.kind(),
-			city: this._cityService.city() || null,
+			city: this._cityService.forAddress(),
 			category: this.category() || null,
 		};
 
