@@ -200,6 +200,7 @@ export class TeacherGroupsComponent {
 	/** The id of the group whose last action failed. */
 	protected readonly failed = signal('');
 	protected readonly busy = signal(false);
+	private _refreshLater = false;
 	/** The id of the group the person is about to leave. */
 	protected readonly leaving = signal('');
 	protected readonly details = signal<Record<string, string>>({});
@@ -258,8 +259,9 @@ export class TeacherGroupsComponent {
 		if (this._document.hidden) return;
 
 		this._today.set(todayIso());
-		// a running action updates both itself
-		if (this.busy()) return;
+		// a running action comes first: a list read before it ends could hide its result
+		this._refreshLater = this.busy();
+		if (this._refreshLater) return;
 
 		this.groups.reload();
 		this.mine.reload();
@@ -313,6 +315,7 @@ export class TeacherGroupsComponent {
 				this.failed.set(group.id);
 		} finally {
 			this.busy.set(false);
+			if (this._refreshLater) this.refresh();
 		}
 	}
 }
