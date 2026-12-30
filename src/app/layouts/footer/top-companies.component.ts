@@ -22,7 +22,11 @@ import { WorkService } from '../../feature/work/work.service';
 					>
 				</li>
 			} @empty {
-				@if (!companies.isLoading()) {
+				@if (companies.error()) {
+					<li class="text-sm text-[var(--c-text-muted)]" translate>
+						Could not load the list. Try again later.
+					</li>
+				} @else if (!companies.isLoading()) {
 					<li class="text-sm text-[var(--c-text-muted)]">
 						<span translate>No companies here yet.</span>
 						<a

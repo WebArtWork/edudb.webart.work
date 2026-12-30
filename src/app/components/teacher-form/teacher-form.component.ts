@@ -22,61 +22,64 @@ const fieldProblems = [
 	selector: 'app-teacher-form',
 	imports: [CheckListComponent, FormField, TranslateDirective],
 	template: `
-		<form class="group-card grid gap-5" (submit)="save($event)">
-			<label class="form-field">
-				<span translate>Full name</span>
-				<input class="theme-focus" autocomplete="off" [formField]="teacherForm.name" />
-			</label>
-			<fieldset>
-				<legend class="text-sm font-semibold text-[var(--c-text-strong)]" translate>
-					Categories
-				</legend>
-				<p class="mb-3 mt-1 text-sm text-[var(--c-text-muted)]" translate>
-					The page and the group classes show in these categories.
-				</p>
-				<app-check-list
-					[options]="categoryOptions()"
-					[formField]="teacherForm.categories"
-				/>
-			</fieldset>
-			<label class="form-field">
-				<span translate>In one sentence</span>
-				<input class="theme-focus" autocomplete="off" [formField]="teacherForm.short" />
-			</label>
-			<label class="form-field">
-				<span translate>About the teacher</span>
-				<textarea class="theme-focus" rows="6" [formField]="teacherForm.bio"></textarea>
-			</label>
-			<ul
-				class="grid gap-1 text-sm font-semibold text-red-600 empty:hidden dark:text-red-400"
-				aria-live="polite"
-			>
-				@for (problem of problems(); track problem) {
-					<li [translate]="problem">{{ problem }}</li>
-				}
-			</ul>
-			<div class="flex flex-wrap items-center gap-3">
-				<button
-					type="submit"
-					class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
-					[disabled]="teacherForm().invalid() || busy()"
-					translate
+		<form class="group-card" (submit)="save($event)">
+			<!-- closed while it saves: the saved texts replace what is in the form -->
+			<fieldset class="grid min-w-0 gap-5" [disabled]="busy()">
+				<label class="form-field">
+					<span translate>Full name</span>
+					<input class="theme-focus" autocomplete="off" [formField]="teacherForm.name" />
+				</label>
+				<fieldset>
+					<legend class="text-sm font-semibold text-[var(--c-text-strong)]" translate>
+						Categories
+					</legend>
+					<p class="mb-3 mt-1 text-sm text-[var(--c-text-muted)]" translate>
+						The page and the group classes show in these categories.
+					</p>
+					<app-check-list
+						[options]="categoryOptions()"
+						[formField]="teacherForm.categories"
+					/>
+				</fieldset>
+				<label class="form-field">
+					<span translate>In one sentence</span>
+					<input class="theme-focus" autocomplete="off" [formField]="teacherForm.short" />
+				</label>
+				<label class="form-field">
+					<span translate>About the teacher</span>
+					<textarea class="theme-focus" rows="6" [formField]="teacherForm.bio"></textarea>
+				</label>
+				<ul
+					class="grid gap-1 text-sm font-semibold text-red-600 empty:hidden dark:text-red-400"
+					aria-live="polite"
 				>
-					Save
-				</button>
-				<span role="status">
-					@if (saved()) {
-						<span class="text-sm font-semibold text-[var(--c-text-muted)]" translate
-							>Saved</span
-						>
+					@for (problem of problems(); track problem) {
+						<li [translate]="problem">{{ problem }}</li>
 					}
-				</span>
-			</div>
-			@if (error()) {
-				<p class="font-semibold text-red-600 dark:text-red-400" role="alert" translate>
-					Something went wrong. Please try again.
-				</p>
-			}
+				</ul>
+				<div class="flex flex-wrap items-center gap-3">
+					<button
+						type="submit"
+						class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
+						[disabled]="teacherForm().invalid() || busy()"
+						translate
+					>
+						Save
+					</button>
+					<span role="status">
+						@if (saved()) {
+							<span class="text-sm font-semibold text-[var(--c-text-muted)]" translate
+								>Saved</span
+							>
+						}
+					</span>
+				</div>
+				@if (error()) {
+					<p class="font-semibold text-red-600 dark:text-red-400" role="alert" translate>
+						Something went wrong. Please try again.
+					</p>
+				}
+			</fieldset>
 		</form>
 	`,
 	host: { class: 'block', '(input)': 'saved.set(false)' },

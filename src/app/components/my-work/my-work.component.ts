@@ -53,82 +53,95 @@ import { JobFactsComponent } from '../job-facts/job-facts.component';
 		} @else if (candidate.isLoading() || age() === null) {
 			<p class="text-[var(--c-text-muted)]" translate>Loading...</p>
 		} @else {
-			<form class="group-card grid max-w-3xl gap-4" (submit)="save($event)">
-				<label
-					class="flex min-h-11 items-center gap-2 font-semibold text-[var(--c-text-strong)]"
-				>
-					<input type="checkbox" [formField]="workForm.available" />
-					<span translate>I am available for work</span>
-				</label>
-				@if (model().available) {
-					<label class="form-field">
-						<span translate>The name owners see</span>
-						<input class="theme-focus" autocomplete="off" [formField]="workForm.name" />
-						<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
-							Your first name and the first letter of your surname.
-						</span>
+			<form class="group-card max-w-3xl" (submit)="save($event)">
+				<!-- closed while it saves: the saved answers replace what is in the form -->
+				<fieldset class="grid min-w-0 gap-4" [disabled]="busy()">
+					<label
+						class="flex min-h-11 items-center gap-2 font-semibold text-[var(--c-text-strong)]"
+					>
+						<input type="checkbox" [formField]="workForm.available" />
+						<span translate>I am available for work</span>
 					</label>
-					<label class="form-field">
-						<span translate>City</span>
-						<select class="theme-focus" [formField]="workForm.city">
-							<option value="" translate>Choose</option>
-							@for (option of cityOptions(); track option.value) {
-								<option [value]="option.value">{{ option.label }}</option>
-							}
-						</select>
-					</label>
-					<fieldset>
-						<legend
-							class="mb-2 text-sm font-semibold text-[var(--c-text-strong)]"
+					@if (model().available) {
+						<label class="form-field">
+							<span translate>The name owners see</span>
+							<input
+								class="theme-focus"
+								autocomplete="off"
+								[formField]="workForm.name"
+							/>
+							<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
+								Your first name and the first letter of your surname.
+							</span>
+						</label>
+						<label class="form-field">
+							<span translate>City</span>
+							<select class="theme-focus" [formField]="workForm.city">
+								<option value="" translate>Choose</option>
+								@for (option of cityOptions(); track option.value) {
+									<option [value]="option.value">{{ option.label }}</option>
+								}
+							</select>
+						</label>
+						<fieldset>
+							<legend
+								class="mb-2 text-sm font-semibold text-[var(--c-text-strong)]"
+								translate
+							>
+								Where do you want to work?
+							</legend>
+							<app-check-list
+								[options]="businessOptions()"
+								[formField]="workForm.businesses"
+							/>
+						</fieldset>
+						<label class="form-field">
+							<span translate>About you, for the owners</span>
+							<textarea
+								class="theme-focus"
+								rows="4"
+								[formField]="workForm.about"
+							></textarea>
+							<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
+								What you can do and when you can work. Do not write contacts here.
+							</span>
+						</label>
+						<p
+							class="text-sm text-[var(--c-text-muted)]"
+							[translate]="adult() ? adultNote : minorNote"
+						>
+							{{ adult() ? adultNote : minorNote }}
+						</p>
+					}
+					<div class="flex flex-wrap items-center gap-3">
+						<button
+							type="submit"
+							class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
+							[disabled]="workForm().invalid() || busy()"
 							translate
 						>
-							Where do you want to work?
-						</legend>
-						<app-check-list
-							[options]="businessOptions()"
-							[formField]="workForm.businesses"
-						/>
-					</fieldset>
-					<label class="form-field">
-						<span translate>About you, for the owners</span>
-						<textarea
-							class="theme-focus"
-							rows="4"
-							[formField]="workForm.about"
-						></textarea>
-						<span class="text-xs font-normal text-[var(--c-text-muted)]" translate>
-							What you can do and when you can work. Do not write contacts here.
+							Save
+						</button>
+						<span role="status">
+							@if (saved()) {
+								<span
+									class="text-sm font-semibold text-[var(--c-text-muted)]"
+									translate
+									>Saved</span
+								>
+							}
 						</span>
-					</label>
-					<p
-						class="text-sm text-[var(--c-text-muted)]"
-						[translate]="adult() ? adultNote : minorNote"
-					>
-						{{ adult() ? adultNote : minorNote }}
-					</p>
-				}
-				<div class="flex flex-wrap items-center gap-3">
-					<button
-						type="submit"
-						class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
-						[disabled]="workForm().invalid() || busy()"
-						translate
-					>
-						Save
-					</button>
-					<span role="status">
-						@if (saved()) {
-							<span class="text-sm font-semibold text-[var(--c-text-muted)]" translate
-								>Saved</span
-							>
-						}
-					</span>
-				</div>
-				@if (error()) {
-					<p class="font-semibold text-red-600 dark:text-red-400" role="alert" translate>
-						Something went wrong. Please try again.
-					</p>
-				}
+					</div>
+					@if (error()) {
+						<p
+							class="font-semibold text-red-600 dark:text-red-400"
+							role="alert"
+							translate
+						>
+							Something went wrong. Please try again.
+						</p>
+					}
+				</fieldset>
 			</form>
 		}
 
@@ -223,7 +236,7 @@ export class MyWorkComponent {
 		const available = { when: () => this.model().available };
 
 		required(fields.name, available);
-		pattern(fields.name, /\S/);
+		pattern(fields.name, /\S/, available);
 		maxLength(fields.name, 60);
 		required(fields.city, available);
 		maxLength(fields.about, 1000);
@@ -244,12 +257,16 @@ export class MyWorkComponent {
 		this.error.set(false);
 
 		try {
-			if (available)
-				await this._work.saveCandidate(
-					{ name: name.trim(), city, businesses, about: about.trim() },
-					this.adult(),
-				);
+			const uid = this._uid();
+			const draft = { name: name.trim(), city, businesses, about: about.trim() };
+			const adult = this.adult();
+
+			if (available) await this._work.saveCandidate(draft, adult);
 			else await this._work.removeCandidate();
+
+			// a later change of the profile fills the form from here
+			if (uid && uid === this._uid())
+				this.candidate.set(available ? { ...draft, adult, uid } : null);
 			this.saved.set(true);
 		} catch {
 			this.error.set(true);

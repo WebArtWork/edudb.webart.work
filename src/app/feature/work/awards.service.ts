@@ -10,25 +10,51 @@ const CHUNK = 30;
 export class AwardsService {
 	private readonly _firebase = inject(FirebaseService);
 
-	/** The achievements of these people. */
+	/**
+	 * The achievements of these people. The ones from owners tell where a person worked, so the rules show them
+	 * only to those who may see that the person is available for work; for others they are left out.
+	 */
 	async of(uids: string[]): Promise<Award[]> {
-		const db = await this._firebase.firestore();
-
-		if (!db || !uids.length) return [];
-
-		const { collection, getDocs, query, where } = await import('firebase/firestore');
 		const chunks = Array.from({ length: Math.ceil(uids.length / CHUNK) }, (_, index) =>
 			uids.slice(index * CHUNK, (index + 1) * CHUNK),
 		);
-		const found = await Promise.all(
-			chunks.map((chunk) =>
-				getDocs(query(collection(db, 'edudb_awards'), where('uid', 'in', chunk))),
+		const found = await Promise.all([
+			// the rules check a query, not its results: each one asks only for what they allow
+			...chunks.flatMap((chunk) =>
+				(['app', 'teacher'] as const).map((kind) =>
+					this._find(['uid', 'in', chunk], ['kind', '==', kind]),
+				),
 			),
+			...uids.map((uid) =>
+				this._find(['uid', '==', uid], ['kind', '==', 'owner']).catch(
+					(error: { code?: string }) => {
+						if (error.code === 'permission-denied') return [];
+
+						throw error;
+					},
+				),
+			),
+		]);
+
+		return found.flat();
+	}
+
+	/** Everything a teacher or an owner gave, for themselves or an admin. */
+	givenBy(by: string): Promise<Award[]> {
+		return this._find(['by', '==', by]);
+	}
+
+	private async _find(...filters: [string, 'in' | '==', unknown][]): Promise<Award[]> {
+		const db = await this._firebase.firestore();
+
+		if (!db) return [];
+
+		const { collection, getDocs, query, where } = await import('firebase/firestore');
+		const { docs } = await getDocs(
+			query(collection(db, 'edudb_awards'), ...filters.map((filter) => where(...filter))),
 		);
 
-		return found.flatMap(({ docs }) =>
-			docs.map((item) => ({ ...(item.data() as Omit<Award, 'id'>), id: item.id })),
-		);
+		return docs.map((item) => ({ ...(item.data() as Omit<Award, 'id'>), id: item.id }));
 	}
 
 	/** A teacher gives it for the category of a group, an owner for the business of a job. Once for each. */

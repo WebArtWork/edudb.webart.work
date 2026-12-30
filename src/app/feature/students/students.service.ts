@@ -4,7 +4,7 @@ import { AuthService } from '../auth/auth.service';
 import type { PlaceKind, Student } from '../edudb/edudb.models';
 import { studentOfRating } from '../edudb/rating.data';
 import { FirebaseService } from '../firebase/firebase.service';
-import { PublicPlacesService } from '../places/public-places.service';
+import { SchoolsService } from '../schools/schools.service';
 import { TeachersService } from '../teachers/teachers.service';
 import { AwardsService } from '../work/awards.service';
 import { shortName, type Award, type Candidate, type Company } from '../work/work.models';
@@ -22,6 +22,7 @@ export interface StudentProfile {
 	name: string;
 	photoUrl: string;
 	city: string;
+	/** Without a `slug` while its page shows the sample places. */
 	place?: { kind: PlaceKind; slug: string; name: string };
 	/** `null` when they are not available for work, or the visitor may not see it (see the rules). */
 	candidate: Candidate | null;
@@ -34,7 +35,7 @@ export class StudentsService {
 	private readonly _auth = inject(AuthService);
 	private readonly _awards = inject(AwardsService);
 	private readonly _firebase = inject(FirebaseService);
-	private readonly _places = inject(PublicPlacesService);
+	private readonly _schools = inject(SchoolsService);
 	private readonly _teachers = inject(TeachersService);
 
 	/** `null` when there is no public page for this person. */
@@ -79,18 +80,20 @@ export class StudentsService {
 
 		if (!student && !candidate) return null;
 
-		const schools = this._places.of('schools');
+		if (student?.schoolSlug) await this._schools.load();
 
-		if (student?.schoolSlug) await schools.load();
-
-		const school = schools.items().find(({ slug }) => slug === student?.schoolSlug);
+		const school = this._schools.schools().find(({ slug }) => slug === student?.schoolSlug);
 
 		return {
 			uid,
 			name: candidate?.name ?? shortName(student?.displayName ?? ''),
 			photoUrl: student?.photoUrl ?? '',
 			city: candidate?.city ?? school?.city ?? '',
-			place: school && { kind: 'schools', slug: school.slug, name: school.name },
+			place: school && {
+				kind: 'schools',
+				slug: environment.demo ? '' : school.slug,
+				name: school.name,
+			},
 			candidate,
 			// where a person worked shows only together with their availability for work
 			awards: await this._withGivers(

@@ -225,8 +225,16 @@ export class CompanyJobsComponent {
 		params: () => (this.own() ? this.company().uid : undefined),
 		loader: async ({ params }) => {
 			const items = await this._work.applicationsTo(params);
+			// the owner's own ones stay visible to them, also when the student is no longer available for work
+			const [given, all] = await Promise.all([
+				this._awards.givenBy(params),
+				this._awards.of([...new Set(items.map(({ uid }) => uid))]),
+			]);
 
-			return { items, awards: await this._awards.of([...new Set(items.map((i) => i.uid))]) };
+			return {
+				items,
+				awards: [...given, ...all.filter(({ id }) => given.every((own) => own.id !== id))],
+			};
 		},
 	});
 

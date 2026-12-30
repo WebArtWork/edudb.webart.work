@@ -193,6 +193,19 @@ const emptyForm = (category: string): GroupForm => ({
 				}
 			</ul>
 		}
+		@if (awards.error()) {
+			<p class="mt-3 text-[var(--c-text-muted)]" role="alert">
+				<span translate>Could not load the achievements.</span>
+				<button
+					type="button"
+					class="text-link theme-focus ml-2 min-h-11 cursor-pointer"
+					(click)="awards.reload()"
+					translate
+				>
+					Try again
+				</button>
+			</p>
+		}
 		@if (error()) {
 			<p class="mt-3 font-semibold text-red-600 dark:text-red-400" role="alert" translate>
 				Something went wrong. Please try again.
@@ -364,15 +377,11 @@ export class OwnGroupsComponent {
 	});
 	protected readonly list = computed(() => (this.groups.hasValue() ? this.groups.value() : []));
 
-	/** The achievements of the accepted students. */
+	/** The achievements the teacher gave. */
 	protected readonly awards = resource({
 		params: () => (this.requests.hasValue() ? this.requests.value() : undefined),
 		loader: ({ params }) =>
-			this._awards.of([
-				...new Set(
-					params.filter(({ status }) => status === 'accepted').map(({ uid }) => uid),
-				),
-			]),
+			params.length ? this._awards.givenBy(params[0].ownerUid) : Promise.resolve([]),
 	});
 
 	protected readonly editorOpen = signal(false);

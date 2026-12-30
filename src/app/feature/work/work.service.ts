@@ -157,14 +157,14 @@ export class WorkService {
 		const snapshot = await getDocs(
 			query(
 				collection(db, 'edudb_candidates'),
-				asOwner
-					? where('businesses', 'array-contains', business)
-					: where('adult', '==', true),
+				where('businesses', 'array-contains', business),
+				...(asOwner ? [] : [where('adult', '==', true)]),
 			),
 		);
-		const people = snapshot.docs
-			.map((item) => ({ ...(item.data() as Omit<Candidate, 'uid'>), uid: item.id }))
-			.filter(({ businesses }) => businesses.includes(business));
+		const people = snapshot.docs.map((item) => ({
+			...(item.data() as Omit<Candidate, 'uid'>),
+			uid: item.id,
+		}));
 		const awards = await this._awards.of(people.map(({ uid }) => uid));
 
 		return people

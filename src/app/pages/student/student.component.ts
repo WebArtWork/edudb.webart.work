@@ -347,13 +347,17 @@ import { WorkService } from '../../feature/work/work.service';
 									>
 										Studies at
 									</h2>
-									<a
-										class="theme-focus font-semibold underline"
-										[routerLink]="'/' + place.kind"
-										[fragment]="place.slug"
-										[translate]="place.name"
-										>{{ place.name }}</a
-									>
+									@if (place.slug) {
+										<a
+											class="theme-focus font-semibold underline"
+											[routerLink]="'/' + place.kind"
+											[fragment]="place.slug"
+											[translate]="place.name"
+											>{{ place.name }}</a
+										>
+									} @else {
+										<span [translate]="place.name">{{ place.name }}</span>
+									}
 								</section>
 							}
 							<section>
