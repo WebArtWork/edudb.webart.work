@@ -19,7 +19,7 @@ import { injectCategoryQuery } from '../../feature/edudb/category-query';
 				<ul class="mt-5 catalog-grid">
 					@for (app of apps(); track app.slug) {
 						<li>
-							@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+							@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 								<app-app-card [app]="app" />
 							} @placeholder {
 								<div class="card-later"></div>

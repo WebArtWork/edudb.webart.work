@@ -46,6 +46,7 @@ const partSize = 10;
 					<ul>
 						@defer (
 							on viewport;
+							on idle;
 							hydrate on viewport({ rootMargin: '800px' });
 							hydrate when translated()
 						) {

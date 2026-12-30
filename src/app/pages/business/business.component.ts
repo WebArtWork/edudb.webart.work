@@ -138,7 +138,7 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 						}
 					</ul>
 				}
-				@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+				@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 					<app-business-work [business]="business.slug" />
 				} @placeholder {
 					<div class="home-later"></div>

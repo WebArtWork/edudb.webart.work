@@ -63,7 +63,7 @@
 		<p class="home-section-copy" translate>
 			Look inside a coffee shop, software company or online store. See what each team member does and which subjects help you get started.
 		</p>
-		@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 			<ul class="catalog-grid">
 				@for (business of featuredBusinesses; track business.slug) {
 					<li><app-business-card [business]="business" /></li>
@@ -102,7 +102,7 @@
 			<h2 id="home-apps" translate>Education apps</h2>
 			<a class="text-link theme-focus" routerLink="/apps" translate>All apps</a>
 		</div>
-		@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 			<ul class="catalog-grid">
 				@for (app of featuredApps(); track app.slug) {
 					<li><app-app-card [app]="app" /></li>
@@ -118,7 +118,7 @@
 			<h2 id="home-teachers" translate>Teachers</h2>
 			<a class="text-link theme-focus" routerLink="/teachers" translate>All teachers</a>
 		</div>
-		@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 			@if (featuredTeachers().length) {
 				<ul class="catalog-grid">
 					@for (teacher of featuredTeachers(); track teacher.slug) {
@@ -157,7 +157,7 @@
 		<p class="home-section-copy" translate>
 			Compare app results, then open a student profile to see their category rankings and the achievements they share.
 		</p>
-		@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 			@if (topStudents().length) {
 				<app-rating-table
 					[rows]="topStudents()"
@@ -181,7 +181,7 @@
 			<ul class="catalog-grid">
 				@for (category of group.categories; track category.slug) {
 					<li>
-						@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+						@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 							<app-category-card [category]="category" />
 						} @placeholder {
 							<div class="card-later"></div>
@@ -196,7 +196,7 @@
 		<div class="section-heading">
 			<h2 id="home-team" translate>The team behind EduDB</h2>
 		</div>
-		@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
 			<ul class="team-grid">
 				@for (member of team; track member.name) {
 					<li>

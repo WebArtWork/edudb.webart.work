@@ -350,7 +350,7 @@ app-bottom-nav { display: contents; }
 	border-top: 1px solid var(--c-border);
 }
 /* ten cities that have not started yet */
-.settlement-part { min-height: 3000px; }
+.settlement-part { min-height: 800px; }
 /* a large city has a hundred communities */
 .settlement-community { content-visibility: auto; contain-intrinsic-size: auto 110px; padding-top: 12px; }
 .profile-columns { display: grid; gap: 40px; }
