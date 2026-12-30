@@ -9,7 +9,7 @@ export const INITIAL_AI_PROFILES: AiProfile[] = [
 	{
 		id: 'denys',
 		name: 'Denys',
-		photo: 'team/denys.png',
+		photo: 'team/denys.webp',
 		biography: 'Denys is the technical co-founder of EduDB.',
 		expertise: [
 			'Software architecture and development',
@@ -23,7 +23,7 @@ export const INITIAL_AI_PROFILES: AiProfile[] = [
 	{
 		id: 'nadia',
 		name: 'Nadia',
-		photo: 'team/nadia.png',
+		photo: 'team/nadia.webp',
 		biography: 'Nadia is the product and operations co-founder of EduDB.',
 		expertise: [
 			'Product strategy and user research',

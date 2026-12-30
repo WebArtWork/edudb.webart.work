@@ -61,7 +61,7 @@ export class StudentsService {
 
 		if (!db) throw new Error('No connection.');
 
-		const { doc, getDoc } = await import('firebase/firestore');
+		const { doc, getDoc } = await import('firebase/firestore/lite');
 		const [student, candidate, awards] = await Promise.all([
 			getDoc(doc(db, 'edudb_users', uid)).then((item) =>
 				item.exists() ? (item.data() as Omit<Student, 'uid'>) : null,
@@ -107,7 +107,7 @@ export class StudentsService {
 
 		if (!db || !awards.length) return awards;
 
-		const { doc, getDoc } = await import('firebase/firestore');
+		const { doc, getDoc } = await import('firebase/firestore/lite');
 
 		if (awards.some(({ kind }) => kind === 'teacher')) await this._teachers.load();
 

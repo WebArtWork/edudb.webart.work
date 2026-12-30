@@ -85,7 +85,7 @@ export class RoleService {
 			return;
 		}
 
-		const { doc, getDoc } = await import('firebase/firestore');
+		const { doc, getDoc } = await import('firebase/firestore/lite');
 		const [request, ownerRequest, company] = await Promise.all(
 			['edudb_teacherRequests', 'edudb_ownerRequests', 'edudb_owners'].map(async (name) => {
 				const snapshot = await getDoc(doc(db, name, user.uid));
@@ -118,7 +118,7 @@ export class RoleService {
 
 		if (!user || !db) throw new Error('Sign in first.');
 
-		const { doc, serverTimestamp, setDoc } = await import('firebase/firestore');
+		const { doc, serverTimestamp, setDoc } = await import('firebase/firestore/lite');
 
 		await setDoc(doc(db, name, user.uid), {
 			...answers,

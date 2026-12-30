@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import type { DocumentReference } from 'firebase/firestore';
+import type { DocumentReference } from 'firebase/firestore/lite';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth.service';
 import type { Teacher } from '../edudb/edudb.data';
@@ -28,7 +28,7 @@ export class GroupsService {
 
 		if (!db) return [];
 
-		const { collection, getDocs, query, where } = await import('firebase/firestore');
+		const { collection, getDocs, query, where } = await import('firebase/firestore/lite');
 		const snapshot = await getDocs(
 			query(collection(db, 'edudb_groups'), where('teacherSlug', '==', teacher.slug)),
 		);
@@ -191,7 +191,7 @@ export class GroupsService {
 		const [user, db, sdk] = await Promise.all([
 			this._auth.whenReady(),
 			this._firebase.firestore(),
-			import('firebase/firestore'),
+			import('firebase/firestore/lite'),
 		]);
 
 		if (!user || !db) throw new Error('Sign in first.');

@@ -106,7 +106,7 @@ export class ProfileService {
 
 		if (!user || !db) throw new Error('Sign in first.');
 
-		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore');
+		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore/lite');
 
 		const listing = await getDoc(doc(db, 'edudb_candidates', user.uid));
 		const age = ageOf(data.birthDate) ?? 0;
@@ -146,7 +146,7 @@ export class ProfileService {
 		let value: PersonProfile | null = null;
 
 		if (db) {
-			const { doc, getDoc } = await import('firebase/firestore');
+			const { doc, getDoc } = await import('firebase/firestore/lite');
 			const snapshot = await getDoc(doc(db, 'edudb_profiles', uid));
 
 			value = snapshot.exists() ? (snapshot.data() as PersonProfile) : null;

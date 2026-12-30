@@ -340,7 +340,8 @@ app-bottom-nav { display: contents; }
 .rating-places.is-row > li { flex: none; white-space: nowrap; }
 .rating-category { width: fit-content; max-width: 250px; min-height: 54px; }
 .rating-category.is-open { width: 232px; }
-.settlement-list { display: grid; margin-top: 28px; }
+/* not a grid: that would measure the names of every city to find the width */
+.settlement-list { margin-top: 28px; }
 /* thousands of names: the browser draws only the cities near the screen */
 .settlement-city {
 	content-visibility: auto;
@@ -348,6 +349,10 @@ app-bottom-nav { display: contents; }
 	padding-block: 24px;
 	border-top: 1px solid var(--c-border);
 }
+/* ten cities that have not started yet */
+.settlement-part { min-height: 3000px; }
+/* a large city has a hundred communities */
+.settlement-community { content-visibility: auto; contain-intrinsic-size: auto 110px; padding-top: 12px; }
 .profile-columns { display: grid; gap: 40px; }
 .profile-columns > * { min-width: 0; }
 .profile-aside { display: grid; align-content: start; gap: 28px; }
@@ -571,6 +576,8 @@ app-bottom-nav { display: contents; }
 .home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 21px; margin-top: 25px; }
 .home-actions .text-link { display: inline-flex; align-items: center; min-height: 44px; }
 
+.home-later { min-height: 420px; }
+.card-later { min-height: var(--card-height); }
 .home-photo, .detail-photo {
 	display: block;
 	overflow: hidden;
@@ -599,6 +606,20 @@ app-bottom-nav { display: contents; }
 }
 .catalog-grid li, .catalog-grid li > * { min-width: 0; }
 .catalog-grid > li > * { display: block; height: 100%; }
+/* The browser draws only the cards near the screen. Drawing stops at the edge of the item, so its padding keeps the
+   focus ring and the shadow of the card visible. */
+.catalog-grid > li {
+	--card-height: 340px;
+	content-visibility: auto;
+	contain-intrinsic-size: auto var(--card-height);
+	margin: -8px;
+	padding: 8px;
+}
+@media (max-width: 540px) {
+	.catalog-grid > li { --card-height: 265px; }
+}
+.catalog-grid > li:has(> app-business-card) { --card-height: 130px; }
+.catalog-grid > li:has(> app-teacher-card) { --card-height: 190px; }
 .catalog-group {
 	margin: 23px 0 12px;
 	color: var(--c-text-muted);
@@ -657,6 +678,7 @@ app-bottom-nav { display: contents; }
 }
 
 html[data-mode='dark'] {
+	.catalog-grid > li:has(> app-app-card, > app-category-card) { --card-height: 150px; }
 	.site-header { background: var(--c-bg-secondary); }
 	.directory-page > h1 { font-size: clamp(2rem, 4vw, 2.85rem); }
 	.section-heading h2 { font-size: 1.45rem; letter-spacing: -.025em; }

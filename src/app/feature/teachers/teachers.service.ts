@@ -35,7 +35,7 @@ export class TeachersService {
 
 		if (!db) throw new Error('No connection.');
 
-		const { doc, serverTimestamp, updateDoc } = await import('firebase/firestore');
+		const { doc, serverTimestamp, updateDoc } = await import('firebase/firestore/lite');
 
 		await updateDoc(doc(db, 'edudb_teachers', slug), {
 			...changes,
@@ -50,7 +50,7 @@ export class TeachersService {
 		if (!db) return;
 
 		try {
-			const { collection, getDocs } = await import('firebase/firestore');
+			const { collection, getDocs } = await import('firebase/firestore/lite');
 			const snapshot = await getDocs(collection(db, 'edudb_teachers'));
 
 			this.teachers.set(

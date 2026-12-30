@@ -2,6 +2,7 @@ import { inject, Service } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth.service';
 import { FirebaseService } from '../firebase/firebase.service';
+import { publicDocuments } from '../firebase/public-documents';
 import { AwardsService } from './awards.service';
 import type {
 	Application,
@@ -54,7 +55,7 @@ export class WorkService {
 			: companies;
 	}
 
-	/** The companies of all kinds, the ones with the most open jobs first. */
+	/** The companies of all kinds, the ones with the most open jobs first. In the footer, so without the Firebase SDK. */
 	async rankedCompanies(): Promise<RankedCompany[]> {
 		const [companies, jobs] = environment.samples
 			? [
@@ -63,7 +64,12 @@ export class WorkService {
 						sampleJobs(business).filter(({ companySlug }) => companySlug === slug),
 					),
 				]
-			: await Promise.all([this._companies(), this._jobs('open', true)]);
+			: await Promise.all([
+					publicDocuments<Omit<Company, 'uid'>>('edudb_owners').then((all) =>
+						all.map(({ id, ...company }) => ({ ...company, uid: id })),
+					),
+					publicDocuments<Omit<Job, 'id'>>('edudb_jobs', { field: 'open', value: true }),
+				]);
 		const count = new Map<string, number>();
 
 		for (const { ownerUid } of jobs) count.set(ownerUid, (count.get(ownerUid) ?? 0) + 1);
@@ -152,7 +158,7 @@ export class WorkService {
 
 		if (!db) return [];
 
-		const { collection, getDocs, query, where } = await import('firebase/firestore');
+		const { collection, getDocs, query, where } = await import('firebase/firestore/lite');
 		// the rules let everybody else list adults only, so the query has to ask for them
 		const snapshot = await getDocs(
 			query(
@@ -289,15 +295,14 @@ export class WorkService {
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	private async _companies(business?: string): Promise<Company[]> {
+	private async _companies(business: string): Promise<Company[]> {
 		const db = await this._firebase.firestore();
 
 		if (!db) return [];
 
-		const { collection, getDocs, query, where } = await import('firebase/firestore');
-		const companies = collection(db, 'edudb_owners');
+		const { collection, getDocs, query, where } = await import('firebase/firestore/lite');
 		const snapshot = await getDocs(
-			business ? query(companies, where('business', '==', business)) : companies,
+			query(collection(db, 'edudb_owners'), where('business', '==', business)),
 		);
 
 		return snapshot.docs
@@ -305,15 +310,12 @@ export class WorkService {
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}
 
-	private async _jobs(
-		field: 'business' | 'ownerUid' | 'open',
-		value: string | boolean,
-	): Promise<Job[]> {
+	private async _jobs(field: 'business' | 'ownerUid', value: string): Promise<Job[]> {
 		const db = await this._firebase.firestore();
 
 		if (!db) return [];
 
-		const { collection, getDocs, query, where } = await import('firebase/firestore');
+		const { collection, getDocs, query, where } = await import('firebase/firestore/lite');
 		const snapshot = await getDocs(
 			query(collection(db, 'edudb_jobs'), where(field, '==', value)),
 		);
@@ -327,7 +329,7 @@ export class WorkService {
 		const [user, db, sdk] = await Promise.all([
 			this._auth.whenReady(),
 			this._firebase.firestore(),
-			import('firebase/firestore'),
+			import('firebase/firestore/lite'),
 		]);
 
 		if (!user || !db) throw new Error('Sign in first.');

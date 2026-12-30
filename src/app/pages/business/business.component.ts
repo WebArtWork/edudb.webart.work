@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import { injectTranslated } from '../../feature/i18n/translated';
 import { AppUsersComponent } from '../../components/app-users/app-users.component';
 import { BusinessCardComponent } from '../../components/business-card/business-card.component';
 import { BusinessWorkComponent } from '../../components/business-work/business-work.component';
@@ -56,7 +57,7 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 					</div>
 					<div class="detail-photo">
 						<img
-							[ngSrc]="photo.src" [ngSrcset]="photo.srcset" [width]="photo.width"
+							[ngSrc]="photo.src" [ngSrcset]="photo.detailSrcset" [width]="photo.width"
 							[height]="photo.height" [sizes]="photoSizes" alt="" priority
 						/>
 					</div>
@@ -137,7 +138,11 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 						}
 					</ul>
 				}
-				<app-business-work [business]="business.slug" />
+				@defer (on viewport; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+					<app-business-work [business]="business.slug" />
+				} @placeholder {
+					<div class="home-later"></div>
+				}
 
 				@if (similar.length) {
 					<h2
@@ -157,6 +162,8 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 	`,
 })
 export class BusinessComponent {
+	/** The people of the page start when they are scrolled to. */
+	protected readonly translated = injectTranslated();
 	/** `/business/<slug>` is a kind of business, `/business/<slug>#<company>` one company (a Firestore document). */
 	protected readonly company = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
 	protected readonly text = injectText();

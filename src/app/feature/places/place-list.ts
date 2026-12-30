@@ -44,7 +44,7 @@ export abstract class PlaceList<T extends Place> {
 
 		if (!db) return place.slug;
 
-		const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
+		const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore/lite');
 		const slug = create
 			? await freeSlug(place.slug, async (candidate) =>
 					(await getDoc(doc(db, this.collection, candidate))).exists(),
@@ -66,7 +66,7 @@ export abstract class PlaceList<T extends Place> {
 
 		if (!db) return;
 
-		const { deleteDoc, doc } = await import('firebase/firestore');
+		const { deleteDoc, doc } = await import('firebase/firestore/lite');
 
 		await deleteDoc(doc(db, this.collection, slug));
 		await this.reload();
@@ -79,7 +79,7 @@ export abstract class PlaceList<T extends Place> {
 		if (!db) return;
 
 		try {
-			const { collection, getDocs } = await import('firebase/firestore');
+			const { collection, getDocs } = await import('firebase/firestore/lite');
 			const snapshot = await getDocs(collection(db, this.collection));
 
 			if (read !== this._reads) return;

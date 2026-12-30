@@ -148,7 +148,7 @@ export class ReportsService {
 
 	/** The people responsible for the app. Public. */
 	async people(app: string): Promise<AppPerson[]> {
-		const db = await this._firebase.firestore();
+		const db = await this._firebase.liveFirestore();
 
 		if (!db) return [];
 
@@ -213,7 +213,7 @@ export class ReportsService {
 	private async _connect() {
 		const [user, db, sdk] = await Promise.all([
 			this._auth.whenReady(),
-			this._firebase.firestore(),
+			this._firebase.liveFirestore(),
 			import('firebase/firestore'),
 		]);
 

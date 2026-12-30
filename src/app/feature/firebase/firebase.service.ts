@@ -2,7 +2,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { inject, PLATFORM_ID, Service } from '@angular/core';
 import type { FirebaseApp } from 'firebase/app';
 import type { Auth } from 'firebase/auth';
-import type { Firestore } from 'firebase/firestore';
+import type { Firestore as LiveFirestore } from 'firebase/firestore';
+import type { Firestore } from 'firebase/firestore/lite';
 import { environment } from '../../../environments/environment';
 
 /**
@@ -16,6 +17,7 @@ export class FirebaseService {
 	private _app: Promise<FirebaseApp> | null = null;
 	private _auth: Promise<Auth> | null = null;
 	private _firestore: Promise<Firestore> | null = null;
+	private _liveFirestore: Promise<LiveFirestore> | null = null;
 
 	/** The shared Firebase app, with App Check started when a site key is set. `null` on the server. */
 	async app(): Promise<FirebaseApp | null> {
@@ -37,17 +39,33 @@ export class FirebaseService {
 		return this._auth;
 	}
 
-	/** `null` on the server. */
+	/**
+	 * `null` on the server. The lite SDK: it reads and writes, but cannot follow changes. Take the functions from
+	 * `firebase/firestore/lite` too, those of the full SDK do not accept it.
+	 */
 	async firestore(): Promise<Firestore | null> {
 		if (!this._isBrowser) return null;
 
 		this._firestore ??= (async () => {
-			const { getFirestore } = await import('firebase/firestore');
+			const { getFirestore } = await import('firebase/firestore/lite');
 
 			return getFirestore(await this._getApp());
 		})();
 
 		return this._firestore;
+	}
+
+	/** `null` on the server. The full SDK, several times larger: only for `onSnapshot`. */
+	async liveFirestore(): Promise<LiveFirestore | null> {
+		if (!this._isBrowser) return null;
+
+		this._liveFirestore ??= (async () => {
+			const { getFirestore } = await import('firebase/firestore');
+
+			return getFirestore(await this._getApp());
+		})();
+
+		return this._liveFirestore;
 	}
 
 	private _getApp(): Promise<FirebaseApp> {

@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { WorkService } from '../../feature/work/work.service';
 
-/** The companies with the most open jobs. Loads the Firebase SDK, so the footer defers it. */
+/** The companies with the most open jobs. The footer asks for them when it is scrolled to. */
 @Component({
 	selector: 'app-top-companies',
 	imports: [RouterLink, TranslateDirective],

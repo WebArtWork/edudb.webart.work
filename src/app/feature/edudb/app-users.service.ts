@@ -36,7 +36,14 @@ export class AppUsersService {
 	readonly apps = computed(() => this.sort(apps));
 
 	constructor() {
-		if (!environment.samples) afterNextRender(() => void this._load());
+		if (!environment.samples)
+			afterNextRender(() => {
+				const load = () => void this._load();
+
+				// after the page is ready to use; Safari has no requestIdleCallback
+				if (typeof requestIdleCallback === 'function') requestIdleCallback(load, { timeout: 5000 });
+				else setTimeout(load, 2000);
+			});
 	}
 
 	/** `undefined` when nobody has been counted. */
@@ -67,9 +74,9 @@ export class AppUsersService {
 			const users: UsersBySlug = Object.fromEntries(
 				await Promise.all(
 					slugs.map(async (slug) => {
-						const [total, thisWeek] = await Promise.all([count(slug), count(slug, since)]);
+						const total = await count(slug);
 
-						return [slug, { total, week: thisWeek }] as const;
+						return [slug, { total, week: total ? await count(slug, since) : 0 }] as const;
 					}),
 				),
 			);
