@@ -2,18 +2,18 @@
 	<section aria-labelledby="hero-title" class="home-intro">
 		<div class="home-intro-copy">
 			<h1 id="hero-title" class="home-title" translate>
-				Learn with apps, teachers and schools of Ukraine
+				Learn for the work you want to do
 			</h1>
 			<p class="home-lede" translate>
-				Choose a subject, practise in the apps, find a teacher in your city and see what to learn for the profession you want.
+				Practise in apps, find teachers and courses in your city, and explore the skills and jobs behind Ukrainian businesses.
 			</p>
 			<div class="home-actions">
 				<a class="action-link theme-focus" routerLink="/" fragment="home-categories">
 					<span translate>Browse categories</span>
 					<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
 				</a>
-				<a class="text-link theme-focus" routerLink="/teachers" translate
-					>Meet the teachers</a
+				<a class="text-link theme-focus" routerLink="/businesses" translate
+					>Explore professions</a
 				>
 			</div>
 			<ul class="mt-6 flex flex-wrap gap-2 text-sm text-[var(--c-text)]">
@@ -27,10 +27,10 @@
 		</div>
 		<picture class="home-photo">
 			<img
-				ngSrc="images/library.webp"
-				ngSrcset="384w, 760w"
-				width="760"
-				height="500"
+				ngSrc="images/learning-with-mentor.jpg"
+				ngSrcset="600w, 1200w"
+				width="1200"
+				height="800"
 				sizes="(max-width: 760px) 92vw, (max-width: 1280px) 46vw, 600px"
 				alt=""
 				priority
@@ -40,7 +40,7 @@
 
 	<section class="home-parts" aria-labelledby="home-parts">
 		<div class="section-heading">
-			<h2 id="home-parts" translate>What you can do on EduDB</h2>
+			<h2 id="home-parts" translate>Where do you want to start?</h2>
 		</div>
 		<ul class="home-parts-grid">
 			@for (part of parts; track part.title) {
@@ -55,18 +55,42 @@
 		</ul>
 	</section>
 
-	<section class="home-categories" aria-labelledby="home-categories">
+	<section class="home-business" aria-labelledby="home-business">
 		<div class="section-heading">
-			<h2 id="home-categories" translate>Categories</h2>
+			<h2 id="home-business" translate>From subjects to professions</h2>
+			<a class="text-link theme-focus" routerLink="/businesses" translate>All businesses</a>
 		</div>
-		@for (group of groups; track group.label) {
-			<h3 class="catalog-group" [translate]="group.label">{{ group.label }}</h3>
-			<ul class="catalog-grid">
-				@for (category of group.categories; track category.slug) {
-					<li><app-category-card [category]="category" /></li>
-				}
-			</ul>
-		}
+		<p class="home-section-copy" translate>
+			Look inside a coffee shop, software company or online store. See what each team member does and which subjects help you get started.
+		</p>
+		<ul class="catalog-grid">
+			@for (business of featuredBusinesses; track business.slug) {
+				<li><app-business-card [business]="business" /></li>
+			}
+		</ul>
+		<p class="home-role-link">
+			<span translate>Do you have a business?</span>
+			<a class="text-link theme-focus" routerLink="/profile" translate>Add jobs and find students</a>
+		</p>
+	</section>
+
+	<section class="home-places" aria-labelledby="home-places">
+		<div>
+			<h2 id="home-places" class="home-place-title" translate>Find a place to study</h2>
+			<p class="home-section-copy" translate>
+				Compare places to study by city and subject. Open a school, university or academy to see its courses and student results.
+			</p>
+		</div>
+		<ul class="home-place-links">
+			@for (place of places; track place.tab) {
+				<li>
+					<a class="home-place-link theme-focus" routerLink="/rankings" [queryParams]="{ tab: place.tab }">
+						<span [translate]="place.label">{{ place.label }}</span>
+						<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+					</a>
+				</li>
+			}
+		</ul>
 	</section>
 
 	<section class="home-apps" aria-labelledby="home-apps">
@@ -101,22 +125,10 @@
 		} @else {
 			<p translate>Loading teachers…</p>
 		}
-		<p class="mt-4 text-[var(--c-text)]">
+		<p class="home-role-link">
 			<span translate>Do you teach?</span>
 			<a class="text-link theme-focus" routerLink="/profile" translate>Create your teacher page</a>
 		</p>
-	</section>
-
-	<section class="home-business" aria-labelledby="home-business">
-		<div class="section-heading">
-			<h2 id="home-business" translate>What to learn for your business</h2>
-			<a class="text-link theme-focus" routerLink="/businesses" translate>All businesses</a>
-		</div>
-		<ul class="catalog-grid">
-			@for (business of featuredBusinesses; track business.slug) {
-				<li><app-business-card [business]="business" /></li>
-			}
-		</ul>
 	</section>
 
 	<section class="home-ranking" aria-labelledby="home-ranking">
@@ -130,6 +142,9 @@
 				>Full ranking</a
 			>
 		</div>
+		<p class="home-section-copy" translate>
+			Compare app results, then open a student profile to see their category rankings and the achievements they share.
+		</p>
 		@if (topStudents().length) {
 			<app-rating-table
 				[rows]="topStudents()"
@@ -138,6 +153,20 @@
 			/>
 		} @else {
 			<app-city-empty text="Nobody is in the rating for this city yet." />
+		}
+	</section>
+
+	<section class="home-categories" aria-labelledby="home-categories">
+		<div class="section-heading">
+			<h2 id="home-categories" translate>Categories</h2>
+		</div>
+		@for (group of groups; track group.label) {
+			<h3 class="catalog-group" [translate]="group.label">{{ group.label }}</h3>
+			<ul class="catalog-grid">
+				@for (category of group.categories; track category.slug) {
+					<li><app-category-card [category]="category" /></li>
+				}
+			</ul>
 		}
 	</section>
 
@@ -169,3 +198,4 @@
 		</ul>
 	</section>
 </div>
+<app-footer />

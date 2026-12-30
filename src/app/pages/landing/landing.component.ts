@@ -6,6 +6,7 @@ import { AppCardComponent } from '../../components/app-card/app-card.component';
 import { BusinessCardComponent } from '../../components/business-card/business-card.component';
 import { CategoryCardComponent } from '../../components/category-card/category-card.component';
 import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
+import { FooterComponent } from '../../layouts/footer/footer.component';
 import { RatingTableComponent } from '../../components/rating-table/rating-table.component';
 import { TeacherCardComponent } from '../../components/teacher-card/teacher-card.component';
 import { AppUsersService } from '../../feature/edudb/app-users.service';
@@ -24,6 +25,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 		BusinessCardComponent,
 		CategoryCardComponent,
 		CityEmptyComponent,
+		FooterComponent,
 		NgOptimizedImage,
 		RatingTableComponent,
 		RouterLink,
@@ -45,36 +47,35 @@ export class LandingComponent {
 	/** The parts of the platform. The list of schools is a tab of the rankings. */
 	protected readonly parts: { path: string; query?: Params; icon: string; title: string; text: string }[] = [
 		{
+			path: '/apps',
+			icon: 'apps',
+			title: 'Learn in the apps',
+			text: 'Practise school subjects, prepare for the НМТ, or try a new skill.',
+		},
+		{
 			path: '/teachers',
 			icon: 'co_present',
 			title: 'Find a teacher',
-			text: 'Teachers by subject and city, with their group classes, hours and levels.',
+			text: 'Find teachers by subject and city and see their group classes.',
 		},
 		{
 			path: '/rankings',
 			query: { tab: 'schools' },
 			icon: 'school',
 			title: 'Choose where to study',
-			text: 'Schools, universities and academies with courses, by city and results.',
-		},
-		{
-			path: '/apps',
-			icon: 'apps',
-			title: 'Learn in the apps',
-			text: 'Lessons and practice for school, the НМТ, hobbies and work.',
+			text: 'Compare schools, universities and academies and explore their courses.',
 		},
 		{
 			path: '/businesses',
-			icon: 'storefront',
-			title: 'Choose a profession',
-			text: 'Which roles a business needs and what to learn for each of them.',
+			icon: 'work_outline',
+			title: 'Explore professions',
+			text: 'See what people do at work, what to learn for each role, and which jobs are open.',
 		},
-		{
-			path: '/rankings',
-			icon: 'leaderboard',
-			title: 'Compare results',
-			text: 'One rating of students, teachers and places to study, by city and subject.',
-		},
+	];
+	protected readonly places = [
+		{ label: 'Schools', tab: 'schools' },
+		{ label: 'Universities', tab: 'universities' },
+		{ label: 'Academies', tab: 'academies' },
 	];
 	protected readonly featuredBusinesses = businesses.filter(({ slug }) =>
 		['coffee-shop', 'software-company', 'online-store'].includes(slug),

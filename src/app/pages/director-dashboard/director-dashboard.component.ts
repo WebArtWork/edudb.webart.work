@@ -1,5 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { StudentLinkComponent } from '../../components/student-link/student-link.component';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import type { Student } from '../../feature/edudb/edudb.models';
 import { RoleService } from '../../feature/roles/role.service';
@@ -7,7 +8,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 
 /** The dashboard of the director of a school (behind `directorGuard`). More director pages go under /director. */
 @Component({
-	imports: [RouterLink, TranslateDirective],
+	imports: [RouterLink, StudentLinkComponent, TranslateDirective],
 	template: `
 		<div class="directory-page">
 			<p
@@ -49,7 +50,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 							Students
 						</dt>
 						<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-							{{ studentsLoaded() && !studentsFailed() ? students().length : '—' }}
+							{{ studentsLoaded() && !studentsFailed() ? students().length : '-' }}
 						</dd>
 					</div>
 					<div
@@ -62,7 +63,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 							Total points
 						</dt>
 						<dd class="mt-1 font-semibold text-[var(--c-text-strong)]">
-							{{ studentsLoaded() && !studentsFailed() ? total() : '—' }}
+							{{ studentsLoaded() && !studentsFailed() ? total() : '-' }}
 						</dd>
 					</div>
 				</dl>
@@ -80,7 +81,7 @@ import { SchoolsService } from '../../feature/schools/schools.service';
 								class="flex items-center justify-between gap-3 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-4 py-2.5"
 							>
 								<span class="font-semibold text-[var(--c-text-strong)]">
-									{{ i + 1 }}. {{ student.displayName || '-' }}
+									{{ i + 1 }}. <app-student-link [uid]="student.uid" [name]="student.displayName" />
 								</span>
 								<span class="tabular-nums text-[var(--c-text-muted)]">{{
 									student.points

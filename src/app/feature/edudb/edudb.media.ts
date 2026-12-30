@@ -19,7 +19,9 @@ const standardSizeVariants = new Set([
 export const catalogPhotoLoader = {
 	provide: IMAGE_LOADER,
 	useValue: ({ src, width }: ImageLoaderConfig) =>
-		width === 384 || width === 768
+		src === 'images/learning-with-mentor.jpg' && width === 600
+			? 'images/learning-with-mentor-600.jpg'
+			: width === 384 || width === 768
 			? src.replace('images/', 'images/responsive/').replace('.webp', `-${width}.webp`)
 			: src,
 };

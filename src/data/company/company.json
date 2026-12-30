@@ -1,13 +1,17 @@
 {
 	"_id": "",
 	"name": "EduDB",
-	"title": "EduDB: education apps, teachers and schools of Ukraine",
-	"description": "Learn with education apps, find teachers and schools in your city, compare results and see what to learn for the profession or business you want.",
-	"image": "/social/home.jpg",
+	"title": "EduDB: education apps, teachers, study and jobs in Ukraine",
+	"description": "Learn in apps, find teachers and group classes, compare schools, universities and academies, and see what to learn for a job in business.",
+	"image": "/social/home-learning.jpg",
 	"siteUrl": "https://edudb.webart.work",
 	"locale": "uk_UA",
 	"logo": "/logo.png",
 	"defaultSeo": {
 		"twitterCard": "summary_large_image"
+	},
+	"structuredData": {
+		"type": "EducationalOrganization",
+		"addressCountry": "UA"
 	}
 }

@@ -26,7 +26,7 @@
 						<a
 							class="site-nav-link theme-interactive theme-focus"
 							[class.is-active]="link.active()"
-							[attr.aria-current]="link.active() ? 'page' : null"
+							[attr.aria-current]="link.active() ? (link.current() ? 'page' : 'location') : null"
 							[routerLink]="link.path"
 						>
 							<span [translate]="link.label">{{ link.label }}</span>

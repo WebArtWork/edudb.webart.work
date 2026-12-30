@@ -8,6 +8,7 @@ import {
 	effect,
 	ElementRef,
 	inject,
+	resource,
 	signal,
 	viewChild,
 } from '@angular/core';
@@ -18,10 +19,20 @@ import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { CategorySelectComponent } from '../../components/category-select/category-select.component';
 import { RatingTableComponent } from '../../components/rating-table/rating-table.component';
 import { CityService } from '../../feature/edudb/city.service';
+import { categoriesOfBusiness } from '../../feature/edudb/business-people';
+import { businesses } from '../../feature/edudb/businesses.data';
+import { injectText } from '../../feature/edudb/businesses.queries';
 import { categories } from '../../feature/edudb/edudb.data';
-import { buildRating, ratingKinds, type RatingKind } from '../../feature/edudb/rating.data';
+import { placeKinds } from '../../feature/edudb/edudb.models';
+import { buildRating, type RatingKind, type RatingRow } from '../../feature/edudb/rating.data';
+import { WorkService } from '../../feature/work/work.service';
 
-const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string }> = {
+/** In the order of the tabs. Businesses have no points: their open jobs are compared. */
+const tabs = ['teachers', ...placeKinds, 'businesses', 'students'] as const;
+
+type Tab = RatingKind | 'businesses';
+
+const kindTexts: Record<Tab, { tab: string; name: string; caption: string }> = {
 	teachers: {
 		tab: 'Teachers',
 		name: 'Teacher',
@@ -42,12 +53,17 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 		name: 'Academy',
 		caption: 'Academies by the points of all their students',
 	},
+	businesses: {
+		tab: 'Businesses',
+		name: 'Company',
+		caption: 'Companies by the number of open jobs',
+	},
 	students: { tab: 'Students', name: 'Student', caption: 'Students by their points in the apps' },
 };
 
 /**
- * The rating of teachers, schools, universities, academies or students. The choices, with the city of the top bar, stay in the
- * address: `?tab=schools&city=Lviv`.
+ * The rating of teachers, schools, universities, academies, companies or students. The choices, with the city of
+ * the top bar, stay in the address: `?tab=schools&city=Lviv`.
  */
 @Component({
 	imports: [CategorySelectComponent, RatingTableComponent, RouterLink, TranslateDirective],
@@ -55,12 +71,7 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 		<div class="directory-page">
 			<h1 class="sr-only" translate>Rankings</h1>
 			<div class="flex flex-wrap items-center gap-3">
-				<div
-					#tabs
-					class="tab-row"
-					role="group"
-					[attr.aria-label]="tabsLabel()"
-				>
+				<div #tabs class="tab-row" role="group" [attr.aria-label]="tabsLabel()">
 					@for (item of kinds; track item) {
 						<button
 							type="button"
@@ -82,7 +93,28 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 						[rows]="rows()"
 						[caption]="texts[kind()].caption"
 						[nameLabel]="texts[kind()].name"
+						[scoreLabel]="kind() === 'businesses' ? 'Open jobs' : 'Points'"
 					/>
+				} @else if (kind() === 'businesses' && companies.isLoading()) {
+					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
+				} @else if (kind() === 'businesses' && companies.error()) {
+					<p class="text-[var(--c-text)]" role="alert" translate>
+						Could not load the list. Try again later.
+					</p>
+				} @else if (kind() === 'businesses' && !companies.value()?.length) {
+					<div
+						class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-5 py-8 text-center"
+						role="status"
+					>
+						<p class="text-[var(--c-text)]" translate>No companies here yet.</p>
+						<a
+							class="text-link theme-focus mt-3 inline-block"
+							routerLink="/profile"
+							translate
+						>
+							Add yours
+						</a>
+					</div>
 				} @else {
 					<div
 						class="rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-5 py-8 text-center"
@@ -117,16 +149,30 @@ export class RankingsComponent {
 	private readonly _translate = inject(TranslateService);
 	private readonly _cityService = inject(CityService);
 
-	protected readonly kinds = ratingKinds;
+	private readonly _text = injectText();
+	private readonly _work = inject(WorkService);
+
+	protected readonly kinds = tabs;
 	protected readonly texts = kindTexts;
 
-	protected readonly kind = signal<RatingKind>('teachers');
+	protected readonly kind = signal<Tab>('teachers');
 	protected readonly category = signal('');
 	/** The choices from the address are applied. */
 	private readonly _ready = signal(false);
-	protected readonly rows = computed(() =>
-		buildRating(this.kind(), { city: this._cityService.city(), category: this.category() }),
-	);
+	/** Read when the tab is opened. */
+	protected readonly companies = resource({
+		params: () => (this._ready() && this.kind() === 'businesses') || undefined,
+		loader: () => this._work.rankedCompanies(),
+	});
+	protected readonly rows = computed(() => {
+		const kind = this.kind();
+		const city = this._cityService.city();
+		const category = this.category();
+
+		return kind === 'businesses'
+			? this._companyRows(city, category)
+			: buildRating(kind, { city, category });
+	});
 
 	private readonly _tabs = viewChild.required<ElementRef<HTMLElement>>('tabs');
 	protected readonly tabsLabel = this._translate.translate('Who to compare');
@@ -138,7 +184,7 @@ export class RankingsComponent {
 		// the page is prerendered without a query, so the choices from the address apply after hydration
 		afterNextRender(() => {
 			route.queryParamMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((query) => {
-				const kind = ratingKinds.find((item) => item === query.get('tab'));
+				const kind = tabs.find((item) => item === query.get('tab'));
 				const category = query.get('category') ?? '';
 
 				this.kind.set(kind ?? 'teachers');
@@ -156,10 +202,35 @@ export class RankingsComponent {
 		// on a phone the tabs scroll sideways: the chosen one stays in view
 		afterRenderEffect(() => {
 			const row = this._tabs().nativeElement;
-			const tab = row.children[ratingKinds.indexOf(this.kind())] as HTMLElement;
+			const tab = row.children[tabs.indexOf(this.kind())] as HTMLElement;
 
 			row.scrollLeft = tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2;
 		});
+	}
+
+	/** With a category: the companies whose roles need it. */
+	private _companyRows(city: string, category: string): RatingRow[] {
+		if (!this.companies.hasValue()) return [];
+
+		return this.companies
+			.value()
+			.filter(
+				(company) =>
+					(!city || company.city === city) &&
+					(!category || categoriesOfBusiness(company.business).includes(category)),
+			)
+			.slice(0, 50)
+			.map((company) => {
+				const kind = businesses.find(({ slug }) => slug === company.business);
+
+				return {
+					id: company.uid,
+					name: company.name,
+					details: [kind ? this._text()(kind.name) : '', company.city].filter(Boolean),
+					points: company.jobs,
+					link: { path: `/business/${company.business}`, fragment: company.slug },
+				};
+			});
 	}
 
 	protected showAll() {

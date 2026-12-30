@@ -13,6 +13,7 @@ import { CityService } from '../../feature/edudb/city.service';
 import { apps, categories } from '../../feature/edudb/edudb.data';
 import { hueOf, initials } from '../../feature/edudb/edudb.queries';
 import { topStudentsOfTeacher } from '../../feature/edudb/rating.data';
+import { injectPageName } from '../../feature/seo/page-meta.service';
 import { PublicPlacesService } from '../../feature/places/public-places.service';
 import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
@@ -277,6 +278,7 @@ export class TeachersComponent {
 	);
 
 	constructor() {
+		injectPageName(() => this.teacher()?.name ?? '');
 		void this.teachers.load();
 		void this._schools.load();
 	}

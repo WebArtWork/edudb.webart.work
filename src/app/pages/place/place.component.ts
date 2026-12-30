@@ -1,6 +1,11 @@
 import { afterNextRender, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { StudentLinkComponent } from '../../components/student-link/student-link.component';
+import { TeacherCardComponent } from '../../components/teacher-card/teacher-card.component';
+import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
+import { shortName } from '../../feature/work/work.models';
+import { injectPageName } from '../../feature/seo/page-meta.service';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { CourseCardComponent } from '../../components/course-card/course-card.component';
 import { RatingPlacesComponent } from '../../components/rating-places/rating-places.component';
@@ -14,7 +19,7 @@ import { PublicPlacesService } from '../../feature/places/public-places.service'
  * address leads to the rankings.
  */
 @Component({
-	imports: [CourseCardComponent, RatingPlacesComponent, RouterLink, TranslateDirective],
+	imports: [CourseCardComponent, RatingPlacesComponent, RouterLink, StudentLinkComponent, TeacherCardComponent, TranslateDirective],
 	template: `
 		<div class="directory-page">
 			@if (slug()) {
@@ -56,6 +61,20 @@ import { PublicPlacesService } from '../../feature/places/public-places.service'
 							</ul>
 						} @else if (kind === 'academies') {
 							<p class="mt-6 text-[var(--c-text-muted)]" translate>No courses yet.</p>
+						}
+
+						@if (teachers().length) {
+							<h2
+								class="page-section-title mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
+								translate
+							>
+								Teachers
+							</h2>
+							<ul class="catalog-grid">
+								@for (teacher of teachers(); track teacher.slug) {
+									<li><app-teacher-card [teacher]="teacher" /></li>
+								}
+							</ul>
 						}
 
 						@if (places.hasStudents(kind)) {
@@ -170,7 +189,7 @@ import { PublicPlacesService } from '../../feature/places/public-places.service'
 																}}
 															</span>
 														}
-														{{ student.displayName || '-' }}
+														<app-student-link [uid]="student.uid" [name]="shortName(student.displayName)" />
 													</span>
 												</th>
 												<td
@@ -188,6 +207,15 @@ import { PublicPlacesService } from '../../feature/places/public-places.service'
 						}
 						<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>
 							Points come from the apps and are added to the rating.
+						</p>
+						<p class="mt-2">
+							<a
+								class="text-link theme-focus"
+								routerLink="/rankings"
+								[queryParams]="{ tab: kind }"
+								translate
+								>See the rankings</a
+							>
 						</p>
 						}
 					</article>
@@ -219,6 +247,7 @@ import { PublicPlacesService } from '../../feature/places/public-places.service'
 })
 export class PlaceComponent {
 	private readonly _route = inject(ActivatedRoute);
+	private readonly _teachers = inject(PublicTeachersService);
 
 	protected readonly places = inject(PublicPlacesService);
 	/** From the route: each kind has its own address. */
@@ -239,7 +268,18 @@ export class PlaceComponent {
 		this.students().reduce((sum, student) => sum + (student.points || 0), 0),
 	);
 
+	/** The teachers who work here. */
+	protected readonly teachers = computed(() => {
+		const slug = this.place()?.slug;
+
+		return slug ? this._teachers.teachers().filter(({ school }) => school === slug) : [];
+	});
+	protected readonly shortName = shortName;
+
 	constructor() {
+		injectPageName(() => this.place()?.name ?? '');
+		void this._teachers.load();
+
 		const router = inject(Router);
 
 		void this.list.load();

@@ -1,7 +1,9 @@
-import { effect, inject, Service, signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, effect, inject, Service, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { MetaService } from '@wawjs/ngx-core';
+import { buildAbsoluteUrl } from '@wawjs/ngx-default';
 import { TranslateService } from '@wawjs/ngx-translate';
 import { companyProfile } from '../company/company.data';
 import type { Text } from '../edudb/businesses.data';
@@ -18,6 +20,16 @@ export interface PageWords {
 	description: Words[];
 }
 
+/** Route data: where the page is on the site, and the app it is about. For the structured data. */
+export interface PageSchema {
+	/** The page is the last one. */
+	crumbs: { name: Words; path: string }[];
+	/** The address of an app that runs in the browser. */
+	app?: { name: Words; url: string };
+}
+
+const SCHEMA_ID = 'page-structured-data';
+
 /** Longer descriptions are cut by the search engines. */
 const DESCRIPTION_LIMIT = 160;
 
@@ -27,6 +39,9 @@ export class PageMetaService {
 	private readonly _meta = inject(MetaService);
 	private readonly _router = inject(Router);
 	private readonly _translate = inject(TranslateService);
+	private readonly _document = inject(DOCUMENT);
+	/** Set by `injectPageName`. */
+	readonly name = signal('');
 	private readonly _data = signal<Record<string, unknown> | null>(null);
 
 	constructor() {
@@ -53,10 +68,61 @@ export class PageMetaService {
 
 			this._meta.applyMeta({
 				...page,
-				...(title.length ? { title: this._join(title) } : {}),
+				...(title.length ? { title: this.name() || this._join(title) } : {}),
 				description: shorten(this._join(description)),
 			});
+			this._writeSchema(data['schema'] as PageSchema | undefined);
 		});
+	}
+
+	/** The path to the page and its app, for search engines (schema.org). */
+	private _writeSchema(schema: PageSchema | undefined) {
+		// with the slash at the end, as in the canonical address and the sitemap
+		const url = (path: string) =>
+			buildAbsoluteUrl(companyProfile.siteUrl, path.replace(/\/?$/, '/'));
+		let script = this._document.getElementById(SCHEMA_ID);
+
+		if (!schema) {
+			script?.remove();
+
+			return;
+		}
+		if (!script) {
+			script = this._document.createElement('script');
+			script.id = SCHEMA_ID;
+			script.setAttribute('type', 'application/ld+json');
+			this._document.head.appendChild(script);
+		}
+
+		const { crumbs, app } = schema;
+		const graph: object[] = [
+			{
+				'@type': 'BreadcrumbList',
+				itemListElement: [{ name: 'Home', path: '/' }, ...crumbs].map(
+					({ name, path }, index) => ({
+						'@type': 'ListItem',
+						position: index + 1,
+						name: this._join([name]),
+						item: url(path),
+					}),
+				),
+			},
+		];
+
+		if (app)
+			graph.push({
+				'@type': 'WebApplication',
+				name: this._join([app.name]),
+				url: app.url,
+				applicationCategory: 'EducationalApplication',
+				operatingSystem: 'Any',
+			});
+
+		// `<` is escaped so no text can close the script element
+		script.textContent = JSON.stringify({
+			'@context': 'https://schema.org',
+			'@graph': graph,
+		}).replace(/</g, '\\u003c');
 	}
 
 	private _join(words: Words[]): string {
@@ -73,6 +139,17 @@ export class PageMetaService {
 			.join(' ')
 			.replace(/ (?=[.:])/g, '');
 	}
+}
+
+/**
+ * The title of a page that shows one person or place by the fragment of its address, once it is known. Empty for
+ * the title of the route. Call it in an injection context.
+ */
+export function injectPageName(name: () => string): void {
+	const meta = inject(PageMetaService);
+
+	effect(() => meta.name.set(name()));
+	inject(DestroyRef).onDestroy(() => meta.name.set(''));
 }
 
 /** Whole sentences when enough of them fit, else whole words. */

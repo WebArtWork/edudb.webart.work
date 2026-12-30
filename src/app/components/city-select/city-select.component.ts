@@ -24,11 +24,9 @@ export class CitySelectComponent {
 
 	protected readonly cityService = inject(CityService);
 	protected readonly label = this._translate.translate('City');
-	/** In the alphabetical order of the language on screen. */
+	/** The largest cities first. */
 	protected readonly options = computed(() => [
 		{ value: '', label: this._translate.translate('Ukraine')() },
-		...cities
-			.map((value) => ({ value, label: this._translate.translate(value)() }))
-			.sort((a, b) => a.label.localeCompare(b.label, 'uk')),
+		...cities.map((value) => ({ value, label: this._translate.translate(value)() })),
 	]);
 }

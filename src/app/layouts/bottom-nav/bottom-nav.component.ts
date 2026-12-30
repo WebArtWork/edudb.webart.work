@@ -19,7 +19,7 @@ import { injectMenuLinks } from '../menu-links';
 						<a
 							class="bottom-nav-link theme-interactive"
 							[class.is-active]="link.active()"
-							[attr.aria-current]="link.active() ? 'page' : null"
+							[attr.aria-current]="link.active() ? (link.current() ? 'page' : 'location') : null"
 							[routerLink]="link.path"
 						>
 							<span class="material-symbols-outlined" aria-hidden="true">{{ link.icon }}</span>
@@ -32,6 +32,5 @@ import { injectMenuLinks } from '../menu-links';
 	`,
 })
 export class BottomNavComponent {
-	/** The opposite order of the top bar. */
-	protected readonly links = injectMenuLinks().reverse();
+	protected readonly links = injectMenuLinks();
 }
