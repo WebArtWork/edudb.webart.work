@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import { injectTranslated } from '../../feature/i18n/translated';
 import { AppCardComponent } from '../../components/app-card/app-card.component';
 import { CategorySelectComponent } from '../../components/category-select/category-select.component';
 import { AppUsersService } from '../../feature/edudb/app-users.service';
@@ -17,7 +18,13 @@ import { injectCategoryQuery } from '../../feature/edudb/category-query';
 			@if (apps().length) {
 				<ul class="mt-5 catalog-grid">
 					@for (app of apps(); track app.slug) {
-						<li><app-app-card [app]="app" /></li>
+						<li>
+							@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+								<app-app-card [app]="app" />
+							} @placeholder {
+								<div class="card-later"></div>
+							}
+						</li>
 					}
 				</ul>
 			} @else {
@@ -30,6 +37,7 @@ export class AppsComponent {
 	private readonly _apps = inject(AppUsersService).apps;
 
 	protected readonly query = injectCategoryQuery();
+	protected readonly translated = injectTranslated();
 	protected readonly apps = computed(() => {
 		const category = this.query.category();
 

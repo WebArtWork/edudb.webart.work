@@ -21,7 +21,7 @@ export class OwnersService {
 		if (!db) return;
 
 		try {
-			const { collection, getDocs } = await import('firebase/firestore');
+			const { collection, getDocs } = await import('firebase/firestore/lite');
 			const [requests, companies] = await Promise.all([
 				getDocs(collection(db, 'edudb_ownerRequests')),
 				getDocs(collection(db, 'edudb_owners')),
@@ -119,7 +119,7 @@ export class OwnersService {
 	private async _connect() {
 		const [db, sdk] = await Promise.all([
 			this._firebase.firestore(),
-			import('firebase/firestore'),
+			import('firebase/firestore/lite'),
 		]);
 
 		if (!db) throw new Error('No connection.');

@@ -23,7 +23,7 @@ export class AccessService {
 		if (!db) return;
 
 		try {
-			const { collection, getDocs } = await import('firebase/firestore');
+			const { collection, getDocs } = await import('firebase/firestore/lite');
 			const snapshot = await getDocs(collection(db, 'edudb_teacherRequests'));
 			const order = { pending: 0, approved: 1, ignored: 2 };
 
@@ -53,7 +53,7 @@ export class AccessService {
 
 		if (!db) return;
 
-		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore');
+		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore/lite');
 		const name = slugify(request.displayName || request.email.split('@')[0]);
 		// a name of one letter, or of no Latin or Cyrillic letters at all, gives no slug the rules accept
 		const base = SLUG_PATTERN.test(name)
@@ -98,7 +98,7 @@ export class AccessService {
 
 		for (const group of await this._groups.ofTeacher(teacher)) await this._groups.remove(group);
 
-		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore');
+		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore/lite');
 		const request = doc(db, 'edudb_teacherRequests', teacher.uid);
 		const batch = writeBatch(db);
 
@@ -116,7 +116,7 @@ export class AccessService {
 
 		if (!db) return;
 
-		const { doc, serverTimestamp, updateDoc } = await import('firebase/firestore');
+		const { doc, serverTimestamp, updateDoc } = await import('firebase/firestore/lite');
 
 		await updateDoc(doc(db, 'edudb_teacherRequests', request.uid), {
 			status: 'ignored',

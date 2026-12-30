@@ -63,7 +63,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 					</div>
 					<div class="detail-photo">
 						<img
-							[ngSrc]="photo.src" [ngSrcset]="photo.srcset" [width]="photo.width"
+							[ngSrc]="photo.src" [ngSrcset]="photo.detailSrcset" [width]="photo.width"
 							[height]="photo.height" [sizes]="photoSizes" alt="" priority
 						/>
 					</div>

@@ -2,6 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { type Params, RouterLink } from '@angular/router';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import { injectTranslated } from '../../feature/i18n/translated';
 import { AppCardComponent } from '../../components/app-card/app-card.component';
 import { BusinessCardComponent } from '../../components/business-card/business-card.component';
 import { CategoryCardComponent } from '../../components/category-card/category-card.component';
@@ -38,6 +39,9 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 export class LandingComponent {
 	private readonly _city = inject(CityService).city;
 	private readonly _appUsers = inject(AppUsersService);
+
+	/** Sections below the screen start when they are scrolled to; in another language than the prerendered one, at once. */
+	protected readonly translated = injectTranslated();
 
 	protected readonly facts = [
 		{ label: 'Subjects', count: categories.length },

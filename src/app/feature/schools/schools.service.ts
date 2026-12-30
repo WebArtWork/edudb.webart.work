@@ -20,7 +20,7 @@ export class SchoolsService extends PlaceList<School> {
 		if (!db) return;
 
 		const { collection, getDocs, query, serverTimestamp, where, writeBatch } =
-			await import('firebase/firestore');
+			await import('firebase/firestore/lite');
 		const students = await getDocs(
 			query(collection(db, 'edudb_users'), where('schoolSlug', '==', slug)),
 		);
@@ -45,7 +45,7 @@ export class SchoolsService extends PlaceList<School> {
 
 		if (!db) return [];
 
-		const { collection, getDocs, query, where } = await import('firebase/firestore');
+		const { collection, getDocs, query, where } = await import('firebase/firestore/lite');
 		const snapshot = await getDocs(
 			query(collection(db, 'edudb_users'), where('schoolSlug', '==', slug)),
 		);
@@ -61,7 +61,7 @@ export class SchoolsService extends PlaceList<School> {
 
 		if (!db) return '';
 
-		const { doc, getDoc } = await import('firebase/firestore');
+		const { doc, getDoc } = await import('firebase/firestore/lite');
 		const snapshot = await getDoc(doc(db, 'edudb_users', uid));
 
 		return snapshot.exists() ? ((snapshot.data()['schoolSlug'] as string) ?? '') : '';
@@ -77,7 +77,7 @@ export class SchoolsService extends PlaceList<School> {
 
 		if (!db) return;
 
-		const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
+		const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore/lite');
 		const reference = doc(db, 'edudb_users', user.uid);
 		const existing = await getDoc(reference);
 

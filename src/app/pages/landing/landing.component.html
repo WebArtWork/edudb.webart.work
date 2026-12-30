@@ -28,7 +28,7 @@
 		<picture class="home-photo">
 			<img
 				ngSrc="images/learning-with-mentor.jpg"
-				ngSrcset="600w, 1200w"
+				ngSrcset="600w, 900w"
 				width="1200"
 				height="800"
 				sizes="(max-width: 760px) 92vw, (max-width: 1280px) 46vw, 600px"
@@ -63,11 +63,15 @@
 		<p class="home-section-copy" translate>
 			Look inside a coffee shop, software company or online store. See what each team member does and which subjects help you get started.
 		</p>
-		<ul class="catalog-grid">
-			@for (business of featuredBusinesses; track business.slug) {
-				<li><app-business-card [business]="business" /></li>
-			}
-		</ul>
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+			<ul class="catalog-grid">
+				@for (business of featuredBusinesses; track business.slug) {
+					<li><app-business-card [business]="business" /></li>
+				}
+			</ul>
+		} @placeholder {
+			<div class="home-later"></div>
+		}
 		<p class="home-role-link">
 			<span translate>Do you have a business?</span>
 			<a class="text-link theme-focus" routerLink="/profile" translate>Add jobs and find students</a>
@@ -98,11 +102,15 @@
 			<h2 id="home-apps" translate>Education apps</h2>
 			<a class="text-link theme-focus" routerLink="/apps" translate>All apps</a>
 		</div>
-		<ul class="catalog-grid">
-			@for (app of featuredApps(); track app.slug) {
-				<li><app-app-card [app]="app" /></li>
-			}
-		</ul>
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+			<ul class="catalog-grid">
+				@for (app of featuredApps(); track app.slug) {
+					<li><app-app-card [app]="app" /></li>
+				}
+			</ul>
+		} @placeholder {
+			<div class="home-later"></div>
+		}
 	</section>
 
 	<section class="home-teachers" aria-labelledby="home-teachers">
@@ -110,20 +118,24 @@
 			<h2 id="home-teachers" translate>Teachers</h2>
 			<a class="text-link theme-focus" routerLink="/teachers" translate>All teachers</a>
 		</div>
-		@if (featuredTeachers().length) {
-			<ul class="catalog-grid">
-				@for (teacher of featuredTeachers(); track teacher.slug) {
-					<li><app-teacher-card [teacher]="teacher" /></li>
-				}
-			</ul>
-		} @else if (teachers.teachers().length) {
-			<app-city-empty text="No teachers in this city yet." />
-		} @else if (teachers.failed()) {
-			<p translate>Teachers couldn’t be loaded.</p>
-		} @else if (teachers.loaded()) {
-			<p translate>No teachers yet.</p>
-		} @else {
-			<p translate>Loading teachers…</p>
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+			@if (featuredTeachers().length) {
+				<ul class="catalog-grid">
+					@for (teacher of featuredTeachers(); track teacher.slug) {
+						<li><app-teacher-card [teacher]="teacher" /></li>
+					}
+				</ul>
+			} @else if (teachers.teachers().length) {
+				<app-city-empty text="No teachers in this city yet." />
+			} @else if (teachers.failed()) {
+				<p translate>Teachers couldn’t be loaded.</p>
+			} @else if (teachers.loaded()) {
+				<p translate>No teachers yet.</p>
+			} @else {
+				<p translate>Loading teachers…</p>
+			}
+		} @placeholder {
+			<div class="home-later"></div>
 		}
 		<p class="home-role-link">
 			<span translate>Do you teach?</span>
@@ -145,14 +157,18 @@
 		<p class="home-section-copy" translate>
 			Compare app results, then open a student profile to see their category rankings and the achievements they share.
 		</p>
-		@if (topStudents().length) {
-			<app-rating-table
-				[rows]="topStudents()"
-				caption="Overall ranking, top 5"
-				nameLabel="Student"
-			/>
-		} @else {
-			<app-city-empty text="Nobody is in the rating for this city yet." />
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+			@if (topStudents().length) {
+				<app-rating-table
+					[rows]="topStudents()"
+					caption="Overall ranking, top 5"
+					nameLabel="Student"
+				/>
+			} @else {
+				<app-city-empty text="Nobody is in the rating for this city yet." />
+			}
+		} @placeholder {
+			<div class="home-later"></div>
 		}
 	</section>
 
@@ -164,7 +180,13 @@
 			<h3 class="catalog-group" [translate]="group.label">{{ group.label }}</h3>
 			<ul class="catalog-grid">
 				@for (category of group.categories; track category.slug) {
-					<li><app-category-card [category]="category" /></li>
+					<li>
+						@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+							<app-category-card [category]="category" />
+						} @placeholder {
+							<div class="card-later"></div>
+						}
+					</li>
 				}
 			</ul>
 		}
@@ -174,28 +196,32 @@
 		<div class="section-heading">
 			<h2 id="home-team" translate>The team behind EduDB</h2>
 		</div>
-		<ul class="team-grid">
-			@for (member of team; track member.name) {
-				<li>
-					<a class="team-card theme-focus" [routerLink]="['/chat', member.id]" [attr.aria-labelledby]="'team-name-' + member.id + ' team-chat-' + member.id">
-					<span class="sr-only" [id]="'team-chat-' + member.id" translate>Chat with AI</span>
-					<div class="team-head">
-						<img class="team-photo" [ngSrc]="member.photo" width="112" height="112" alt="" />
-						<div>
-							<h3 class="team-name" [id]="'team-name-' + member.id" [translate]="member.name">{{ member.name }}</h3>
-							<p class="team-role" [translate]="member.role">{{ member.role }}</p>
+		@defer (on viewport; on idle; hydrate on viewport({ rootMargin: '600px' }); hydrate when translated()) {
+			<ul class="team-grid">
+				@for (member of team; track member.name) {
+					<li>
+						<a class="team-card theme-focus" [routerLink]="['/chat', member.id]" [attr.aria-labelledby]="'team-name-' + member.id + ' team-chat-' + member.id">
+						<span class="sr-only" [id]="'team-chat-' + member.id" translate>Chat with AI</span>
+						<div class="team-head">
+							<img class="team-photo" [ngSrc]="member.photo" width="112" height="112" alt="" />
+							<div>
+								<h3 class="team-name" [id]="'team-name-' + member.id" [translate]="member.name">{{ member.name }}</h3>
+								<p class="team-role" [translate]="member.role">{{ member.role }}</p>
+							</div>
+							<span class="team-chat material-symbols-outlined" aria-hidden="true">chat</span>
 						</div>
-						<span class="team-chat material-symbols-outlined" aria-hidden="true">chat</span>
-					</div>
-					<ul class="team-list">
-						@for (item of member.responsibilities; track item) {
-							<li [translate]="item">{{ item }}</li>
-						}
-					</ul>
-					</a>
-				</li>
-			}
-		</ul>
+						<ul class="team-list">
+							@for (item of member.responsibilities; track item) {
+								<li [translate]="item">{{ item }}</li>
+							}
+						</ul>
+						</a>
+					</li>
+				}
+			</ul>
+		} @placeholder {
+			<div class="home-later"></div>
+		}
 	</section>
 </div>
 <app-footer />

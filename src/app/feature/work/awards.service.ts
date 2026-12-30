@@ -49,7 +49,7 @@ export class AwardsService {
 
 		if (!db) return [];
 
-		const { collection, getDocs, query, where } = await import('firebase/firestore');
+		const { collection, getDocs, query, where } = await import('firebase/firestore/lite');
 		const { docs } = await getDocs(
 			query(collection(db, 'edudb_awards'), ...filters.map((filter) => where(...filter))),
 		);
@@ -63,7 +63,7 @@ export class AwardsService {
 
 		if (!db) throw new Error('No connection.');
 
-		const { doc, serverTimestamp, setDoc } = await import('firebase/firestore');
+		const { doc, serverTimestamp, setDoc } = await import('firebase/firestore/lite');
 
 		// `source` is the group or the job where they met: the rules check that the student was accepted there
 		await setDoc(doc(db, 'edudb_awards', this.idOf(award)), {
@@ -78,7 +78,7 @@ export class AwardsService {
 
 		if (!db) throw new Error('No connection.');
 
-		const { deleteDoc, doc } = await import('firebase/firestore');
+		const { deleteDoc, doc } = await import('firebase/firestore/lite');
 
 		await deleteDoc(doc(db, 'edudb_awards', id));
 	}
