@@ -9,7 +9,7 @@ const appSubjects: Record<string, string> = {
 // The remaining subject photos have a 576 × 384 source.
 const fullSizeSubjects = new Set([
 	'astronomy', 'chemistry', 'chess', 'english', 'french', 'geography', 'german',
-	'history', 'informatics', 'polish', 'spanish', 'ukrainian', 'ukrainian-literature',
+	'history', 'informatics', 'music', 'polish', 'spanish', 'ukrainian', 'ukrainian-literature',
 ]);
 const standardSizeVariants = new Set([
 	'biology', 'business', 'cooking', 'fitness', 'languages', 'maths', 'mechanics',
