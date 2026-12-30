@@ -157,7 +157,10 @@ export class RankingsComponent {
 		this._cityService.choose('');
 	}
 
-	/** Written without a navigation, which would scroll the page to the top. */
+	/**
+	 * Written without a navigation, which would scroll the page to the top. The state stays: with it the router
+	 * returns to the old position on Back.
+	 */
 	private _writeAddress() {
 		const queryParams = {
 			tab: this.kind() === 'teachers' ? null : this.kind(),
@@ -167,6 +170,8 @@ export class RankingsComponent {
 
 		this._location.replaceState(
 			this._router.serializeUrl(this._router.createUrlTree(['/rankings'], { queryParams })),
+			'',
+			this._location.getState(),
 		);
 	}
 }

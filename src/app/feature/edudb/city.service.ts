@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, inject, Service, signal } from '@angular/core';
+import { TranslateService } from '@wawjs/ngx-translate';
 import { cities } from './cities.data';
 
 const storageKey = 'edudb.city';
@@ -11,6 +12,7 @@ const storageKey = 'edudb.city';
 @Service()
 export class CityService {
 	private readonly _window = inject(DOCUMENT).defaultView;
+	private readonly _translate = inject(TranslateService);
 	private readonly _city = signal('');
 
 	/** One of `cities`; empty for all of them. */
@@ -43,7 +45,17 @@ export class CityService {
 
 	/** Whether a place belongs to the chosen city. A place without a city is never hidden. */
 	matches(city: string): boolean {
-		return !city || !this._city() || city === this._city();
+		return !city || !this._city() || this.nameOf(city) === this._city();
+	}
+
+	/** The name in `cities` for a city typed in the language on screen. Another town stays as it is. */
+	nameOf(city: string): string {
+		const text = city.trim();
+
+		return (
+			cities.find((name) => name === text || this._translate.translate(name)() === text) ??
+			text
+		);
 	}
 
 	private _saved(): string {

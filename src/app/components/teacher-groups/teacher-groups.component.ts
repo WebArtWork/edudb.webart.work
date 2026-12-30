@@ -32,7 +32,11 @@ import { GroupFactsComponent } from '../group-facts/group-facts.component';
 									</p>
 								}
 								@case ('pending') {
-									<p class="font-semibold text-[var(--c-text-strong)]" role="status" translate>
+									<p
+										class="font-semibold text-[var(--c-text-strong)]"
+										role="status"
+										translate
+									>
 										Request sent. The teacher will answer it here.
 									</p>
 									<button
@@ -46,11 +50,19 @@ import { GroupFactsComponent } from '../group-facts/group-facts.component';
 									</button>
 								}
 								@case ('accepted') {
-									<p class="font-semibold text-[var(--c-primary)]" role="status" translate>
+									<p
+										class="font-semibold text-[var(--c-primary)]"
+										role="status"
+										translate
+									>
 										You are in this group.
 									</p>
 									@if (details()[group.id]; as text) {
-										<p class="w-full whitespace-pre-line break-words text-[var(--c-text)]">{{ text }}</p>
+										<p
+											class="w-full whitespace-pre-line break-words text-[var(--c-text)]"
+										>
+											{{ text }}
+										</p>
 									} @else {
 										<button
 											type="button"
@@ -83,13 +95,33 @@ import { GroupFactsComponent } from '../group-facts/group-facts.component';
 										</button>
 									}
 								}
+								@case ('checking') {
+									<p class="text-[var(--c-text-muted)]" role="status" translate>
+										Loading...
+									</p>
+								}
+								@case ('unknown') {
+									<p class="text-[var(--c-text-muted)]" role="alert" translate>
+										Could not check your request.
+									</p>
+									<button
+										type="button"
+										class="group-button theme-focus"
+										(click)="mine.reload()"
+										translate
+									>
+										Try again
+									</button>
+								}
 								@case ('declined') {
 									<p class="text-[var(--c-text-muted)]" translate>
 										The teacher could not take you into this group.
 									</p>
 								}
 								@case ('full') {
-									<p class="text-[var(--c-text-muted)]" translate>No seats left.</p>
+									<p class="text-[var(--c-text-muted)]" translate>
+										No seats left.
+									</p>
 								}
 								@case ('closed') {
 									<p class="text-[var(--c-text-muted)]" translate>
@@ -101,7 +133,9 @@ import { GroupFactsComponent } from '../group-facts/group-facts.component';
 										type="button"
 										class="action-link theme-focus cursor-pointer disabled:opacity-60"
 										[disabled]="busy()"
-										[attr.aria-describedby]="signedIn() ? null : 'group-sign-in'"
+										[attr.aria-describedby]="
+											signedIn() ? null : 'group-sign-in'
+										"
 										(click)="join(group)"
 										translate
 									>
@@ -111,23 +145,30 @@ import { GroupFactsComponent } from '../group-facts/group-facts.component';
 							}
 						</div>
 						@if (failed() === group.id) {
-							<p class="mt-3 font-semibold text-red-600 dark:text-red-400" role="alert" translate>
+							<p
+								class="mt-3 font-semibold text-red-600 dark:text-red-400"
+								role="alert"
+								translate
+							>
 								Something went wrong. Please try again.
 							</p>
 						}
 					</li>
 				} @empty {
-					<li class="text-[var(--c-text-muted)]" translate>No group classes right now.</li>
+					<li class="text-[var(--c-text-muted)]" translate>
+						No group classes right now.
+					</li>
 				}
 			</ul>
 			@if (current().length && !signedIn()) {
 				<p id="group-sign-in" class="mt-3 text-sm text-[var(--c-text-muted)]" translate>
-					To join, you sign in with Google. The teacher sees your name and answers your request.
+					To join, you sign in with Google. The teacher sees your name and answers your
+					request.
 				</p>
 			}
 		}
 	`,
-	host: { class: 'block' },
+	host: { class: 'block', '(document:visibilitychange)': 'refreshDay()' },
 })
 export class TeacherGroupsComponent {
 	private readonly _auth = inject(AuthService);
@@ -140,13 +181,14 @@ export class TeacherGroupsComponent {
 		params: () => this.teacher(),
 		loader: ({ params }) => this._groups.ofTeacher(params),
 	});
+	private readonly _today = signal(todayIso());
 	/** The groups that have not ended. */
 	protected readonly current = computed(() =>
 		this.groups.hasValue()
-			? this.groups.value().filter(({ endsOn }) => endsOn >= todayIso())
+			? this.groups.value().filter(({ endsOn }) => endsOn >= this._today())
 			: [],
 	);
-	private readonly _mine = resource({
+	protected readonly mine = resource({
 		params: () => this._auth.user()?.uid,
 		loader: () => this._groups.mine(),
 	});
@@ -165,10 +207,15 @@ export class TeacherGroupsComponent {
 		void this._auth.whenReady();
 	}
 
-	protected statusOf(group: Group): MemberStatus | 'own' | 'full' | 'closed' | 'free' {
-		const mine = this._mine.hasValue() ? this._mine.value() : {};
+	protected statusOf(
+		group: Group,
+	): MemberStatus | 'own' | 'checking' | 'unknown' | 'full' | 'closed' | 'free' {
+		const user = this._auth.user();
+		const mine = this.mine.hasValue() ? this.mine.value() : {};
 
-		if (group.ownerUid === this._auth.user()?.uid) return 'own';
+		if (group.ownerUid === user?.uid) return 'own';
+		if (user && !this._groups.isSample(group.ownerUid) && !this.mine.hasValue())
+			return this.mine.error() ? 'unknown' : 'checking';
 
 		return (
 			this._sampled()[group.id] ??
@@ -191,12 +238,19 @@ export class TeacherGroupsComponent {
 				// they may have asked before, or this may be their own group
 				const mine = await this._groups.mine();
 
+				this.mine.set(mine);
 				if (mine[group.id] || group.ownerUid === this._auth.user()?.uid) return;
 			}
 
 			await this._groups.join(group);
-			this._mine.reload();
+			// not a reload: one that already runs could bring the list from before the request
+			this.mine.update((mine) => ({ ...mine, [group.id]: 'pending' }));
 		});
+	}
+
+	/** A page left open for days: the groups that ended meanwhile go away. */
+	protected refreshDay() {
+		this._today.set(todayIso());
 	}
 
 	protected leave(group: Group) {
@@ -209,7 +263,11 @@ export class TeacherGroupsComponent {
 
 			await this._groups.leave(group.id);
 			this.leaving.set('');
-			this._mine.reload();
+			this.mine.update((mine) => {
+				const { [group.id]: _, ...rest } = mine ?? {};
+
+				return rest;
+			});
 			this.groups.reload();
 		});
 	}

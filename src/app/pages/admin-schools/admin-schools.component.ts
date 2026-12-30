@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
+import { cities } from '../../feature/edudb/cities.data';
+import { CityService } from '../../feature/edudb/city.service';
 import type { School, Student } from '../../feature/edudb/edudb.models';
 import { SLUG_PATTERN } from '../../feature/edudb/slug';
 import { SchoolsService } from '../../feature/schools/schools.service';
@@ -59,10 +61,16 @@ const EMPTY: School = { slug: '', name: '', city: '', description: '' };
 					<span translate>City</span>
 					<input
 						class="theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-primary)] px-3 font-normal"
+						list="school-cities"
 						[value]="draft().city"
 						(input)="set('city', $any($event.target).value)"
 						autocomplete="off"
 					/>
+					<datalist id="school-cities">
+						@for (city of cities; track city) {
+							<option [value]="city" [translate]="city">{{ city }}</option>
+						}
+					</datalist>
 				</label>
 				<label class="grid gap-1 text-sm font-semibold text-[var(--c-text-strong)]">
 					<span translate>Description</span>
@@ -205,7 +213,9 @@ const EMPTY: School = { slug: '', name: '', city: '', description: '' };
 	`,
 })
 export class AdminSchoolsComponent {
+	private readonly _cities = inject(CityService);
 	protected readonly schools = inject(SchoolsService);
+	protected readonly cities = cities;
 
 	protected readonly draft = signal<School>({ ...EMPTY });
 	protected readonly editing = signal(false);
@@ -264,7 +274,7 @@ export class AdminSchoolsComponent {
 				{
 					slug: draft.slug,
 					name: draft.name.trim(),
-					city: draft.city.trim(),
+					city: this._cities.nameOf(draft.city),
 					description: draft.description.trim(),
 					directorUid: draft.directorUid ?? '',
 				},

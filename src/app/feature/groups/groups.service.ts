@@ -83,7 +83,9 @@ export class GroupsService {
 	/** The link or the address of the lessons. Refused for everybody but the teacher and accepted students. */
 	async howToAttend(groupId: string): Promise<string> {
 		const { sdk, db } = await this._connect();
-		const snapshot = await sdk.getDoc(sdk.doc(db, 'edudb_groups', groupId, 'private', 'details'));
+		const snapshot = await sdk.getDoc(
+			sdk.doc(db, 'edudb_groups', groupId, 'private', 'details'),
+		);
 
 		return (snapshot.data()?.['text'] as string | undefined) ?? '';
 	}
@@ -148,17 +150,25 @@ export class GroupsService {
 			),
 		);
 		const group = sdk.doc(db, 'edudb_groups', groupId);
-		// the group goes last: if something fails, it is still in the list to delete again
-		const refs: DocumentReference[] = [
-			...members.docs.map((item) => item.ref),
+		const accepted = (item: (typeof members.docs)[number]) =>
+			item.data()['status'] === 'accepted';
+		// The group goes last: if something fails, it is still in the list to delete again. The accepted students
+		// (100 at most) go in the same batch, so the group never counts seats of students who are gone.
+		const others = members.docs.filter((item) => !accepted(item)).map((item) => item.ref);
+		const last: DocumentReference[] = [
+			...members.docs.filter(accepted).map((item) => item.ref),
 			sdk.doc(group, 'private', 'details'),
 			group,
 		];
 
-		for (let start = 0; start < refs.length; start += BATCH_SIZE) {
+		const batches = Array.from({ length: Math.ceil(others.length / BATCH_SIZE) }, (_, index) =>
+			others.slice(index * BATCH_SIZE, (index + 1) * BATCH_SIZE),
+		);
+
+		for (const refs of [...batches, last]) {
 			const batch = sdk.writeBatch(db);
 
-			for (const ref of refs.slice(start, start + BATCH_SIZE)) batch.delete(ref);
+			for (const ref of refs) batch.delete(ref);
 			await batch.commit();
 		}
 	}

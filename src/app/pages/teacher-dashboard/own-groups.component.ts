@@ -271,6 +271,7 @@ const emptyForm = (category: string): GroupForm => ({
 					<button
 						type="button"
 						class="group-button theme-focus"
+						[disabled]="busy()"
 						(click)="editorOpen.set(false)"
 						translate
 					>
