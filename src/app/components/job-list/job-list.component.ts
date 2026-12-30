@@ -40,6 +40,19 @@ import { JobFactsComponent } from '../job-facts/job-facts.component';
 									Loading...
 								</p>
 							}
+							@case ('failed') {
+								<p class="text-sm text-[var(--c-text-muted)]" role="alert">
+									<span translate>Something went wrong. Please try again.</span>
+									<button
+										type="button"
+										class="text-link theme-focus ml-1 min-h-11 cursor-pointer"
+										(click)="me.reload()"
+										translate
+									>
+										Try again
+									</button>
+								</p>
+							}
 							@case ('signIn') {
 								<a class="action-link theme-focus" routerLink="/sign" translate
 									>Sign in to apply</a
@@ -163,7 +176,7 @@ export class JobListComponent {
 	protected stateOf(job: Job) {
 		if (!this._uid()) return 'signIn';
 		if (job.ownerUid === this._uid()) return 'own';
-		if (!this.me.hasValue()) return this.me.error() ? 'profile' : 'checking';
+		if (!this.me.hasValue()) return this.me.error() ? 'failed' : 'checking';
 
 		const { candidate, jobIds } = this.me.value();
 

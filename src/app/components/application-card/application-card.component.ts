@@ -57,7 +57,7 @@ const statusTexts = {
 				}}
 			</p>
 		}
-		@if (application().status !== 'declined' || contact()) {
+		@if (application().status !== 'declined' || myContact()) {
 			<form class="mt-3 flex flex-wrap items-end gap-2" (submit)="share($event)">
 				<label class="form-field flex-1 basis-60">
 					<span translate>My contact for them, only if you want to share it</span>
