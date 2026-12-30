@@ -18,7 +18,7 @@ import { GroupFactsComponent } from '../group-facts/group-facts.component';
 			<p class="text-[var(--c-text-muted)]" role="alert" translate>
 				Could not load the list. Try again later.
 			</p>
-		} @else if (groups.isLoading()) {
+		} @else if (!groups.hasValue()) {
 			<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
 		} @else {
 			<ul class="grid gap-3">
@@ -253,13 +253,16 @@ export class TeacherGroupsComponent {
 		});
 	}
 
-	/** The person is back on the page: the teacher may have answered, and groups may have ended. */
+	/** The person is back on the page: the teacher may have answered, seats and dates may have changed. */
 	protected refresh() {
 		if (this._document.hidden) return;
 
 		this._today.set(todayIso());
-		// a running action sets the list itself
-		if (!this.busy()) this.mine.reload();
+		// a running action updates both itself
+		if (this.busy()) return;
+
+		this.groups.reload();
+		this.mine.reload();
 	}
 
 	protected leave(group: Group) {
