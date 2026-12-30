@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { AuthService } from '../../feature/auth/auth.service';
@@ -168,10 +169,11 @@ import { GroupFactsComponent } from '../group-facts/group-facts.component';
 			}
 		}
 	`,
-	host: { class: 'block', '(document:visibilitychange)': 'refreshDay()' },
+	host: { class: 'block', '(document:visibilitychange)': 'refresh()' },
 })
 export class TeacherGroupsComponent {
 	private readonly _auth = inject(AuthService);
+	private readonly _document = inject(DOCUMENT);
 	private readonly _groups = inject(GroupsService);
 
 	readonly teacher = input.required<Teacher>();
@@ -251,9 +253,13 @@ export class TeacherGroupsComponent {
 		});
 	}
 
-	/** A page left open for days: the groups that ended meanwhile go away. */
-	protected refreshDay() {
+	/** The person is back on the page: the teacher may have answered, and groups may have ended. */
+	protected refresh() {
+		if (this._document.hidden) return;
+
 		this._today.set(todayIso());
+		// a running action sets the list itself
+		if (!this.busy()) this.mine.reload();
 	}
 
 	protected leave(group: Group) {
