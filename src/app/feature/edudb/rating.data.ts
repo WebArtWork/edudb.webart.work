@@ -33,10 +33,45 @@ export function buildRating(
 	{ city = '', category = '' }: RatingFilter = {},
 	limit = 50,
 ): RatingRow[] {
-	return ratings[kind](category)
-		.filter((row) => row.points > 0 && (!city || row.city === city))
-		.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
+	return ranked(kind, category)
+		.filter((row) => !city || row.city === city)
 		.slice(0, limit);
+}
+
+export interface RatingPlace {
+	/** 1 is the best in Ukraine. */
+	country: number;
+	/** 1 is the best in the city; 0 when the city is unknown. */
+	city: number;
+	cityName: string;
+}
+
+const places = new Map<RatingKind, Map<string, RatingPlace>>();
+
+/** The place in the rating of all categories, the same as on the rating page. */
+export function ratingPlace(kind: RatingKind, id: string): RatingPlace | undefined {
+	let ofKind = places.get(kind);
+
+	if (!ofKind) {
+		const inCity = new Map<string, number>();
+
+		ofKind = new Map();
+		for (const [index, row] of ranked(kind, '').entries()) {
+			const city = row.city ? (inCity.get(row.city) ?? 0) + 1 : 0;
+
+			inCity.set(row.city, city);
+			ofKind.set(row.id, { country: index + 1, city, cityName: row.city });
+		}
+		places.set(kind, ofKind);
+	}
+
+	return ofKind.get(id);
+}
+
+function ranked(kind: RatingKind, category: string): CityRow[] {
+	return ratings[kind](category)
+		.filter((row) => row.points > 0)
+		.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name));
 }
 
 type CityRow = RatingRow & { city: string };

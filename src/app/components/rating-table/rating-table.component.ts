@@ -88,7 +88,6 @@ import type { RatingRow } from '../../feature/edudb/rating.data';
 				</tbody>
 			</table>
 		</div>
-		<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>Sample data and points.</p>
 	`,
 })
 export class RatingTableComponent {

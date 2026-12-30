@@ -4,19 +4,17 @@ import {
 	Component,
 	computed,
 	DestroyRef,
-	ElementRef,
+	effect,
 	inject,
-	Injector,
 	signal,
-	viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
+import { FilterSelectComponent } from '../../components/filter-select/filter-select.component';
 import { RatingTableComponent } from '../../components/rating-table/rating-table.component';
-import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
-import { cities } from '../../feature/edudb/cities.data';
-import { apps, categories } from '../../feature/edudb/edudb.data';
+import { CityService } from '../../feature/edudb/city.service';
+import { categories } from '../../feature/edudb/edudb.data';
 import { buildRating, ratingKinds, type RatingKind } from '../../feature/edudb/rating.data';
 
 const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string }> = {
@@ -33,32 +31,16 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 	students: { tab: 'Students', name: 'Student', caption: 'Students by their points in the apps' },
 };
 
-/** The rating of teachers, schools or students. The choices stay in the address: `?tab=schools&city=Lviv`. */
+/**
+ * The rating of teachers, schools or students. The choices, with the city of the top bar, stay in the
+ * address: `?tab=schools&city=Lviv`.
+ */
 @Component({
-	imports: [RatingTableComponent, RouterLink, TagLinksComponent, TranslateDirective],
+	imports: [FilterSelectComponent, RatingTableComponent, RouterLink, TranslateDirective],
 	template: `
 		<div class="directory-page">
-			<h1
-				class="text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
-				translate
-			>
-				Rating
-			</h1>
-			<p class="mt-4 max-w-[60ch] text-xl text-[var(--c-text-muted)]" translate>
-				Every app awards points. Points add up in the category of the app and in the overall
-				ranking.
-			</p>
-			<p class="mt-3">
-				<a
-					class="font-semibold text-[var(--c-primary)] underline underline-offset-4"
-					routerLink="/ranking-rules"
-					translate
-				>
-					How we calculate the ranking
-				</a>
-			</p>
-
-			<div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+			<h1 class="sr-only" translate>Rating</h1>
+			<div class="flex flex-wrap items-center gap-3">
 				<div
 					class="flex rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-1"
 					role="group"
@@ -70,52 +52,19 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 							class="rating-tab theme-interactive theme-focus"
 							[attr.aria-pressed]="kind() === item"
 							[translate]="texts[item].tab"
-							(click)="choose({ kind: item })"
+							(click)="kind.set(item)"
 						>
 							{{ texts[item].tab }}
 						</button>
 					}
 				</div>
-				<select
-					class="rating-city theme-focus min-h-11 rounded-xl border border-[var(--c-border)] bg-[var(--c-bg-secondary)] px-3 text-sm font-semibold text-[var(--c-text-strong)]"
-					[attr.aria-label]="cityLabel()"
-					(change)="choose({ city: $any($event.target).value })"
-				>
-					<option value="" [selected]="!city()" translate>All cities</option>
-					@for (item of cityOptions(); track item.value) {
-						<option [value]="item.value" [selected]="item.value === city()">
-							{{ item.label }}
-						</option>
-					}
-				</select>
-			</div>
-
-			<div
-				#strip
-				class="rating-categories mt-3"
-				role="group"
-				[attr.aria-label]="categoriesLabel()"
-			>
-				<button
-					type="button"
-					class="rating-category theme-interactive theme-focus"
-					[attr.aria-pressed]="!category()"
-					(click)="choose({ category: '' })"
-					translate
-				>
-					All
-				</button>
-				@for (item of categories; track item.slug) {
-					<button
-						type="button"
-						class="rating-category theme-interactive theme-focus"
-						[attr.aria-pressed]="category() === item.slug"
-						[translate]="item.name"
-						(click)="choose({ category: item.slug })"
-					>
-						{{ item.name }}
-					</button>
-				}
+				<app-filter-select
+					class="rating-category"
+					icon="category"
+					[label]="categoryLabel()"
+					[options]="categoryOptions()"
+					[(value)]="category"
+				/>
 			</div>
 
 			<div class="mt-5">
@@ -136,7 +85,7 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 						<button
 							type="button"
 							class="text-link theme-focus mt-3 min-h-11 cursor-pointer"
-							(click)="choose({ city: '', category: '' })"
+							(click)="showAll()"
 							translate
 						>
 							Show all cities and categories
@@ -145,13 +94,11 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 				}
 			</div>
 
-			<h2
-				class="page-section-title mb-3 mt-10 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
-				translate
-			>
-				Rankings by app
-			</h2>
-			<app-tag-links [items]="appLinks" />
+			<p class="mt-4">
+				<a class="text-link theme-focus" routerLink="/ranking-rules" translate>
+					How we calculate the ranking
+				</a>
+			</p>
 		</div>
 	`,
 })
@@ -159,33 +106,28 @@ export class RankingsComponent {
 	private readonly _location = inject(Location);
 	private readonly _router = inject(Router);
 	private readonly _translate = inject(TranslateService);
-	private readonly _injector = inject(Injector);
-	private readonly _strip = viewChild.required<ElementRef<HTMLElement>>('strip');
+	private readonly _cityService = inject(CityService);
 
 	protected readonly kinds = ratingKinds;
 	protected readonly texts = kindTexts;
-	protected readonly categories = categories;
-	protected readonly appLinks: TagLink[] = apps.map((app) => ({
-		label: app.name,
-		path: `/apps/${app.slug}`,
-	}));
 
 	protected readonly kind = signal<RatingKind>('teachers');
-	protected readonly city = signal('');
 	protected readonly category = signal('');
+	/** The choices from the address are applied. */
+	private readonly _ready = signal(false);
 	protected readonly rows = computed(() =>
-		buildRating(this.kind(), { city: this.city(), category: this.category() }),
+		buildRating(this.kind(), { city: this._cityService.city(), category: this.category() }),
 	);
 
 	protected readonly tabsLabel = this._translate.translate('Who to compare');
-	protected readonly cityLabel = this._translate.translate('City');
-	protected readonly categoriesLabel = this._translate.translate('Categories');
-	/** In the alphabetical order of the language on screen. */
-	protected readonly cityOptions = computed(() =>
-		cities
-			.map((value) => ({ value, label: this._translate.translate(value)() }))
-			.sort((a, b) => a.label.localeCompare(b.label, 'uk')),
-	);
+	protected readonly categoryLabel = this._translate.translate('Category');
+	protected readonly categoryOptions = computed(() => [
+		{ value: '', label: this._translate.translate('All categories')() },
+		...categories.map(({ slug, name }) => ({
+			value: slug,
+			label: this._translate.translate(name)(),
+		})),
+	]);
 
 	constructor() {
 		const route = inject(ActivatedRoute);
@@ -195,42 +137,41 @@ export class RankingsComponent {
 		afterNextRender(() => {
 			route.queryParamMap.pipe(takeUntilDestroyed(destroyRef)).subscribe((query) => {
 				const kind = ratingKinds.find((item) => item === query.get('tab'));
-				const city = query.get('city') ?? '';
 				const category = query.get('category') ?? '';
 
 				this.kind.set(kind ?? 'teachers');
-				this.city.set(cities.includes(city) ? city : '');
 				this.category.set(categories.some(({ slug }) => slug === category) ? category : '');
-				afterNextRender(() => this._showCategory(), { injector: this._injector });
+				// Back to a rating of another city; without one in the address the choice stays
+				this._cityService.show(query.get('city') ?? '');
+				this._ready.set(true);
 			});
+		});
+
+		effect(() => {
+			if (this._ready()) this._writeAddress();
 		});
 	}
 
-	protected choose(choice: { kind?: RatingKind; city?: string; category?: string }) {
-		if (choice.kind !== undefined) this.kind.set(choice.kind);
-		if (choice.city !== undefined) this.city.set(choice.city);
-		if (choice.category !== undefined) this.category.set(choice.category);
+	protected showAll() {
+		this.category.set('');
+		this._cityService.choose('');
+	}
 
-		// written without a navigation, which would scroll the page to the top
+	/**
+	 * Written without a navigation, which would scroll the page to the top. The state stays: with it the router
+	 * returns to the old position on Back.
+	 */
+	private _writeAddress() {
 		const queryParams = {
 			tab: this.kind() === 'teachers' ? null : this.kind(),
-			city: this.city() || null,
+			city: this._cityService.city() || null,
 			category: this.category() || null,
 		};
 
 		this._location.replaceState(
 			this._router.serializeUrl(this._router.createUrlTree(['/rankings'], { queryParams })),
+			'',
+			this._location.getState(),
 		);
-	}
-
-	/** On a phone the categories are one long row: brings the chosen one to its middle. */
-	private _showCategory() {
-		const strip = this._strip().nativeElement;
-		const chosen = strip.querySelector<HTMLElement>('[aria-pressed="true"]');
-
-		if (chosen) {
-			strip.scrollLeft =
-				chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2;
-		}
 	}
 }

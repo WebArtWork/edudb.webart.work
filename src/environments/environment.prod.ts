@@ -20,6 +20,8 @@ export const environment: {
 	 */
 	/** Demo mode: the public pages show sample teachers and schools. Accounts and admin pages stay real. */
 	demo: boolean;
+	/** Made-up users on the app cards and group classes of the sample teachers. Never on the published site. */
+	samples: boolean;
 	appCheck: { siteKey: string };
 	/** The Gemini model the founder chat calls through Firebase AI Logic. */
 	aiModel: string;
@@ -41,6 +43,7 @@ export const environment: {
 	},
 	defaultLanguage: 'en',
 	demo: true,
+	samples: false,
 	appCheck: { siteKey: '6LdFukwuAAAAAK3lDz5fp8S-vzp20WBWpwqmB2_5' },
 	aiModel: 'gemini-3.5-flash-lite',
 	adminEmails: ['ceo@webart.work'],

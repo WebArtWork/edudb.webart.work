@@ -2,24 +2,18 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
+import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
+import { RatingPlacesComponent } from '../../components/rating-places/rating-places.component';
 import type { Student } from '../../feature/edudb/edudb.models';
 import { hueOf } from '../../feature/edudb/edudb.queries';
 import { PublicSchoolsService } from '../../feature/schools/public-schools.service';
 
 /** `/schools` is the list; `/schools#<slug>` is one school with its rating (Firestore documents). */
 @Component({
-	imports: [RouterLink, TranslateDirective],
+	imports: [CityEmptyComponent, RatingPlacesComponent, RouterLink, TranslateDirective],
 	template: `
 		<div class="directory-page">
 			@if (slug()) {
-				<p class="mb-4 flex flex-wrap gap-x-2 text-sm text-[var(--c-text-muted)]">
-					<a class="theme-focus underline" routerLink="/schools" translate>Schools</a>
-					@if (school(); as school) {
-						<span aria-hidden="true">/</span>
-						<span [translate]="school.name">{{ school.name }}</span>
-					}
-				</p>
-
 				@if (school(); as school) {
 					<article>
 						<p
@@ -34,6 +28,7 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 						>
 							{{ school.name }}
 						</h1>
+						<app-rating-places class="mt-4" kind="schools" [slug]="school.slug" />
 						@if (school.description) {
 							<p
 								class="mt-4 max-w-[65ch] text-[var(--c-text)]"
@@ -193,18 +188,10 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading...</p>
 				}
 			} @else {
-				<h1
-					class="mt-2 text-4xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--c-text-strong)] sm:text-5xl"
-					translate
-				>
-					Schools
-				</h1>
-				<p class="mt-4 max-w-[60ch] text-xl text-[var(--c-text-muted)]" translate>
-					Schools on EduDB, each with the rating of its students.
-				</p>
-				@if (schools.schools().length) {
+				<h1 class="sr-only" translate>Schools</h1>
+				@if (schools.inCity().length) {
 					<ul class="mt-8 catalog-grid">
-						@for (item of schools.schools(); track item.slug) {
+						@for (item of schools.inCity(); track item.slug) {
 							<li>
 								<a
 									class="theme-interactive theme-focus flex h-full flex-col gap-1 rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)] p-5 hover:border-[var(--c-primary)]"
@@ -217,16 +204,13 @@ import { PublicSchoolsService } from '../../feature/schools/public-schools.servi
 									>
 										{{ item.name }}
 									</h3>
-									<p
-										class="text-sm text-[var(--c-text-muted)]"
-										[translate]="item.city"
-									>
-										{{ item.city }}
-									</p>
+									<app-rating-places class="mt-auto pt-3" kind="schools" [slug]="item.slug" [city]="item.city" />
 								</a>
 							</li>
 						}
 					</ul>
+				} @else if (schools.schools().length) {
+					<app-city-empty class="mt-8" text="No schools in this city yet." />
 				} @else if (schools.failed()) {
 					<p class="mt-8 text-[var(--c-text-muted)]" translate>
 						Could not load the list. Try again later.

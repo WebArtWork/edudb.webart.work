@@ -3,10 +3,11 @@ import { RouterLink } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { AuthService } from '../../feature/auth/auth.service';
 import { TeachersService } from '../../feature/teachers/teachers.service';
+import { OwnGroupsComponent } from './own-groups.component';
 
 /** The dashboard of an approved teacher (behind `teacherGuard`). More teacher pages go under /teacher. */
 @Component({
-	imports: [RouterLink, TranslateDirective],
+	imports: [OwnGroupsComponent, RouterLink, TranslateDirective],
 	template: `
 		<div class="directory-page">
 			<p
@@ -22,7 +23,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 				Teacher dashboard
 			</h1>
 			<p class="mt-4 max-w-[60ch] text-xl text-[var(--c-text-muted)]" translate>
-				Your public page and your account.
+				Your public page, your group classes and your account.
 			</p>
 
 			<h2
@@ -59,6 +60,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 				<p class="mt-3 text-sm text-[var(--c-text-muted)]" translate>
 					Editing your page is coming soon.
 				</p>
+				<app-own-groups class="mt-12 max-w-3xl" [teacher]="teacher" />
 			} @else if (teachers.failed()) {
 				<p class="text-[var(--c-text-muted)]" role="alert" translate>
 					Could not load the list. Try again later.

@@ -13,7 +13,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 	template: `
 		<a
 			class="catalog-card theme-interactive theme-focus"
-			[routerLink]="['/categories', category().slug]"
+			[routerLink]="['/category', category().slug]"
 		>
 			<img class="catalog-card-photo" [ngSrc]="photo()" width="576" height="384" alt="" />
 			<div class="catalog-card-body">

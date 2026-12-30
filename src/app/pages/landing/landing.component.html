@@ -2,10 +2,10 @@
 	<section aria-labelledby="hero-title" class="home-intro">
 		<div class="home-intro-copy">
 			<h1 id="hero-title" class="home-title" translate>
-				Find teachers and apps for what you want to learn
+				Learn with apps, teachers and schools of Ukraine
 			</h1>
 			<p class="home-lede" translate>
-				Browse by subject, from school maths and physics to coding and cooking.
+				Choose a subject, practise in the apps, find a teacher in your city and see what to learn for the profession you want.
 			</p>
 			<div class="home-actions">
 				<a class="action-link theme-focus" routerLink="/" fragment="home-categories">
@@ -16,6 +16,14 @@
 					>Meet the teachers</a
 				>
 			</div>
+			<ul class="mt-6 flex flex-wrap gap-2 text-sm text-[var(--c-text)]">
+				@for (fact of facts; track fact.label) {
+					<li class="stat-chip">
+						<span [translate]="fact.label">{{ fact.label }}</span>
+						<strong>{{ fact.count }}</strong>
+					</li>
+				}
+			</ul>
 		</div>
 		<picture class="home-photo">
 			<img
@@ -27,6 +35,23 @@
 				priority
 			/>
 		</picture>
+	</section>
+
+	<section class="home-parts" aria-labelledby="home-parts">
+		<div class="section-heading">
+			<h2 id="home-parts" translate>What you can do on EduDB</h2>
+		</div>
+		<ul class="home-parts-grid">
+			@for (part of parts; track part.path) {
+				<li>
+					<a class="home-part theme-interactive theme-focus" [routerLink]="part.path">
+						<span class="material-symbols-outlined" aria-hidden="true">{{ part.icon }}</span>
+						<h3 class="catalog-card-title" [translate]="part.title">{{ part.title }}</h3>
+						<p class="catalog-card-copy" [translate]="part.text">{{ part.text }}</p>
+					</a>
+				</li>
+			}
+		</ul>
 	</section>
 
 	<section class="home-categories" aria-labelledby="home-categories">
@@ -49,7 +74,7 @@
 			<a class="text-link theme-focus" routerLink="/apps" translate>All apps</a>
 		</div>
 		<ul class="catalog-grid">
-			@for (app of featuredApps; track app.slug) {
+			@for (app of featuredApps(); track app.slug) {
 				<li><app-app-card [app]="app" /></li>
 			}
 		</ul>
@@ -66,6 +91,8 @@
 					<li><app-teacher-card [teacher]="teacher" /></li>
 				}
 			</ul>
+		} @else if (teachers.teachers().length) {
+			<app-city-empty text="No teachers in this city yet." />
 		} @else if (teachers.failed()) {
 			<p translate>Teachers couldn’t be loaded.</p>
 		} @else if (teachers.loaded()) {
@@ -73,6 +100,22 @@
 		} @else {
 			<p translate>Loading teachers…</p>
 		}
+		<p class="mt-4 text-[var(--c-text)]">
+			<span translate>Do you teach?</span>
+			<a class="text-link theme-focus" routerLink="/profile" translate>Create your teacher page</a>
+		</p>
+	</section>
+
+	<section class="home-business" aria-labelledby="home-business">
+		<div class="section-heading">
+			<h2 id="home-business" translate>What to learn for your business</h2>
+			<a class="text-link theme-focus" routerLink="/business" translate>All businesses</a>
+		</div>
+		<ul class="catalog-grid">
+			@for (business of featuredBusinesses; track business.slug) {
+				<li><app-business-card [business]="business" /></li>
+			}
+		</ul>
 	</section>
 
 	<section class="home-ranking" aria-labelledby="home-ranking">
@@ -86,11 +129,15 @@
 				>Full ranking</a
 			>
 		</div>
-		<app-rating-table
-			[rows]="topStudents"
-			caption="Overall ranking, top 5"
-			nameLabel="Student"
-		/>
+		@if (topStudents().length) {
+			<app-rating-table
+				[rows]="topStudents()"
+				caption="Overall ranking, top 5"
+				nameLabel="Student"
+			/>
+		} @else {
+			<app-city-empty text="Nobody is in the rating for this city yet." />
+		}
 	</section>
 
 	<section class="home-team" aria-labelledby="home-team">

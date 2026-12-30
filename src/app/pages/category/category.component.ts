@@ -3,6 +3,7 @@ import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateDirective } from '@wawjs/ngx-translate';
 import { AppCardComponent } from '../../components/app-card/app-card.component';
+import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
 import { RankTableComponent } from '../../components/rank-table/rank-table.component';
 import { TeacherCardComponent } from '../../components/teacher-card/teacher-card.component';
 import {
@@ -11,12 +12,14 @@ import {
 	getCategory,
 	teachersOfCategory,
 } from '../../feature/edudb/edudb.queries';
+import { AppUsersService } from '../../feature/edudb/app-users.service';
 import { subjectPhoto } from '../../feature/edudb/edudb.media';
 import { PublicTeachersService } from '../../feature/teachers/public-teachers.service';
 
 @Component({
 	imports: [
 		AppCardComponent,
+		CityEmptyComponent,
 		RankTableComponent,
 		NgOptimizedImage,
 		RouterLink,
@@ -26,17 +29,6 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 	template: `
 		@if (category) {
 			<article class="directory-page">
-				<p class="mb-4 flex flex-wrap gap-x-2 text-sm text-[var(--c-text-muted)]">
-					<a
-						class="theme-focus underline"
-						routerLink="/"
-						fragment="home-categories"
-						translate
-						>Categories</a
-					>
-					<span aria-hidden="true">/</span>
-					<span [translate]="category.name">{{ category.name }}</span>
-				</p>
 				<header class="detail-hero">
 					<div>
 						<p
@@ -77,7 +69,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 				</h2>
 				@if (apps.length) {
 					<ul class="catalog-grid">
-						@for (app of apps; track app.slug) {
+						@for (app of appsByUsers(); track app.slug) {
 							<li><app-app-card [app]="app" /></li>
 						}
 					</ul>
@@ -120,6 +112,8 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 							<li><app-teacher-card [teacher]="teacher" /></li>
 						}
 					</ul>
+				} @else if (elsewhere()) {
+					<app-city-empty text="No teachers in this city yet." />
 				} @else if (teacherDirectory.failed()) {
 					<p class="text-[var(--c-text-muted)]" role="alert" translate>Teachers couldn’t be loaded.</p>
 				} @else if (teacherDirectory.loaded()) {
@@ -135,12 +129,20 @@ export class CategoryComponent {
 	protected readonly category = getCategory(inject(ActivatedRoute).snapshot.data['slug']);
 	protected readonly photo = this.category ? subjectPhoto(this.category.slug) : '';
 	protected readonly apps = this.category ? appsOfCategory(this.category) : [];
+	private readonly _appUsers = inject(AppUsersService);
+	protected readonly appsByUsers = computed(() => this._appUsers.sort(this.apps));
 	protected readonly teacherDirectory = inject(PublicTeachersService);
 	protected readonly teachers = computed(() => {
 		const category = this.category;
 
-		return category ? teachersOfCategory(this.teacherDirectory.teachers(), category) : [];
+		return category ? teachersOfCategory(this.teacherDirectory.inCity(), category) : [];
 	});
+	/** Teachers of this category exist, whatever their city. */
+	protected readonly elsewhere = computed(
+		() =>
+			!!this.category &&
+			teachersOfCategory(this.teacherDirectory.teachers(), this.category).length > 0,
+	);
 	/** A category with no app yet still shows the sample ranking, keyed by the category itself. */
 	protected readonly appSlugs = this.apps.length
 		? this.apps.map((app) => app.slug)

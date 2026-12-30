@@ -1,7 +1,13 @@
+import { mergeApplicationConfig } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideTranslate } from '@wawjs/ngx-translate';
 import { App } from './app/app.component';
-import { appConfig } from './app/app.config';
+import { appConfig, translateConfig } from './app/app.config';
 
-bootstrapApplication(App, appConfig).catch((err) => {
+const config = mergeApplicationConfig(appConfig, {
+	providers: [provideTranslate(translateConfig)],
+});
+
+bootstrapApplication(App, config).catch((err) => {
 	console.error(err);
 });

@@ -1,7 +1,8 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Service } from '@angular/core';
+import { effect, inject, Service } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import { buildAbsoluteUrl } from '@wawjs/ngx-default';
+import { TranslateService } from '@wawjs/ngx-translate';
 import { companyProfile } from './company.data';
 
 const STRUCTURED_DATA_ID = 'company-structured-data';
@@ -16,7 +17,9 @@ const STRUCTURED_DATA_ID = 'company-structured-data';
 export class CompanySeoService {
 	private readonly _document = inject(DOCUMENT);
 	private readonly _meta = inject(Meta);
+	private readonly _translate = inject(TranslateService);
 
+	/** Call it in an injection context. */
 	apply() {
 		const seo = companyProfile.defaultSeo;
 
@@ -26,10 +29,12 @@ export class CompanySeoService {
 		this._meta.updateTag({ property: 'og:type', content: seo.type });
 		this._meta.updateTag({ name: 'twitter:card', content: seo.twitterCard });
 
-		this._writeStructuredData();
+		effect(() =>
+			this._writeStructuredData(this._translate.translate(companyProfile.description)()),
+		);
 	}
 
-	private _writeStructuredData() {
+	private _writeStructuredData(description: string) {
 		const head = this._document.head;
 
 		if (!head) {
@@ -46,11 +51,11 @@ export class CompanySeoService {
 		}
 
 		// `<` is escaped so text in company.json can never close the script element.
-		script.textContent = JSON.stringify(_buildStructuredData()).replace(/</g, '\\u003c');
+		script.textContent = JSON.stringify(_buildStructuredData(description)).replace(/</g, '\\u003c');
 	}
 }
 
-function _buildStructuredData(): Record<string, unknown> {
+function _buildStructuredData(description: string): Record<string, unknown> {
 	const { structuredData } = companyProfile;
 	const address = {
 		...(companyProfile.address ? { streetAddress: companyProfile.address } : {}),
@@ -67,7 +72,7 @@ function _buildStructuredData(): Record<string, unknown> {
 		url: `${companyProfile.siteUrl}/`,
 		image: buildAbsoluteUrl(companyProfile.siteUrl, companyProfile.defaultSeo.image),
 		logo: buildAbsoluteUrl(companyProfile.siteUrl, companyProfile.logo),
-		...(companyProfile.description ? { description: companyProfile.description } : {}),
+		...(description ? { description } : {}),
 		...(companyProfile.email ? { email: companyProfile.email } : {}),
 		...(companyProfile.phone ? { telephone: companyProfile.phone } : {}),
 		...(Object.keys(address).length
