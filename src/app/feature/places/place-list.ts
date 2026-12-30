@@ -17,6 +17,8 @@ export abstract class PlaceList<T extends Place> {
 	readonly failed = signal(false);
 
 	private _loading: Promise<void> | null = null;
+	/** The reads started so far: a slow one must not replace the result of a newer one. */
+	private _reads = 0;
 
 	/** The fields of the document, as the rules accept them. */
 	protected abstract fields(place: T): Record<string, unknown>;
@@ -71,6 +73,7 @@ export abstract class PlaceList<T extends Place> {
 	}
 
 	private async _fetch(): Promise<void> {
+		const read = ++this._reads;
 		const db = await this.firebase.firestore();
 
 		if (!db) return;
@@ -79,6 +82,8 @@ export abstract class PlaceList<T extends Place> {
 			const { collection, getDocs } = await import('firebase/firestore');
 			const snapshot = await getDocs(collection(db, this.collection));
 
+			if (read !== this._reads) return;
+
 			this.items.set(
 				snapshot.docs
 					.map((item) => ({ ...item.data(), slug: item.id }) as T)
@@ -86,11 +91,12 @@ export abstract class PlaceList<T extends Place> {
 			);
 			this.failed.set(false);
 		} catch {
+			if (read !== this._reads) return;
 			this.failed.set(true);
 			// the next load tries again
 			this._loading = null;
 		} finally {
-			this.loaded.set(true);
+			if (read === this._reads) this.loaded.set(true);
 		}
 	}
 }

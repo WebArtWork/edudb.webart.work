@@ -244,8 +244,11 @@ export class PlaceComponent {
 
 		void this.list.load();
 		// not a redirect of the route: the prerendered page cannot see the fragment
-		afterNextRender(() => {
-			if (!this.slug())
+		const ready = signal(false);
+
+		afterNextRender(() => ready.set(true));
+		effect(() => {
+			if (ready() && !this.slug())
 				void router.navigate(['/rankings'], { queryParams: { tab: this.kind }, replaceUrl: true });
 		});
 

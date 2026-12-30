@@ -225,7 +225,9 @@ export class AdminPlacesComponent {
 				.then((people) => {
 					if (this.model().slug === place.slug) this.candidates.set(people);
 				})
-				.catch(() => this.error.set(true));
+				.catch(() => {
+					if (this.model().slug === place.slug) this.error.set(true);
+				});
 		}
 	}
 

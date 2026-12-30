@@ -15,6 +15,8 @@ export const ALL_CITIES = 'all';
 export class CityService {
 	private readonly _window = inject(DOCUMENT).defaultView;
 	private readonly _city = signal('');
+	/** The whole country was asked for, by the address or in the top bar, and is not just the default. */
+	private readonly _country = signal(false);
 
 	/** One of `cities`; empty for all of them. */
 	readonly city = this._city.asReadonly();
@@ -24,7 +26,10 @@ export class CityService {
 		afterNextRender(() => {
 			const shared = new URLSearchParams(this._window?.location.search).get('city') ?? '';
 
-			if (shared === ALL_CITIES) return;
+			if (shared === ALL_CITIES) {
+				this._country.set(true);
+				return;
+			}
 
 			this._city.set([shared, this._saved()].find((city) => cities.includes(city)) ?? '');
 		});
@@ -32,17 +37,20 @@ export class CityService {
 
 	/** Shows the city of an address without replacing the visitor's own choice. */
 	show(city: string) {
-		if (city === ALL_CITIES) this._city.set('');
-		else if (cities.includes(city)) this._city.set(city);
+		if (city === ALL_CITIES) {
+			this._city.set('');
+			this._country.set(true);
+		} else if (cities.includes(city)) this._city.set(city);
 	}
 
 	/** The city for an address that shows the same to everybody; null when it needs none. */
 	forAddress(): string | null {
-		return this._city() || (this._saved() ? ALL_CITIES : null);
+		return this._city() || (this._country() || this._saved() ? ALL_CITIES : null);
 	}
 
 	choose(city: string) {
 		this._city.set(city);
+		this._country.set(!city);
 
 		try {
 			if (city) this._window?.localStorage.setItem(storageKey, city);

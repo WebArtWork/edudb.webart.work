@@ -69,7 +69,9 @@
 			}
 		</section>
 
-		<form class="group-card grid gap-4" (submit)="save($event)">
+		<form class="group-card" (submit)="save($event)">
+		<!-- nothing can be changed while it is being saved: the form is cleared afterwards -->
+		<fieldset class="grid min-w-0 gap-4" [disabled]="busy()">
 			<h2
 				#heading
 				class="text-lg font-bold text-[var(--c-text-strong)]"
@@ -259,6 +261,7 @@
 					That slug was taken, so it was saved as #{{ slug }}.
 				</p>
 			}
+		</fieldset>
 		</form>
 	</div>
 </div>
