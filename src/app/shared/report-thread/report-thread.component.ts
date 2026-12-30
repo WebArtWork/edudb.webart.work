@@ -10,7 +10,7 @@ import {
 	untracked,
 } from '@angular/core';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { getApp } from '../../feature/edudb/edudb.queries';
 import {
 	type AppPerson,

@@ -26,7 +26,7 @@ export class CitySelectComponent {
 	protected readonly label = this._translate.translate('City');
 	/** In the alphabetical order of the language on screen. */
 	protected readonly options = computed(() => [
-		{ value: '', label: this._translate.translate('All cities')() },
+		{ value: '', label: this._translate.translate('Ukraine')() },
 		...cities
 			.map((value) => ({ value, label: this._translate.translate(value)() }))
 			.sort((a, b) => a.label.localeCompare(b.label, 'uk')),

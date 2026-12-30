@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 
 @Component({
 	imports: [RouterLink, TranslateDirective],

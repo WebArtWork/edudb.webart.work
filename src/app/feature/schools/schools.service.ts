@@ -1,66 +1,25 @@
-import { inject, Service, signal } from '@angular/core';
+import { Service } from '@angular/core';
 import type { School, Student } from '../edudb/edudb.models';
-import { freeSlug } from '../edudb/slug';
-import { FirebaseService } from '../firebase/firebase.service';
+import { PlaceList } from '../places/place-list';
 
 /** The schools (Firestore: edudb_schools) and the people who chose them (edudb_users). */
 @Service()
-export class SchoolsService {
-	private readonly _firebase = inject(FirebaseService);
+export class SchoolsService extends PlaceList<School> {
+	protected override readonly collection = 'edudb_schools';
 
-	readonly schools = signal<School[]>([]);
-	readonly loaded = signal(false);
-	readonly failed = signal(false);
+	readonly schools = this.items.asReadonly();
 
-	private _loading: Promise<void> | null = null;
-
-	load(): Promise<void> {
-		this._loading ??= this._fetch();
-
-		return this._loading;
-	}
-
-	reload(): Promise<void> {
-		this._loading = null;
-
-		return this.load();
-	}
-
-	/**
-	 * Admin: creates the school or updates it. The slug is the document id. A new school whose slug is taken
-	 * gets the next free one (`kp-7-2`), so it never overwrites another school. Returns the slug it was saved under.
-	 */
-	async save(school: School, create = false): Promise<string> {
-		const db = await this._firebase.firestore();
-
-		if (!db) return school.slug;
-
-		const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
-		const slug = create
-			? await freeSlug(school.slug, async (candidate) =>
-					(await getDoc(doc(db, 'edudb_schools', candidate))).exists(),
-				)
-			: school.slug;
-
-		await setDoc(doc(db, 'edudb_schools', slug), {
-			name: school.name,
-			city: school.city,
-			description: school.description,
-			...(school.directorUid ? { directorUid: school.directorUid } : {}),
-			updatedAt: serverTimestamp(),
-		});
-		await this.reload();
-
-		return slug;
+	protected override fields({ name, city, description, directorUid }: School) {
+		return { name, city, description, ...(directorUid ? { directorUid } : {}) };
 	}
 
 	/** Admin: removes the school, and takes the people who chose it off it, so none of them points at nothing. */
-	async remove(slug: string): Promise<void> {
-		const db = await this._firebase.firestore();
+	override async remove(slug: string): Promise<void> {
+		const db = await this.firebase.firestore();
 
 		if (!db) return;
 
-		const { collection, deleteDoc, doc, getDocs, query, serverTimestamp, where, writeBatch } =
+		const { collection, getDocs, query, serverTimestamp, where, writeBatch } =
 			await import('firebase/firestore');
 		const students = await getDocs(
 			query(collection(db, 'edudb_users'), where('schoolSlug', '==', slug)),
@@ -77,13 +36,12 @@ export class SchoolsService {
 			await batch.commit();
 		}
 
-		await deleteDoc(doc(db, 'edudb_schools', slug));
-		await this.reload();
+		await super.remove(slug);
 	}
 
 	/** The people who chose the school, best first. Points are written by the apps. */
 	async students(slug: string): Promise<Student[]> {
-		const db = await this._firebase.firestore();
+		const db = await this.firebase.firestore();
 
 		if (!db) return [];
 
@@ -99,7 +57,7 @@ export class SchoolsService {
 
 	/** The school the person chose (an empty string when none). */
 	async chosen(uid: string): Promise<string> {
-		const db = await this._firebase.firestore();
+		const db = await this.firebase.firestore();
 
 		if (!db) return '';
 
@@ -115,7 +73,7 @@ export class SchoolsService {
 		schoolSlug: string,
 		minor = false,
 	): Promise<void> {
-		const db = await this._firebase.firestore();
+		const db = await this.firebase.firestore();
 
 		if (!db) return;
 
@@ -131,29 +89,5 @@ export class SchoolsService {
 			points: existing.exists() ? (existing.data()['points'] ?? 0) : 0,
 			updatedAt: serverTimestamp(),
 		});
-	}
-
-	private async _fetch(): Promise<void> {
-		const db = await this._firebase.firestore();
-
-		if (!db) return;
-
-		try {
-			const { collection, getDocs } = await import('firebase/firestore');
-			const snapshot = await getDocs(collection(db, 'edudb_schools'));
-
-			this.schools.set(
-				snapshot.docs
-					.map((item) => ({ ...(item.data() as Omit<School, 'slug'>), slug: item.id }))
-					.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name)),
-			);
-			this.failed.set(false);
-		} catch {
-			this.failed.set(true);
-			// the next load tries again
-			this._loading = null;
-		} finally {
-			this.loaded.set(true);
-		}
 	}
 }

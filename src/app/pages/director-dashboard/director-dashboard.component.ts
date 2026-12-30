@@ -1,6 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import type { Student } from '../../feature/edudb/edudb.models';
 import { RoleService } from '../../feature/roles/role.service';
 import { SchoolsService } from '../../feature/schools/schools.service';

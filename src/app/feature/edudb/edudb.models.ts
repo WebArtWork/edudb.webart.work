@@ -1,21 +1,45 @@
 /** What a signed-in person can do on the site. */
 export type Role = 'user' | 'teacher' | 'admin';
 
-/** A school (Firestore: edudb_schools/{slug}, for example `kp-7`). */
-export interface School {
+/** The places where people learn. Each kind has its own tab in the rankings and its own page address. */
+export const placeKinds = ['schools', 'universities', 'academies'] as const;
+
+export type PlaceKind = (typeof placeKinds)[number];
+
+export interface Place {
 	slug: string;
 	name: string;
 	city: string;
+	/** Missing on the universities saved before they had a page. */
+	description?: string;
+}
+
+/** A school (Firestore: edudb_schools/{slug}, for example `kp-7`). */
+export interface School extends Place {
 	description: string;
 	/** The person who runs the school (an admin sets it). Missing when nobody does. */
 	directorUid?: string;
 }
 
 /** A university (Firestore: edudb_universities/{slug}). An admin keeps the list. */
-export interface University {
-	slug: string;
+export type University = Place;
+
+/** A course of an academy. */
+export interface Course {
 	name: string;
-	city: string;
+	/** The slug of a category. */
+	category: string;
+	/** One of `levelNames`. */
+	level: string;
+	weeks: number;
+	/** In hryvnias, for the whole course. 0 is free. */
+	price: number;
+	description: string;
+}
+
+/** A private school for adults (Firestore: edudb_academies/{slug}). An admin keeps it with its courses. */
+export interface Academy extends Place {
+	courses: Course[];
 }
 
 /** How a place is shown in the lists: the city, then the name. */

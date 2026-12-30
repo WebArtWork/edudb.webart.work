@@ -8,8 +8,8 @@ import { serverRoutes } from './app.routes.server';
 const serverConfig: ApplicationConfig = {
 	providers: [
 		provideServerRendering(withRoutes(serverRoutes)),
-		// The published pages are in Ukrainian: that is what search engines read. A browser in another language
-		// changes the text, see the startup screen in index.html.
+		// The published pages are in Ukrainian: that is what search engines read. A visitor who has
+		// picked English gets it after the startup screen, see index.html.
 		provideTranslate({ ...translateConfig, language: 'ua', translations: { ua: ukrainian } }),
 	],
 };

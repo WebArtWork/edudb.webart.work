@@ -25,8 +25,8 @@
 					<li>
 						<a
 							class="site-nav-link theme-interactive theme-focus"
-							routerLinkActive="is-active"
-							ariaCurrentWhenActive="page"
+							[class.is-active]="link.active()"
+							[attr.aria-current]="link.active() ? 'page' : null"
 							[routerLink]="link.path"
 						>
 							<span [translate]="link.label">{{ link.label }}</span>

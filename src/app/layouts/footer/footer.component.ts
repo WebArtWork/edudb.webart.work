@@ -1,6 +1,6 @@
 import { Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { companyProfile } from '../../feature/company/company.data';
 
 interface FooterPageLink {
@@ -18,10 +18,9 @@ export class FooterComponent {
 	protected readonly currentYear = new Date().getFullYear();
 	protected readonly pageLinks = computed<FooterPageLink[]>(() => [
 		{ label: 'Teachers', path: '/teachers' },
-		{ label: 'Schools', path: '/schools' },
 		{ label: 'Apps', path: '/apps' },
-		{ label: 'Businesses', path: '/business' },
-		{ label: 'Rating', path: '/rankings' },
+		{ label: 'Businesses', path: '/businesses' },
+		{ label: 'Rankings', path: '/rankings' },
 		{ label: 'Ranking rules', path: '/ranking-rules' },
 		{ label: 'Profile', path: '/profile' },
 	]);

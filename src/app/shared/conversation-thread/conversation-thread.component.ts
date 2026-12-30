@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { afterRenderEffect, Component, computed, effect, ElementRef, input, signal, viewChild } from '@angular/core';
 import { form, FormField, maxLength } from '@angular/forms/signals';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import type { ConversationMessage, MessageSender } from '../../feature/chat/chat.models';
 
 interface ThreadMessage {

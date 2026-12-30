@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AuthService } from '../../feature/auth/auth.service';
 import { TeachersService } from '../../feature/teachers/teachers.service';
 import { OwnGroupsComponent } from './own-groups.component';

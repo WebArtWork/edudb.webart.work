@@ -13,6 +13,8 @@ export interface Teacher {
 	apps: string[];
 	categories: string[];
 	photoUrl: string;
+	/** The slug of the school they work at. Missing when they teach on their own. */
+	school?: string;
 }
 
 export interface EduApp {

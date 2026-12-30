@@ -86,11 +86,13 @@ export const routes: Routes = [
 			import('./pages/category/category.component').then((m) => m.CategoryComponent),
 	})),
 
+	// The list was at /business before; one business is still at /business/<slug>.
+	{ path: 'business', pathMatch: 'full', redirectTo: '/businesses' },
 	{
-		path: 'business',
+		path: 'businesses',
 		pathMatch: 'full',
 		data: businessPage(
-			'/business',
+			'/businesses',
 			['Businesses in Ukraine: roles and learning'],
 			['Businesses in Ukraine: which roles each one needs and what to learn for every role.'],
 		),
@@ -123,17 +125,25 @@ export const routes: Routes = [
 		loadComponent: () =>
 			import('./pages/teachers/teachers.component').then((m) => m.TeachersComponent),
 	},
-	{
-		path: 'schools',
-		pathMatch: 'full',
-		data: page(
-			'/schools',
-			['Schools of Ukraine and their rating'],
-			['Schools on EduDB by city, their place in the rating and the points of their students.'],
-		),
-		loadComponent: () =>
-			import('./pages/schools/schools.component').then((m) => m.SchoolsComponent),
-	},
+	// One place by its fragment; without one it leads to the rankings, so it stays out of search results.
+	...(
+		[
+			['schools', 'School'],
+			['universities', 'University'],
+			['academies', 'Academy'],
+		] as const
+	).map(([kind, title]) => ({
+		path: kind,
+		data: {
+			kind,
+			meta: { ...routeMeta(`/${kind}`), robots: 'noindex, follow' },
+			words: {
+				title: [title],
+				description: ['Schools, universities and academies of Ukraine and the results of their students.'],
+			} satisfies PageWords,
+		},
+		loadComponent: () => import('./pages/place/place.component').then((m) => m.PlaceComponent),
+	})),
 	{
 		path: 'apps',
 		pathMatch: 'full',
@@ -162,8 +172,8 @@ export const routes: Routes = [
 		path: 'rankings',
 		data: page(
 			'/rankings',
-			['Rating of teachers, schools and students'],
-			['The rating of teachers, schools and students on EduDB, by city and category.'],
+			['Rankings of teachers, schools, universities and academies'],
+			['The rating of teachers, schools, universities, academies and students on EduDB, by city and category.'],
 		),
 		loadComponent: () =>
 			import('./pages/rankings/rankings.component').then((m) => m.RankingsComponent),
@@ -197,36 +207,22 @@ export const routes: Routes = [
 				(m) => m.AdminAccessComponent,
 			),
 	},
-	{
-		path: 'admin/schools',
+	...(
+		[
+			['schools', 'Manage schools'],
+			['universities', 'Manage universities'],
+			['academies', 'Manage academies'],
+		] as const
+	).map(([kind, title]) => ({
+		path: `admin/${kind}`,
 		canActivate: [adminGuard],
 		data: {
-			meta: {
-				...routeMeta('/admin/schools'),
-				title: 'Manage schools',
-				robots: 'noindex, nofollow',
-			},
+			kind,
+			meta: { ...routeMeta(`/admin/${kind}`), title, robots: 'noindex, nofollow' },
 		},
 		loadComponent: () =>
-			import('./pages/admin-schools/admin-schools.component').then(
-				(m) => m.AdminSchoolsComponent,
-			),
-	},
-	{
-		path: 'admin/universities',
-		canActivate: [adminGuard],
-		data: {
-			meta: {
-				...routeMeta('/admin/universities'),
-				title: 'Manage universities',
-				robots: 'noindex, nofollow',
-			},
-		},
-		loadComponent: () =>
-			import('./pages/admin-universities/admin-universities.component').then(
-				(m) => m.AdminUniversitiesComponent,
-			),
-	},
+			import('./pages/admin-places/admin-places.component').then((m) => m.AdminPlacesComponent),
+	})),
 	{
 		path: 'admin/people',
 		canActivate: [adminGuard],
@@ -303,10 +299,19 @@ export const routes: Routes = [
 			profileId: id,
 			meta: {
 				...routeMeta(`/chat/${id}`),
-				title: `Chat with ${name}`,
-				description: `Ask ${name}, an EduDB co-founder, about EduDB.`,
 				robots: 'noindex, nofollow',
 			},
+			words: {
+				title: [{ ua: 'Чат:', en: 'Chat with' }, name],
+				description: [
+					{
+						ua: 'Запитайте команду EduDB про платформу. У чаті',
+						en: 'Ask the EduDB team about the platform. In the chat:',
+					},
+					name,
+					'.',
+				],
+			} satisfies PageWords,
 		},
 		loadComponent: () => import('./pages/chat/chat.component').then((m) => m.ChatComponent),
 	})),

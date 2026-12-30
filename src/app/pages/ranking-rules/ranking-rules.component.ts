@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { TranslateDirective } from '@wawjs/ngx-translate';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import { ScrollTableComponent } from '../../components/scroll-table/scroll-table.component';
 
 interface WeightRow {
 	players: string;
@@ -26,7 +27,7 @@ interface TotalRow {
  * so the page and the API (server/edudb on it.webart.work) must be changed together.
  */
 @Component({
-	imports: [RouterLink, TranslateDirective],
+	imports: [RouterLink, ScrollTableComponent, TranslateDirective],
 	template: `
 		<article class="directory-page">
 			<p
@@ -127,9 +128,9 @@ interface TotalRow {
 			<div
 				class="mt-4 max-w-md overflow-x-auto rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)]"
 			>
-				<table class="w-full border-collapse text-sm tabular-nums">
+				<table class="rank-table w-full border-collapse text-sm tabular-nums">
 					<thead>
-						<tr class="text-xs uppercase tracking-wider text-[var(--c-text-muted)]">
+						<tr class="uppercase text-[var(--c-text-muted)]">
 							<th scope="col" class="px-4 py-2 text-left" translate>Players in the app</th>
 							<th scope="col" class="px-4 py-2 text-right" translate>Weight</th>
 						</tr>
@@ -152,18 +153,16 @@ interface TotalRow {
 			</p>
 
 			<h3 class="mt-8 text-lg font-bold text-[var(--c-text-strong)]" translate>Examples</h3>
-			<div
-				class="mt-4 overflow-x-auto rounded-[var(--radius-card)] border border-[var(--c-border)] bg-[var(--c-bg-secondary)]"
-			>
-				<table class="w-full border-collapse text-sm tabular-nums">
+			<app-scroll-table class="mt-4" label="Scoring examples">
+				<table class="rank-table w-full border-collapse text-sm tabular-nums">
 					<thead>
-						<tr class="text-xs uppercase tracking-wider text-[var(--c-text-muted)]">
+						<tr class="uppercase text-[var(--c-text-muted)]">
 							<th scope="col" class="px-4 py-2 text-left" translate>Student</th>
 							<th scope="col" class="px-4 py-2 text-left" translate>App</th>
 							<th scope="col" class="px-4 py-2 text-left" translate>Place</th>
 							<th scope="col" class="px-4 py-2 text-right" translate>Share</th>
 							<th scope="col" class="px-4 py-2 text-right" translate>Weight</th>
-							<th scope="col" class="px-4 py-2 text-right" translate>Score</th>
+							<th scope="col" class="table-score px-4 py-2 text-right" translate>Score</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -184,14 +183,14 @@ interface TotalRow {
 								</td>
 								<td class="px-4 py-2.5 text-right text-[var(--c-text)]">{{ row.share }}</td>
 								<td class="px-4 py-2.5 text-right text-[var(--c-text)]">{{ row.weight }}</td>
-								<td class="px-4 py-2.5 text-right font-bold text-[var(--c-text-strong)]">
+								<td class="table-score px-4 py-2.5 text-right font-bold text-[var(--c-text-strong)]">
 									{{ row.score }}
 								</td>
 							</tr>
 						}
 					</tbody>
 				</table>
-			</div>
+			</app-scroll-table>
 			<p class="mt-4 max-w-[65ch] text-[var(--c-text)]" translate>
 				The top 10% of an app with 1,000 players (270) rank above the top 10% of an app with 100
 				players (180). Even first place in the smaller app (200) stays below them.
