@@ -9,16 +9,17 @@ import {
 	guestGuard,
 	notOnboardedGuard,
 	onboardedGuard,
+	ownerGuard,
 	teacherGuard,
 } from './feature/auth/auth.guard';
-import type { PageWords, Words } from './feature/seo/page-meta.service';
+import type { PageSchema, PageWords, Words } from './feature/seo/page-meta.service';
 import { INITIAL_AI_PROFILES } from './feature/chat/ai-profiles';
 import { companyProfile } from './feature/company/company.data';
 
 function routeMeta(path: string) {
 	// the images of the categories are named after their first address
 	const filename =
-		path.replace(/^\/category\//, '/categories/').slice(1).replaceAll('/', '-') || 'home';
+		path.replace(/^\/category\//, '/categories/').slice(1).replaceAll('/', '-') || 'home-learning';
 
 	return {
 		...buildRouteMeta(companyProfile, path),
@@ -39,15 +40,22 @@ const notFoundRoute = {
 };
 
 /** Route metadata for a page: its title and description (see PageMetaService), with its own preview image. */
-const page = (path: string, title: Words[], description: Words[], slug?: string) => ({
+const page = (
+	path: string,
+	title: Words[],
+	description: Words[],
+	slug?: string,
+	schema?: PageSchema,
+) => ({
 	slug,
+	schema,
 	meta: routeMeta(path),
 	words: { title, description } satisfies PageWords,
 });
 
 /** Businesses share the preview image of the Business category until they have their own. */
-const businessPage = (path: string, title: Words[], description: Words[], slug?: string) => {
-	const data = page(path, title, description, slug);
+const businessPage = (...parts: Parameters<typeof page>) => {
+	const data = page(...parts);
 
 	return { ...data, meta: { ...data.meta, image: routeMeta('/category/business').image } };
 };
@@ -79,8 +87,9 @@ export const routes: Routes = [
 		data: page(
 			`/category/${category.slug}`,
 			[category.name, ': apps and teachers'],
-			[category.name, '.', category.tagline, 'Apps, teachers and the rating in one place.'],
+			[category.name, '.', category.tagline, 'Apps, teachers, the rating and the businesses that need this subject.'],
 			category.slug,
+			{ crumbs: [{ name: category.name, path: `/category/${category.slug}` }] },
 		),
 		loadComponent: () =>
 			import('./pages/category/category.component').then((m) => m.CategoryComponent),
@@ -91,10 +100,10 @@ export const routes: Routes = [
 	{
 		path: 'businesses',
 		pathMatch: 'full',
-		data: businessPage(
+		data: page(
 			'/businesses',
-			['Businesses in Ukraine: roles and learning'],
-			['Businesses in Ukraine: which roles each one needs and what to learn for every role.'],
+			['Businesses in Ukraine: roles, jobs and learning'],
+			['Common businesses in Ukraine: the roles in each one, what to learn for every role, open jobs and students who are ready to work.'],
 		),
 		loadComponent: () =>
 			import('./pages/businesses/businesses.component').then((m) => m.BusinessesComponent),
@@ -104,9 +113,15 @@ export const routes: Routes = [
 		path: `business/${business.slug}`,
 		data: businessPage(
 			`/business/${business.slug}`,
-			[business.name, ': roles and what to learn'],
-			[business.tagline, 'Who the team needs from the first day and what to learn for each role.'],
+			[business.name, ': roles, jobs and learning'],
+			[business.tagline, 'Who the team needs, what to learn for each role, open jobs and teachers.'],
 			business.slug,
+			{
+				crumbs: [
+					{ name: 'Businesses', path: '/businesses' },
+					{ name: business.name, path: `/business/${business.slug}` },
+				],
+			},
 		),
 		loadComponent: () =>
 			import('./pages/business/business.component').then((m) => m.BusinessComponent),
@@ -117,7 +132,7 @@ export const routes: Routes = [
 		pathMatch: 'full',
 		data: page(
 			'/teachers',
-			['Teachers and group classes'],
+			['Teachers of Ukraine and group classes'],
 			[
 				'Teachers, mentors and coaches by subject and city: what they teach, their group classes, hours and levels.',
 			],
@@ -136,7 +151,10 @@ export const routes: Routes = [
 		path: kind,
 		data: {
 			kind,
-			meta: { ...routeMeta(`/${kind}`), robots: 'noindex, follow' },
+			meta: {
+				...routeMeta(`/${kind}`),
+				robots: 'noindex, follow',
+			},
 			words: {
 				title: [title],
 				description: ['Schools, universities and academies of Ukraine and the results of their students.'],
@@ -144,6 +162,22 @@ export const routes: Routes = [
 		},
 		loadComponent: () => import('./pages/place/place.component').then((m) => m.PlaceComponent),
 	})),
+	// one student by their id in the fragment; without one it leads to the rankings
+	{
+		path: 'students',
+		data: {
+			meta: {
+				...routeMeta('/students'),
+				robots: 'noindex, follow',
+			},
+			words: {
+				title: ['Student'],
+				description: ['The achievements of a student and their places in the rating.'],
+			} satisfies PageWords,
+		},
+		loadComponent: () =>
+			import('./pages/student/student.component').then((m) => m.StudentComponent),
+	},
 	{
 		path: 'apps',
 		pathMatch: 'full',
@@ -163,6 +197,13 @@ export const routes: Routes = [
 			[app.name, ': education app'],
 			[app.name, '.', app.tagline, app.desc],
 			app.slug,
+			{
+				crumbs: [
+					{ name: 'Apps', path: '/apps' },
+					{ name: app.name, path: `/apps/${app.slug}` },
+				],
+				app: { name: app.name, url: app.url },
+			},
 		),
 		loadComponent: () =>
 			import('./pages/app-detail/app-detail.component').then((m) => m.AppDetailComponent),
@@ -173,10 +214,25 @@ export const routes: Routes = [
 		data: page(
 			'/rankings',
 			['Rankings of teachers, schools, universities and academies'],
-			['The rating of teachers, schools, universities, academies and students on EduDB, by city and category.'],
+			['Compare teachers, schools, universities, academies and students of Ukraine: places in the country and the city, by subject.'],
 		),
 		loadComponent: () =>
 			import('./pages/rankings/rankings.component').then((m) => m.RankingsComponent),
+	},
+	{
+		path: 'cities',
+		data: {
+			// shares the preview image of the rankings
+			meta: { ...routeMeta('/cities'), image: routeMeta('/rankings').image },
+			words: {
+				title: ['Cities and villages of Ukraine'],
+				description: [
+					'All the cities of Ukraine with more than 10,000 people, and the towns and villages of each one.',
+				],
+			} satisfies PageWords,
+		},
+		loadComponent: () =>
+			import('./pages/cities/cities.component').then((m) => m.CitiesComponent),
 	},
 	{
 		path: 'ranking-rules',
@@ -184,7 +240,7 @@ export const routes: Routes = [
 			'/ranking-rules',
 			['How the rating is calculated'],
 			[
-				'How EduDB compares learners across very different apps: app ratings, share of players and app size.',
+				'How EduDB counts points and places, so results from very different apps can be compared fairly.',
 			],
 		),
 		loadComponent: () =>
@@ -198,13 +254,28 @@ export const routes: Routes = [
 		data: {
 			meta: {
 				...routeMeta('/admin/access'),
-				title: 'Access',
+				title: 'Manage teachers',
 				robots: 'noindex, nofollow',
 			},
 		},
 		loadComponent: () =>
 			import('./pages/admin-access/admin-access.component').then(
 				(m) => m.AdminAccessComponent,
+			),
+	},
+	{
+		path: 'admin/access/:slug',
+		canActivate: [adminGuard],
+		data: {
+			meta: {
+				...routeMeta('/admin/access'),
+				title: 'Manage teachers',
+				robots: 'noindex, nofollow',
+			},
+		},
+		loadComponent: () =>
+			import('./pages/admin-teacher/admin-teacher.component').then(
+				(m) => m.AdminTeacherComponent,
 			),
 	},
 	...(
@@ -276,22 +347,57 @@ export const routes: Routes = [
 				(m) => m.DirectorDashboardComponent,
 			),
 	},
-	{
-		// the teacher role: everything under /teacher (the public list is /teachers)
-		path: 'teacher',
-		canActivate: [teacherGuard],
+	...(['admin/owners', 'admin/owners/:uid'] as const).map((path) => ({
+		path,
+		canActivate: [adminGuard],
 		data: {
 			meta: {
-				...routeMeta('/teacher'),
-				title: 'Teacher dashboard',
+				...routeMeta('/admin/owners'),
+				title: 'Business owners',
 				robots: 'noindex, nofollow',
 			},
+		},
+		loadComponent: () =>
+			import('./pages/admin-owners/admin-owners.component').then(
+				(m) => m.AdminOwnersComponent,
+			),
+	})),
+	// the business owner role: everything under /owner
+	...(
+		[
+			['owner', 'jobs', 'Your jobs'],
+			['owner/students', 'students', 'Students for your business'],
+		] as const
+	).map(([path, section, title]) => ({
+		path,
+		canActivate: [ownerGuard],
+		data: {
+			section,
+			meta: { ...routeMeta(`/${path}`), title, robots: 'noindex, nofollow' },
+		},
+		loadComponent: () =>
+			import('./pages/owner-dashboard/owner-dashboard.component').then(
+				(m) => m.OwnerDashboardComponent,
+			),
+	})),
+	// the teacher role: everything under /teacher (the public list is /teachers)
+	...(
+		[
+			['teacher', 'groups', 'Teacher dashboard'],
+			['teacher/page', 'page', 'My page'],
+		] as const
+	).map(([path, section, title]) => ({
+		path,
+		canActivate: [teacherGuard],
+		data: {
+			section,
+			meta: { ...routeMeta(`/${path}`), title, robots: 'noindex, nofollow' },
 		},
 		loadComponent: () =>
 			import('./pages/teacher-dashboard/teacher-dashboard.component').then(
 				(m) => m.TeacherDashboardComponent,
 			),
-	},
+	})),
 	// Founder chats: prerendered shells that stay out of search results and the sitemap (noindex).
 	...INITIAL_AI_PROFILES.map(({ id, name }) => ({
 		path: `chat/${id}`,

@@ -52,6 +52,20 @@ export const teacherGuard: CanActivateFn = async () => {
 	return roles.role() === 'teacher' ? true : router.parseUrl('/profile');
 };
 
+/** Everything under /owner is for approved business owners. Everyone else goes to the profile, or to sign in. */
+export const ownerGuard: CanActivateFn = async () => {
+	const auth = inject(AuthService);
+	const roles = inject(RoleService);
+	const router = inject(Router);
+	const user = await auth.whenReady();
+
+	if (!user) return router.parseUrl('/sign');
+
+	await roles.loadRequest();
+
+	return roles.company() ? true : router.parseUrl('/profile');
+};
+
 /** Everything under /director is for the director of a school. Everyone else goes to the profile, or to sign in. */
 export const directorGuard: CanActivateFn = async () => {
 	const auth = inject(AuthService);

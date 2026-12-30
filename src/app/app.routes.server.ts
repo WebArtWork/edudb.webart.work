@@ -8,6 +8,10 @@ export const serverRoutes: ServerRoute[] = [
 		renderMode: RenderMode.Client,
 	},
 	{
+		path: 'admin/access/:slug',
+		renderMode: RenderMode.Client,
+	},
+	{
 		path: 'admin/schools',
 		renderMode: RenderMode.Client,
 	},
@@ -32,7 +36,27 @@ export const serverRoutes: ServerRoute[] = [
 		renderMode: RenderMode.Client,
 	},
 	{
+		path: 'admin/owners',
+		renderMode: RenderMode.Client,
+	},
+	{
+		path: 'admin/owners/:uid',
+		renderMode: RenderMode.Client,
+	},
+	{
+		path: 'owner',
+		renderMode: RenderMode.Client,
+	},
+	{
+		path: 'owner/students',
+		renderMode: RenderMode.Client,
+	},
+	{
 		path: 'teacher',
+		renderMode: RenderMode.Client,
+	},
+	{
+		path: 'teacher/page',
 		renderMode: RenderMode.Client,
 	},
 	// the founder chats are shells; the conversation itself needs a signed-in browser

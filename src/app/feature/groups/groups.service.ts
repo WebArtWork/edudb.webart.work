@@ -80,7 +80,7 @@ export class GroupsService {
 		});
 	}
 
-	/** The link or the address of the lessons. Refused for everybody but the teacher and accepted students. */
+	/** The link or the address of the lessons. Refused for everybody but the teacher, an admin and accepted students. */
 	async howToAttend(groupId: string): Promise<string> {
 		const { sdk, db } = await this._connect();
 		const snapshot = await sdk.getDoc(
@@ -90,14 +90,14 @@ export class GroupsService {
 		return (snapshot.data()?.['text'] as string | undefined) ?? '';
 	}
 
-	/** Teacher: every request to their groups. */
-	requests(): Promise<GroupMember[]> {
-		return this._members('ownerUid');
+	/** Teacher or admin: every request to the groups of this teacher. */
+	requests(teacher: Teacher): Promise<GroupMember[]> {
+		return this._members('ownerUid', teacher.uid);
 	}
 
-	/** Teacher: creates a group, or changes the one with this id. */
+	/** Teacher or admin: creates a group, or changes the one with this id. */
 	async save(teacher: Teacher, draft: GroupDraft, details: string, id?: string): Promise<void> {
-		const { sdk, db, user } = await this._connect();
+		const { sdk, db } = await this._connect();
 		const groups = sdk.collection(db, 'edudb_groups');
 		const ref = id ? sdk.doc(groups, id) : sdk.doc(groups);
 		const batch = sdk.writeBatch(db);
@@ -107,7 +107,7 @@ export class GroupsService {
 			batch.set(ref, {
 				...draft,
 				teacherSlug: teacher.slug,
-				ownerUid: user.uid,
+				ownerUid: teacher.uid,
 				taken: 0,
 				createdAt: sdk.serverTimestamp(),
 				updatedAt: sdk.serverTimestamp(),
@@ -116,7 +116,7 @@ export class GroupsService {
 		await batch.commit();
 	}
 
-	/** Teacher: accepts or declines a student. Declining an accepted one frees the seat. */
+	/** Teacher or admin: accepts or declines a student. Declining an accepted one frees the seat. */
 	async answer(member: GroupMember, status: MemberStatus): Promise<void> {
 		const { sdk, db } = await this._connect();
 		const memberRef = sdk.doc(db, 'edudb_groupMembers', `${member.groupId}_${member.uid}`);
@@ -139,13 +139,13 @@ export class GroupsService {
 		});
 	}
 
-	/** Teacher: deletes the group with its requests. */
-	async remove(groupId: string): Promise<void> {
-		const { sdk, db, user } = await this._connect();
+	/** Teacher or admin: deletes the group with its requests. */
+	async remove({ id: groupId, ownerUid }: Group): Promise<void> {
+		const { sdk, db } = await this._connect();
 		const members = await sdk.getDocs(
 			sdk.query(
 				sdk.collection(db, 'edudb_groupMembers'),
-				sdk.where('ownerUid', '==', user.uid),
+				sdk.where('ownerUid', '==', ownerUid),
 				sdk.where('groupId', '==', groupId),
 			),
 		);
@@ -173,10 +173,13 @@ export class GroupsService {
 		}
 	}
 
-	private async _members(field: 'uid' | 'ownerUid'): Promise<GroupMember[]> {
+	private async _members(field: 'uid' | 'ownerUid', uid?: string): Promise<GroupMember[]> {
 		const { sdk, db, user } = await this._connect();
 		const snapshot = await sdk.getDocs(
-			sdk.query(sdk.collection(db, 'edudb_groupMembers'), sdk.where(field, '==', user.uid)),
+			sdk.query(
+				sdk.collection(db, 'edudb_groupMembers'),
+				sdk.where(field, '==', uid ?? user.uid),
+			),
 		);
 
 		return snapshot.docs

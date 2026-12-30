@@ -1,7 +1,7 @@
 import { DOCUMENT, isPlatformBrowser, ViewportScroller } from '@angular/common';
 import { Component, effect, inject, PLATFORM_ID } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { isActive, Router, RouterOutlet, Scroll } from '@angular/router';
+import { Router, RouterOutlet, Scroll } from '@angular/router';
 import { CanonicalService } from '@wawjs/ngx-default';
 import { LanguageService } from '@wawjs/ngx-translate';
 import { ThemeService } from '@wawjs/ngx-ui';
@@ -9,23 +9,19 @@ import { environment } from '../environments/environment';
 import { CompanySeoService } from './feature/company/company-seo.service';
 import { PageMetaService } from './feature/seo/page-meta.service';
 import { BottomNavComponent } from './layouts/bottom-nav/bottom-nav.component';
-import { FooterComponent } from './layouts/footer/footer.component';
 import { TopbarComponent } from './layouts/topbar/topbar.component';
 
 @Component({
 	selector: 'app-root',
-	imports: [RouterOutlet, TopbarComponent, FooterComponent, BottomNavComponent],
+	imports: [RouterOutlet, TopbarComponent, BottomNavComponent],
 	template: `
 		<div class="site-shell">
 			<app-topbar (skipRequested)="mainContent.focus()" />
+			<app-bottom-nav />
 			<main #mainContent id="main-content" class="site-main" tabindex="-1">
 				<router-outlet />
 			</main>
-			@if (isHome()) {
-				<app-footer />
-			}
 		</div>
-		<app-bottom-nav />
 	`,
 })
 export class App {
@@ -36,9 +32,6 @@ export class App {
 	private readonly _themeService = inject(ThemeService);
 	private readonly _isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 	private readonly _router = inject(Router);
-
-	/** Only the landing page has the footer. */
-	protected readonly isHome = isActive('/', this._router, { paths: 'exact', queryParams: 'ignored' });
 
 	constructor() {
 		const scroller = inject(ViewportScroller);

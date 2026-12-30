@@ -393,32 +393,6 @@ function seed(value: string): number {
 	return [...value].reduce((total, char) => (total * 131 + char.charCodeAt(0)) % 100003, 17);
 }
 
-/** Sample students of a teacher, best first. Their points add up to the points of the teacher in the rankings. */
-export function demoTeacherStudents(slug: string, points: number): Student[] {
-	const start = seed(slug) % studentNames.length;
-	const count = 9 + (seed(`${slug}:students`) % 6);
-	const weights = Array.from({ length: count }, (_, index) => 3 + (seed(`${slug}:${index}`) % 10));
-	const total = weights.reduce((sum, weight) => sum + weight, 0);
-	let before = 0;
-
-	return weights
-		.map((weight, index) => {
-			// the difference of two rounded running totals, so nothing is lost to rounding
-			const from = Math.round((points * before) / total);
-
-			before += weight;
-
-			return {
-				uid: `demo-${slug}-${index}`,
-				displayName: studentNames[(start + index) % studentNames.length],
-				photoUrl: '',
-				schoolSlug: '',
-				points: Math.round((points * before) / total) - from,
-			};
-		})
-		.sort((a, b) => b.points - a.points || a.displayName.localeCompare(b.displayName));
-}
-
 /** Stable sample students for a school, university or academy: the same names and points on every build, best first. */
 export function demoStudents(slug: string): Student[] {
 	const start = seed(slug) % studentNames.length;

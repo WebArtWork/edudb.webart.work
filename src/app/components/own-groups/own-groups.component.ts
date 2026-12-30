@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { form, FormField, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { TranslateService } from '@wawjs/ngx-translate';
+import { StudentLinkComponent } from '../student-link/student-link.component';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { GroupFactsComponent } from '../../components/group-facts/group-facts.component';
 import { categories, type Teacher } from '../../feature/edudb/edudb.data';
@@ -14,6 +15,8 @@ import {
 	type MemberStatus,
 } from '../../feature/groups/group.models';
 import { GroupsService } from '../../feature/groups/groups.service';
+import { AwardsService } from '../../feature/work/awards.service';
+import type { Award } from '../../feature/work/work.models';
 
 const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -55,12 +58,12 @@ const emptyForm = (category: string): GroupForm => ({
 	details: '',
 });
 
-/** The teacher's group classes: create, change, delete, and answer the requests to join. */
+/** The group classes of a teacher, for the teacher or an admin: create, change, delete, and answer the requests to join. */
 @Component({
 	selector: 'app-own-groups',
-	imports: [FormField, GroupFactsComponent, TranslateDirective],
+	imports: [FormField, GroupFactsComponent, StudentLinkComponent, TranslateDirective],
 	template: `
-		<h2 class="page-section-title mb-3 text-2xl font-bold" translate>Your group classes</h2>
+		<h2 class="page-section-title mb-3 text-2xl font-bold" translate>Group classes</h2>
 		@if (groups.error() || requests.error()) {
 			<p class="text-[var(--c-text-muted)]" role="alert" translate>
 				Could not load the list. Try again later.
@@ -86,7 +89,10 @@ const emptyForm = (category: string): GroupForm => ({
 											<span
 												class="mr-auto min-w-0 break-words text-[var(--c-text)]"
 											>
-												{{ person.name }}
+												<app-student-link
+													[uid]="person.uid"
+													[name]="person.name"
+												/>
 												<span
 													class="text-sm text-[var(--c-text-muted)]"
 													[translate]="statusNames[person.status]"
@@ -104,6 +110,25 @@ const emptyForm = (category: string): GroupForm => ({
 													translate
 												>
 													Accept
+												</button>
+											}
+											@if (person.status === 'accepted' && group.category) {
+												<button
+													type="button"
+													class="group-button theme-focus"
+													[disabled]="busy() || !awards.hasValue()"
+													(click)="confirmSkill(person, group)"
+													[translate]="
+														awardOf(person, group)
+															? 'Take the achievement back'
+															: 'Confirm the skill'
+													"
+												>
+													{{
+														awardOf(person, group)
+															? 'Take the achievement back'
+															: 'Confirm the skill'
+													}}
 												</button>
 											}
 											@if (person.status !== 'declined') {
@@ -162,7 +187,7 @@ const emptyForm = (category: string): GroupForm => ({
 						@if (groups.isLoading()) {
 							<span translate>Loading...</span>
 						} @else {
-							<span translate>You have no group classes yet.</span>
+							<span translate>No group classes yet.</span>
 						}
 					</li>
 				}
@@ -317,6 +342,7 @@ const emptyForm = (category: string): GroupForm => ({
 })
 export class OwnGroupsComponent {
 	private readonly _document = inject(DOCUMENT);
+	private readonly _awards = inject(AwardsService);
 	private readonly _groups = inject(GroupsService);
 	private readonly _translate = inject(TranslateService);
 
@@ -332,8 +358,22 @@ export class OwnGroupsComponent {
 		params: () => this.teacher(),
 		loader: ({ params }) => this._groups.ofTeacher(params),
 	});
-	protected readonly requests = resource({ loader: () => this._groups.requests() });
+	protected readonly requests = resource({
+		params: () => this.teacher(),
+		loader: ({ params }) => this._groups.requests(params),
+	});
 	protected readonly list = computed(() => (this.groups.hasValue() ? this.groups.value() : []));
+
+	/** The achievements of the accepted students. */
+	protected readonly awards = resource({
+		params: () => (this.requests.hasValue() ? this.requests.value() : undefined),
+		loader: ({ params }) =>
+			this._awards.of([
+				...new Set(
+					params.filter(({ status }) => status === 'accepted').map(({ uid }) => uid),
+				),
+			]),
+	});
 
 	protected readonly editorOpen = signal(false);
 	protected readonly model = signal<GroupForm>(emptyForm(''));
@@ -495,9 +535,32 @@ export class OwnGroupsComponent {
 		return this._run(() => this._groups.answer(member, status));
 	}
 
+	/** The theoretical achievement this teacher has given for the category of the group. */
+	protected awardOf(person: GroupMember, group: Group): Award | undefined {
+		const id = this._awards.idOf(this._award(person, group));
+
+		return this.awards.hasValue()
+			? this.awards.value().find((award) => award.id === id)
+			: undefined;
+	}
+
+	protected confirmSkill(person: GroupMember, group: Group) {
+		const given = this.awardOf(person, group);
+
+		return this._run(() =>
+			given
+				? this._awards.takeBack(given.id)
+				: this._awards.give(this._award(person, group), group.id),
+		);
+	}
+
+	private _award({ uid, ownerUid }: GroupMember, { category }: Group): Omit<Award, 'id'> {
+		return { uid, kind: 'teacher', by: ownerUid, skill: category };
+	}
+
 	protected remove(group: Group) {
 		return this._run(async () => {
-			await this._groups.remove(group.id);
+			await this._groups.remove(group);
 			this.confirming.set('');
 			if (this.editing()?.id === group.id) this.editorOpen.set(false);
 		});

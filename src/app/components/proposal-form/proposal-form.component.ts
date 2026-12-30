@@ -1,0 +1,140 @@
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { TranslateService } from '@wawjs/ngx-translate';
+import { businessRoles } from '../../feature/edudb/business-roles.data';
+import type { BusinessSlug } from '../../feature/edudb/businesses.data';
+import { injectText } from '../../feature/edudb/businesses.queries';
+import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import type { Application, Candidate, Job } from '../../feature/work/work.models';
+import { WorkService } from '../../feature/work/work.service';
+
+/** Owner: offers one of their open jobs to a student. */
+@Component({
+	selector: 'app-proposal-form',
+	imports: [TranslateDirective],
+	template: `
+		@if (open()) {
+			<form class="grid gap-3" (submit)="send($event)">
+				<label class="form-field">
+					<span translate>Job</span>
+					<select class="theme-focus" (change)="jobId.set($any($event.target).value)">
+						@for (job of left(); track job.id) {
+							<option [value]="job.id" [selected]="job.id === jobId()">
+								{{ label(job) }}
+							</option>
+						}
+					</select>
+				</label>
+				<label class="form-field">
+					<span translate>My contact for them, only if you want to share it</span>
+					<input
+						class="theme-focus"
+						autocomplete="off"
+						maxlength="200"
+						[value]="contact()"
+						(input)="contact.set($any($event.target).value)"
+					/>
+				</label>
+				<div class="flex flex-wrap gap-2">
+					<button
+						type="submit"
+						class="action-link theme-focus cursor-pointer disabled:opacity-60"
+						[disabled]="busy()"
+						translate
+					>
+						Send the proposal
+					</button>
+					<button
+						type="button"
+						class="group-button theme-focus"
+						[disabled]="busy()"
+						(click)="open.set(false)"
+						translate
+					>
+						Cancel
+					</button>
+				</div>
+			</form>
+		} @else if (left().length) {
+			<button
+				type="button"
+				class="action-link theme-focus cursor-pointer"
+				(click)="start()"
+				translate
+			>
+				Send a proposal
+			</button>
+		} @else {
+			<p class="text-sm text-[var(--c-text-muted)]" translate>
+				No open job left to offer. The answers are on the Jobs page.
+			</p>
+		}
+		@if (failed()) {
+			<p class="mt-3 font-semibold text-red-600 dark:text-red-400" role="alert" translate>
+				Something went wrong. Please try again.
+			</p>
+		}
+	`,
+	host: { class: 'block' },
+})
+export class ProposalFormComponent {
+	private readonly _text = injectText();
+	private readonly _translate = inject(TranslateService);
+	private readonly _work = inject(WorkService);
+
+	readonly student = input.required<Candidate>();
+	/** The open jobs of the owner, and everyone they are in touch with. */
+	readonly jobs = input.required<Job[]>();
+	readonly applications = input.required<Application[]>();
+	readonly sent = output<void>();
+
+	protected readonly open = signal(false);
+	protected readonly jobId = signal('');
+	protected readonly contact = signal('');
+	protected readonly busy = signal(false);
+	protected readonly failed = signal(false);
+	/** The jobs this student can take and is not connected to yet. */
+	protected readonly left = computed(() => {
+		const { uid, adult } = this.student();
+
+		return this.jobs().filter(
+			(job) =>
+				(adult || !job.adult) &&
+				!this.applications().some((item) => item.uid === uid && item.jobId === job.id),
+		);
+	});
+
+	protected label({ business, role, city }: Job): string {
+		const found = businessRoles[business as BusinessSlug]?.roles.find(
+			({ name }) => name.en === role,
+		);
+
+		return `${found ? this._text()(found.name) : role}, ${this._translate.translate(city)()}`;
+	}
+
+	protected start() {
+		this.jobId.set(this.left()[0].id);
+		this.failed.set(false);
+		this.open.set(true);
+	}
+
+	protected async send(event: Event) {
+		event.preventDefault();
+
+		const job = this.left().find(({ id }) => id === this.jobId());
+
+		if (!job || this.busy()) return;
+
+		this.busy.set(true);
+		this.failed.set(false);
+
+		try {
+			await this._work.propose(job, this.student(), this.contact().trim());
+			this.open.set(false);
+		} catch {
+			this.failed.set(true);
+		} finally {
+			this.busy.set(false);
+			this.sent.emit();
+		}
+	}
+}

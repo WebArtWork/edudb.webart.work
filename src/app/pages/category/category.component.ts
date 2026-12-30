@@ -4,7 +4,12 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AppCardComponent } from '../../components/app-card/app-card.component';
 import { CityEmptyComponent } from '../../components/city-empty/city-empty.component';
-import { RankTableComponent } from '../../components/rank-table/rank-table.component';
+import { RatingTableComponent } from '../../components/rating-table/rating-table.component';
+import { BusinessCardComponent } from '../../components/business-card/business-card.component';
+import { categoriesOfBusiness } from '../../feature/edudb/business-people';
+import { businesses } from '../../feature/edudb/businesses.data';
+import { CityService } from '../../feature/edudb/city.service';
+import { buildRating } from '../../feature/edudb/rating.data';
 import { TeacherCardComponent } from '../../components/teacher-card/teacher-card.component';
 import {
 	appsOfCategory,
@@ -20,8 +25,9 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 	providers: [catalogPhotoLoader],
 	imports: [
 		AppCardComponent,
+		BusinessCardComponent,
 		CityEmptyComponent,
-		RankTableComponent,
+		RatingTableComponent,
 		NgOptimizedImage,
 		RouterLink,
 		TeacherCardComponent,
@@ -92,16 +98,23 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 						Points from the apps above add up in this category.
 					</p>
 				}
-				<app-rank-table
-					[appSlugs]="appSlugs"
-					[caption]="captionKey"
-					[captionName]="category.name"
-					[columns]="true"
-				/>
+				@if (rating().length) {
+					<app-rating-table
+						[rows]="rating()"
+						caption="Students by their points in the apps"
+						nameLabel="Student"
+					/>
+				} @else {
+					<app-city-empty text="Nobody is in the rating for this city yet." />
+				}
 				<p class="mt-2 text-sm text-[var(--c-text-muted)]">
-					<a class="theme-focus underline" routerLink="/rankings" translate>
-						See the overall ranking
-					</a>
+					<a
+						class="theme-focus underline"
+						routerLink="/rankings"
+						[queryParams]="{ tab: 'students', category: category.slug }"
+						translate
+						>Full ranking</a
+					>
 				</p>
 
 				<h2
@@ -125,6 +138,20 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 				} @else {
 					<p class="text-[var(--c-text-muted)]" role="status" translate>Loading teachers…</p>
 				}
+
+				@if (businesses.length) {
+					<h2
+						class="page-section-title mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
+						translate
+					>
+						Businesses that need it
+					</h2>
+					<ul class="catalog-grid">
+						@for (item of businesses; track item.slug) {
+							<li><app-business-card [business]="item" /></li>
+						}
+					</ul>
+				}
 			</article>
 		}
 	`,
@@ -134,6 +161,7 @@ export class CategoryComponent {
 	protected readonly photo = subjectPhoto(this.category?.slug ?? 'business');
 	protected readonly photoSizes = detailPhotoSizes;
 	protected readonly apps = this.category ? appsOfCategory(this.category) : [];
+	private readonly _city = inject(CityService).city;
 	private readonly _appUsers = inject(AppUsersService);
 	protected readonly appsByUsers = computed(() => this._appUsers.sort(this.apps));
 	protected readonly teacherDirectory = inject(PublicTeachersService);
@@ -148,11 +176,13 @@ export class CategoryComponent {
 			!!this.category &&
 			teachersOfCategory(this.teacherDirectory.teachers(), this.category).length > 0,
 	);
-	/** A category with no app yet still shows the sample ranking, keyed by the category itself. */
-	protected readonly appSlugs = this.apps.length
-		? this.apps.map((app) => app.slug)
-		: [this.category?.slug ?? ''];
-	protected readonly captionKey = '{{name}} ranking, top 10';
+	protected readonly rating = computed(() =>
+		buildRating('students', { city: this._city(), category: this.category?.slug }, 10),
+	);
+	/** The businesses with a role that learns this. */
+	protected readonly businesses = businesses.filter(({ slug }) =>
+		categoriesOfBusiness(slug).includes(this.category?.slug ?? ''),
+	);
 	protected readonly groupLabel = this.category ? categoryGroups[this.category.group] : '';
 
 	constructor() {

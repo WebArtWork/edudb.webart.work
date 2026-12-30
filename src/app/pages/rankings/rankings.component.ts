@@ -55,12 +55,7 @@ const kindTexts: Record<RatingKind, { tab: string; name: string; caption: string
 		<div class="directory-page">
 			<h1 class="sr-only" translate>Rankings</h1>
 			<div class="flex flex-wrap items-center gap-3">
-				<div
-					#tabs
-					class="tab-row"
-					role="group"
-					[attr.aria-label]="tabsLabel()"
-				>
+				<div #tabs class="tab-row" role="group" [attr.aria-label]="tabsLabel()">
 					@for (item of kinds; track item) {
 						<button
 							type="button"

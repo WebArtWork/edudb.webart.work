@@ -27,6 +27,9 @@ export class CompanySeoService {
 		this._meta.updateTag({ property: 'og:site_name', content: companyProfile.name });
 		this._meta.updateTag({ property: 'og:locale', content: companyProfile.locale });
 		this._meta.updateTag({ property: 'og:type', content: seo.type });
+		// every image in assets/social has this size
+		this._meta.updateTag({ property: 'og:image:width', content: '1200' });
+		this._meta.updateTag({ property: 'og:image:height', content: '630' });
 		this._meta.updateTag({ name: 'twitter:card', content: seo.twitterCard });
 
 		effect(() =>
@@ -65,11 +68,12 @@ function _buildStructuredData(description: string): Record<string, unknown> {
 		...(structuredData.addressCountry ? { addressCountry: structuredData.addressCountry } : {}),
 	};
 
-	return {
-		'@context': 'https://schema.org',
+	const home = `${companyProfile.siteUrl}/`;
+	const organization = {
 		'@type': structuredData.type,
+		'@id': `${home}#organization`,
 		name: companyProfile.name,
-		url: `${companyProfile.siteUrl}/`,
+		url: home,
 		image: buildAbsoluteUrl(companyProfile.siteUrl, companyProfile.defaultSeo.image),
 		logo: buildAbsoluteUrl(companyProfile.siteUrl, companyProfile.logo),
 		...(description ? { description } : {}),
@@ -80,5 +84,20 @@ function _buildStructuredData(description: string): Record<string, unknown> {
 			: {}),
 		...(structuredData.sameAs.length ? { sameAs: structuredData.sameAs } : {}),
 		...(structuredData.custom ?? {}),
+	};
+
+	return {
+		'@context': 'https://schema.org',
+		'@graph': [
+			organization,
+			{
+				'@type': 'WebSite',
+				'@id': `${home}#website`,
+				name: companyProfile.name,
+				url: home,
+				inLanguage: 'uk',
+				publisher: { '@id': organization['@id'] },
+			},
+		],
 	};
 }

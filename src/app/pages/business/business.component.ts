@@ -1,12 +1,16 @@
 import { NgOptimizedImage } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import { AppUsersComponent } from '../../components/app-users/app-users.component';
+import { BusinessCardComponent } from '../../components/business-card/business-card.component';
+import { BusinessWorkComponent } from '../../components/business-work/business-work.component';
+import { CompanyProfileComponent } from '../../components/company-profile/company-profile.component';
 import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
 import { businessApps } from '../../feature/edudb/business-apps.data';
 import { businessRoles, type BusinessRole } from '../../feature/edudb/business-roles.data';
-import { businessGroups } from '../../feature/edudb/businesses.data';
+import { businesses, businessGroups } from '../../feature/edudb/businesses.data';
 import { getBusiness, injectText } from '../../feature/edudb/businesses.queries';
 import { subjectPhoto, catalogPhotoLoader, detailPhotoSizes } from '../../feature/edudb/edudb.media';
 import { getCategory } from '../../feature/edudb/edudb.queries';
@@ -19,9 +23,13 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 
 @Component({
 	providers: [catalogPhotoLoader],
-	imports: [AppUsersComponent, NgOptimizedImage, TagLinksComponent, TranslateDirective],
+	imports: [AppUsersComponent, BusinessCardComponent, BusinessWorkComponent, CompanyProfileComponent, NgOptimizedImage, TagLinksComponent, TranslateDirective],
 	template: `
-		@if (business && details) {
+		@if (business && company(); as slug) {
+			<div class="directory-page">
+				<app-company-profile [business]="business.slug" [slug]="slug" />
+			</div>
+		} @else if (business && details) {
 			<article class="directory-page">
 				<header class="detail-hero">
 					<div>
@@ -129,14 +137,34 @@ const categoryLinks = (slugs: readonly string[]): TagLink[] =>
 						}
 					</ul>
 				}
+				<app-business-work [business]="business.slug" />
+
+				@if (similar.length) {
+					<h2
+						class="page-section-title mb-4 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
+						translate
+					>
+						Similar businesses
+					</h2>
+					<ul class="catalog-grid">
+						@for (item of similar; track item.slug) {
+							<li><app-business-card [business]="item" /></li>
+						}
+					</ul>
+				}
 			</article>
 		}
 	`,
 })
 export class BusinessComponent {
+	/** `/business/<slug>` is a kind of business, `/business/<slug>#<company>` one company (a Firestore document). */
+	protected readonly company = toSignal(inject(ActivatedRoute).fragment, { initialValue: null });
 	protected readonly text = injectText();
 	protected readonly groups = businessGroups;
 	protected readonly business = getBusiness(inject(ActivatedRoute).snapshot.data['slug']);
+	protected readonly similar = businesses.filter(
+		({ slug, group }) => group === this.business?.group && slug !== this.business.slug,
+	);
 	protected readonly apps = businessApps.filter((app) => app.business === this.business?.slug);
 	protected readonly details = this.business ? businessRoles[this.business.slug] : undefined;
 	private readonly _roles = this.details?.roles ?? [];

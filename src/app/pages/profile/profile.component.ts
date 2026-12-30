@@ -2,6 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AdminNavComponent } from '../../components/admin-nav/admin-nav.component';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
+import { MyWorkComponent } from '../../components/my-work/my-work.component';
+import { RoleRequestComponent } from '../../components/role-request/role-request.component';
 import { PreferencesComponent } from '../../components/preferences/preferences.component';
 import { AuthService } from '../../feature/auth/auth.service';
 import { categories } from '../../feature/edudb/edudb.data';
@@ -14,7 +16,14 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 
 /** The profile of the signed-in user (the route is behind `authGuard`). */
 @Component({
-	imports: [AdminNavComponent, PreferencesComponent, RouterLink, TranslateDirective],
+	imports: [
+		AdminNavComponent,
+		MyWorkComponent,
+		PreferencesComponent,
+		RoleRequestComponent,
+		RouterLink,
+		TranslateDirective,
+	],
 	template: `
 		@if (user(); as user) {
 			<div class="directory-page">
@@ -73,7 +82,11 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 					</div>
 				</div>
 				@if (profileFailed()) {
-					<p class="mb-6 font-semibold text-red-600 dark:text-red-400" role="alert" translate>
+					<p
+						class="mb-6 font-semibold text-red-600 dark:text-red-400"
+						role="alert"
+						translate
+					>
 						Your details could not be loaded. Reload the page to try again.
 					</p>
 				}
@@ -193,15 +206,7 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 					}
 					@case ('teacher') {
 						<p class="text-[var(--c-text)]" translate>You are a teacher.</p>
-						<p class="mt-3">
-							<a
-								class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-[var(--c-primary)] px-5 text-sm font-semibold text-[var(--c-on-primary)]"
-								routerLink="/teacher"
-								translate
-							>
-								Open the teacher dashboard
-							</a>
-						</p>
+						<app-admin-nav class="mt-3" />
 						@if (myTeacher(); as teacher) {
 							<p class="mt-2">
 								<a
@@ -215,40 +220,21 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 							</p>
 						}
 					}
-					@default {
-						@switch (roles.request()?.status) {
-							@case ('pending') {
-								<p class="text-[var(--c-text)]" translate>
-									Your request is waiting for approval.
-								</p>
-							}
-							@case ('ignored') {
-								<p class="text-[var(--c-text)]" translate>
-									Your request was not approved.
-								</p>
-							}
-							@case (undefined) {
-								<p class="text-[var(--c-text-muted)]" translate>Loading...</p>
-							}
-							@default {
-								<p class="text-[var(--c-text)]" translate>
-									Are you a teacher? Ask for access, and an admin will review your
-									request.
-								</p>
-								<p class="mt-3">
-									<button
-										type="button"
-										class="theme-interactive theme-focus inline-flex min-h-11 items-center rounded-full bg-[var(--c-primary)] px-5 text-sm font-semibold text-[var(--c-on-primary)] disabled:opacity-60"
-										[disabled]="requesting()"
-										(click)="requestTeacher()"
-										translate
-									>
-										Request to be a teacher
-									</button>
-								</p>
-							}
-						}
+					@case ('owner') {
+						<p class="text-[var(--c-text)]" translate>You are a business owner.</p>
+						<app-admin-nav class="mt-3" />
 					}
+				}
+				@if (roles.role() !== 'admin') {
+					<app-role-request class="mt-4" />
+				}
+				@if (roles.role() !== 'admin') {
+					<p class="mt-4 text-[var(--c-text)]">
+						<span translate>Do you answer questions about an app?</span>
+						<a class="text-link theme-focus ml-1" routerLink="/inbox" translate
+							>Open the inbox</a
+						>
+					</p>
 				}
 				@if (roles.directorSchool(); as school) {
 					<p
@@ -317,6 +303,17 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 					<p class="mt-2 text-sm text-[var(--c-text-muted)]" translate>
 						Your name and photo will show on the page of your school.
 					</p>
+					@if (savedSchool(); as slug) {
+						<p class="mt-2">
+							<a
+								class="text-link theme-focus"
+								routerLink="/schools"
+								[fragment]="slug"
+								translate
+								>Open your school page</a
+							>
+						</p>
+					}
 				} @else if (schools.failed()) {
 					<p class="text-[var(--c-text-muted)]" role="alert" translate>
 						Could not load the list. Try again later.
@@ -326,6 +323,17 @@ import { UniversitiesService } from '../../feature/universities/universities.ser
 				} @else {
 					<p class="text-[var(--c-text-muted)]" translate>Loading...</p>
 				}
+
+				<p class="mt-12">
+					<a
+						class="action-link theme-focus"
+						routerLink="/students"
+						[fragment]="user.uid"
+						translate
+						>Open your public page</a
+					>
+				</p>
+				<app-my-work class="mt-10" />
 
 				<h2
 					class="mb-3 mt-12 text-2xl font-bold tracking-[-0.02em] text-[var(--c-text-strong)]"
@@ -363,9 +371,10 @@ export class ProfileComponent {
 
 	protected readonly user = this._auth.user;
 	protected readonly signingOut = signal(false);
-	protected readonly requesting = signal(false);
 	protected readonly error = signal(false);
 	protected readonly school = signal('');
+	/** The school that is saved, whatever the list shows now. */
+	protected readonly savedSchool = signal('');
 	protected readonly savingSchool = signal(false);
 	protected readonly schoolSaved = signal(false);
 	/** The private details could not be read (the guard lets the person in, so nothing is overwritten). */
@@ -386,6 +395,8 @@ export class ProfileComponent {
 				return 'Admin';
 			case 'teacher':
 				return 'Teacher';
+			case 'owner':
+				return 'Business owner';
 			case 'user':
 				return 'User';
 			default:
@@ -446,19 +457,6 @@ export class ProfileComponent {
 		void this.profiles.whenLoaded().catch(() => this.profileFailed.set(true));
 	}
 
-	protected async requestTeacher() {
-		this.requesting.set(true);
-		this.error.set(false);
-
-		try {
-			await this.roles.requestTeacher();
-		} catch {
-			this.error.set(true);
-		} finally {
-			this.requesting.set(false);
-		}
-	}
-
 	protected async saveSchool() {
 		const user = this.user();
 
@@ -475,6 +473,7 @@ export class ProfileComponent {
 
 			this.profileFailed.set(false);
 			await this.schools.choose(user, slug, this.profiles.isMinor());
+			this.savedSchool.set(slug);
 
 			// a school from the list replaces the one the person typed in the onboarding
 			if (slug && about?.schoolName) {
@@ -506,6 +505,9 @@ export class ProfileComponent {
 	private async _loadSchool() {
 		const user = await this._auth.whenReady();
 
-		if (user) this.school.set(await this.schools.chosen(user.uid).catch(() => ''));
+		if (!user) return;
+
+		this.school.set(await this.schools.chosen(user.uid).catch(() => ''));
+		this.savedSchool.set(this.school());
 	}
 }

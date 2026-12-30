@@ -1,5 +1,5 @@
 /** What a signed-in person can do on the site. */
-export type Role = 'user' | 'teacher' | 'admin';
+export type Role = 'user' | 'owner' | 'teacher' | 'admin';
 
 /** The places where people learn. Each kind has its own tab in the rankings and its own page address. */
 export const placeKinds = ['schools', 'universities', 'academies'] as const;
@@ -54,6 +54,9 @@ export interface TeacherRequest {
 	displayName: string;
 	email: string;
 	photoUrl: string;
+	/** What they teach, and about their experience. The requests from before the form have neither. */
+	categories?: string[];
+	about?: string;
 	status: RequestStatus;
 }
 

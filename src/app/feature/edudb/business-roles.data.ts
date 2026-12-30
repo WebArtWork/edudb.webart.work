@@ -96,20 +96,30 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['cooking', 'chemistry', 'english'],
 			),
 			role(
+				['Manager', 'Керуючий'],
+				[
+					'Plans shifts, trains new people, orders supplies and solves problems of guests.',
+					'Складає графік змін, навчає новачків, замовляє продукти й вирішує питання гостей.',
+				],
+				['business', 'maths', 'ukrainian'],
+				'shared',
+			),
+			role(
 				['Cashier', 'Касир'],
 				[
 					'Takes orders and payments, and closes the till at the end of the day.',
 					'Приймає замовлення й оплату, закриває касу наприкінці дня.',
 				],
 				['maths', 'ukrainian', 'english'],
+				'shared',
 			),
 			role(
-				['Manager', 'Керуючий'],
+				['Waiter', 'Офіціант'],
 				[
-					'Plans shifts, trains new people and solves problems of guests.',
-					'Складає графік змін, навчає новачків і вирішує питання гостей.',
+					'Brings orders to the tables, clears the dishes and helps guests choose.',
+					'Приносить замовлення до столиків, прибирає посуд і допомагає гостям з вибором.',
 				],
-				['business', 'maths', 'ukrainian'],
+				['ukrainian', 'english', 'maths'],
 				'shared',
 			),
 			role(
@@ -119,15 +129,6 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Готує десерти, сендвічі й випічку для вітрини.',
 				],
 				['cooking', 'chemistry', 'maths'],
-				'shared',
-			),
-			role(
-				['Purchasing manager', 'Закупівельник'],
-				[
-					'Orders beans, milk and cups, and watches stock and expiry dates.',
-					'Замовляє зерно, молоко й стакани, стежить за запасами й термінами.',
-				],
-				['maths', 'business'],
 				'shared',
 			),
 			accountant,
@@ -180,6 +181,15 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['business', 'ukrainian', 'english'],
 			),
 			role(
+				['Manager', 'Керуючий'],
+				[
+					'Hires people, agrees with suppliers and watches costs and food safety.',
+					'Наймає людей, домовляється з постачальниками, стежить за витратами й безпечністю.',
+				],
+				['business', 'maths', 'ukrainian'],
+				'shared',
+			),
+			role(
 				['Bartender', 'Бармен'],
 				[
 					'Makes drinks and keeps count of the bar stock.',
@@ -191,10 +201,19 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Kitchen assistant', 'Помічник кухаря'],
 				[
-					'Washes and cuts vegetables, washes dishes and keeps the kitchen in order.',
-					'Миє й нарізає овочі, миє посуд і підтримує порядок на кухні.',
+					'Washes and cuts vegetables, prepares products and keeps them stored properly.',
+					'Миє й нарізає овочі, готує заготовки й правильно зберігає продукти.',
 				],
 				['cooking', 'biology'],
+				'shared',
+			),
+			role(
+				['Dishwasher', 'Мийник посуду'],
+				[
+					'Washes dishes and kitchen equipment, and keeps the washing area clean.',
+					'Миє посуд і кухонне обладнання, підтримує чистоту в мийній.',
+				],
+				['chemistry', 'biology'],
 				'shared',
 			),
 			accountant,
@@ -223,6 +242,14 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['cooking', 'chemistry', 'maths'],
 			),
 			role(
+				['Salesperson', 'Продавець'],
+				[
+					'Sells fresh bread, talks to customers and handles the till.',
+					'Продає свіжий хліб, спілкується з покупцями й працює з касою.',
+				],
+				['maths', 'ukrainian'],
+			),
+			role(
 				['Production technologist', 'Технолог'],
 				[
 					'Works out recipes and checks the quality of flour and bread.',
@@ -230,6 +257,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				],
 				['chemistry', 'biology', 'maths'],
 				'shared',
+				true,
 			),
 			role(
 				['Pastry cook', 'Кондитер'],
@@ -241,12 +269,13 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			role(
-				['Salesperson', 'Продавець'],
+				['Bakery assistant', 'Помічник пекаря'],
 				[
-					'Sells fresh bread, talks to customers and handles the till.',
-					'Продає свіжий хліб, спілкується з покупцями й працює з касою.',
+					'Weighs ingredients, packs bread and washes the equipment.',
+					'Зважує інгредієнти, пакує хліб і миє обладнання.',
 				],
-				['maths', 'ukrainian'],
+				['cooking', 'maths', 'biology'],
+				'shared',
 			),
 			role(
 				['Delivery driver', 'Водій-експедитор'],
@@ -258,6 +287,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			accountant,
+			marketer,
 			cleaner,
 		],
 	},
@@ -274,14 +304,6 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['business', 'maths', 'real-estate'],
 			),
 			role(
-				['Shop manager', 'Завідувач магазину'],
-				[
-					'Plans shifts, watches sales and answers for the goods.',
-					'Планує зміни, стежить за продажами й відповідає за товар.',
-				],
-				['business', 'maths', 'ukrainian'],
-			),
-			role(
 				['Salesperson', 'Продавець'],
 				[
 					'Helps customers, weighs goods and fills the shelves.',
@@ -290,12 +312,22 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['ukrainian', 'maths'],
 			),
 			role(
+				['Shop manager', 'Завідувач магазину'],
+				[
+					'Plans shifts, watches sales and answers for the goods.',
+					'Планує зміни, стежить за продажами й відповідає за товар.',
+				],
+				['business', 'maths', 'ukrainian'],
+				'shared',
+			),
+			role(
 				['Cashier', 'Касир'],
 				[
 					'Scans goods, takes payment and gives the receipt.',
 					'Сканує товар, приймає оплату й видає чек.',
 				],
 				['maths', 'ukrainian'],
+				'shared',
 			),
 			role(
 				['Purchasing manager', 'Закупівельник'],
@@ -309,8 +341,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Stock clerk', 'Комірник'],
 				[
-					'Receives deliveries, checks dates and keeps the storeroom in order.',
-					'Приймає поставки, перевіряє терміни й підтримує лад на складі.',
+					'Unloads deliveries, checks documents and dates, and keeps the storeroom in order.',
+					'Розвантажує поставки, перевіряє документи й терміни, підтримує лад на складі.',
 				],
 				['maths', 'informatics'],
 				'shared',
@@ -346,6 +378,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Пише описи товарів, додає фото, ціни й розміри.',
 				],
 				['ukrainian', 'informatics', 'english'],
+				'shared',
 			),
 			role(
 				['Packer', 'Пакувальник'],
@@ -354,14 +387,24 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Збирає й пакує замовлення, передає їх службі доставки.',
 				],
 				['maths'],
+				'shared',
 			),
 			role(
-				['Advertising specialist', 'Таргетолог'],
+				['Online marketing specialist', 'Інтернет-маркетолог'],
 				[
-					'Sets up advertising and counts the price of every order.',
-					'Налаштовує рекламу й рахує вартість кожного замовлення.',
+					'Sets up search and social media ads, and counts the price of every order.',
+					'Налаштовує рекламу в пошуку й соцмережах, рахує вартість кожного замовлення.',
 				],
 				['maths', 'business', 'informatics'],
+				'shared',
+			),
+			role(
+				['Product photographer', 'Предметний фотограф'],
+				[
+					'Takes clear photos of the goods and prepares them for the site.',
+					'Робить чіткі фото товарів і готує їх для сайту.',
+				],
+				['informatics', 'physics'],
 				'shared',
 			),
 			role(
@@ -395,8 +438,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Head of the pharmacy', 'Завідувач аптеки'],
 				[
-					'Organises the work and answers for the quality and storage of medicines.',
-					'Організовує роботу, відповідає за якість і зберігання ліків.',
+					'Organises the work and the staff, and watches how medicines are stored.',
+					'Організовує роботу й працівників, стежить за зберіганням ліків.',
 				],
 				['medicine', 'chemistry', 'business'],
 				'core',
@@ -413,13 +456,24 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				true,
 			),
 			role(
-				['Stock clerk', 'Комірник'],
+				['Authorised person for quality', 'Уповноважена особа з якості'],
 				[
-					'Receives deliveries and checks batches, dates and temperature.',
-					'Приймає поставки, перевіряє серії, терміни й температуру.',
+					'Checks every delivery of medicines and removes banned or expired ones.',
+					'Перевіряє кожну поставку ліків, вилучає заборонені й прострочені.',
 				],
-				['maths', 'chemistry', 'informatics'],
+				['chemistry', 'medicine'],
+				'core',
+				true,
+			),
+			role(
+				['Pharmacist’s assistant', 'Асистент фармацевта'],
+				[
+					'Dispenses medicines, puts deliveries away and counts stock.',
+					'Відпускає ліки, розкладає товар і рахує залишки.',
+				],
+				['chemistry', 'medicine', 'biology'],
 				'shared',
+				true,
 			),
 			accountant,
 			cleaner,
@@ -432,8 +486,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Owner', 'Власник'],
 				[
-					'Plans purchases for holidays and ordinary days, and sets prices.',
-					'Планує закупівлі на свята й будні, встановлює ціни.',
+					'Finds suppliers, plans purchases for holidays and ordinary days, and sets prices.',
+					'Шукає постачальників, планує закупівлі на свята й будні, встановлює ціни.',
 				],
 				['business', 'maths'],
 			),
@@ -455,12 +509,12 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			role(
-				['Purchasing manager', 'Закупівельник'],
+				['Administrator', 'Адміністратор'],
 				[
-					'Finds growers and suppliers, and checks that flowers are fresh.',
-					'Шукає виробників і постачальників, перевіряє свіжість квітів.',
+					'Plans shifts, tracks orders and counts the flowers that are left.',
+					'Планує зміни, стежить за замовленнями й рахує залишки квітів.',
 				],
-				['maths', 'geography', 'english'],
+				['business', 'informatics', 'maths'],
 				'shared',
 			),
 			role(
@@ -483,7 +537,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Owner', 'Власник'],
 				[
-					'Finds the place and the masters, sets prices and watches the costs.',
+					'Finds the place and the specialists, sets prices and watches the costs.',
 					'Знаходить приміщення й майстрів, встановлює ціни, стежить за витратами.',
 				],
 				['business', 'maths', 'real-estate'],
@@ -503,15 +557,26 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Робить манікюр і стерилізує інструменти.',
 				],
 				['biology', 'chemistry'],
+				'shared',
+			),
+			role(
+				['Brow and make-up artist', 'Бровіст-візажист'],
+				[
+					'Shapes and tints brows and lashes, and does make-up.',
+					'Оформлює й фарбує брови та вії, робить макіяж.',
+				],
+				['chemistry', 'biology'],
+				'shared',
 			),
 			role(
 				['Beautician', 'Косметик'],
 				[
-					'Cares for skin and chooses products for its type.',
-					'Доглядає за шкірою й добирає засоби за її типом.',
+					'Cares for skin by its type, without injections or other medical procedures.',
+					'Доглядає за шкірою за її типом, без ін’єкцій та інших медичних процедур.',
 				],
 				['biology', 'chemistry', 'medicine'],
 				'shared',
+				true,
 			),
 			role(
 				['Administrator', 'Адміністратор'],
@@ -554,7 +619,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				true,
 			),
 			role(
-				['Dental nurse', 'Медична сестра'],
+				['Dental assistant', 'Асистент стоматолога'],
 				[
 					'Helps the dentist and sterilises the instruments.',
 					'Допомагає лікарю й стерилізує інструменти.',
@@ -570,6 +635,16 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Записує на прийом, веде документи й приймає оплату.',
 				],
 				['ukrainian', 'business', 'informatics'],
+			),
+			role(
+				['Dental hygienist', 'Зубний гігієніст'],
+				[
+					'Removes plaque and tartar, and teaches patients to care for teeth.',
+					'Знімає наліт і зубний камінь, навчає доглядати за зубами.',
+				],
+				['medicine', 'biology', 'chemistry'],
+				'shared',
+				true,
 			),
 			role(
 				['Dental technician', 'Зубний технік'],
@@ -588,7 +663,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 	},
 	'veterinary-clinic': {
 		photo: 'biology',
-		form: soleTrader,
+		form: either,
 		licence: {
 			en: 'Veterinary practice needs a state licence.',
 			ua: 'Для ветеринарної практики потрібна державна ліцензія.',
@@ -745,15 +820,25 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			role(
-				['Body painter', 'Автомаляр'],
+				['Tyre fitter', 'Шиномонтажник'],
 				[
-					'Prepares the surface, matches the colour and paints the body.',
-					'Готує поверхню, добирає колір і фарбує кузов.',
+					'Changes, repairs and balances tyres, mostly in spring and autumn.',
+					'Міняє, ремонтує й балансує колеса, найбільше навесні та восени.',
+				],
+				['physics', 'maths'],
+				'shared',
+			),
+			role(
+				['Body repairer and painter', 'Рихтувальник-маляр'],
+				[
+					'Straightens dents, prepares the surface, matches the colour and paints.',
+					'Рихтує вм’ятини, готує поверхню, добирає колір і фарбує.',
 				],
 				['chemistry', 'physics'],
 				'shared',
 			),
 			accountant,
+			marketer,
 			cleaner,
 		],
 	},
@@ -772,8 +857,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Dispatcher', 'Диспетчер'],
 				[
-					'Hands out orders, plans routes and helps when plans change.',
-					'Розподіляє замовлення, планує маршрути й допомагає, коли плани змінюються.',
+					'Takes orders, plans routes and tells clients where the parcel is.',
+					'Приймає замовлення, планує маршрути й повідомляє клієнтам, де посилка.',
 				],
 				['geography', 'maths', 'informatics'],
 			),
@@ -792,6 +877,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Перевозить вантажі, доглядає за авто й веде документи.',
 				],
 				['geography', 'physics', 'maths'],
+				'shared',
 			),
 			role(
 				['Branch operator', 'Оператор відділення'],
@@ -831,6 +917,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Перевіряє звітність, стежить за змінами в законах і консультує клієнтів.',
 				],
 				['maths', 'business', 'ukrainian'],
+				'core',
+				true,
 			),
 			role(
 				['Accountant', 'Бухгалтер'],
@@ -841,12 +929,30 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['maths', 'informatics', 'business'],
 			),
 			role(
+				['Accounting assistant', 'Помічник бухгалтера'],
+				[
+					'Collects invoices, acts and bank statements and enters them into the program.',
+					'Збирає рахунки, акти й банківські виписки та вносить їх у програму.',
+				],
+				['informatics', 'maths', 'ukrainian'],
+				'shared',
+			),
+			role(
 				['Payroll specialist', 'Спеціаліст із зарплати й кадрів'],
 				[
 					'Works out salaries and holidays, and prepares staff documents.',
 					'Рахує зарплати й відпустки, готує кадрові документи.',
 				],
 				['maths', 'ukrainian', 'informatics'],
+				'shared',
+			),
+			role(
+				['Client manager', 'Менеджер із клієнтами'],
+				[
+					'Answers clients, asks for missing documents and reminds them of deadlines.',
+					'Відповідає клієнтам, просить відсутні документи й нагадує про строки.',
+				],
+				['ukrainian', 'business', 'informatics'],
 				'shared',
 			),
 			role(
@@ -883,6 +989,15 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['real-estate', 'ukrainian', 'business'],
 			),
 			role(
+				['Office manager', 'Офіс-менеджер'],
+				[
+					'Answers calls, keeps the client records and plans viewings.',
+					'Відповідає на дзвінки, веде базу клієнтів і планує покази.',
+				],
+				['ukrainian', 'informatics', 'business'],
+				'shared',
+			),
+			role(
 				['Listings manager', 'Менеджер бази об’єктів'],
 				[
 					'Checks homes and adds honest photos and descriptions.',
@@ -913,6 +1028,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			),
 			accountant,
 			marketer,
+			cleaner,
 		],
 	},
 	hotel: {
@@ -942,6 +1058,15 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Прибирає номери, змінює білизну й повідомляє про поломки.',
 				],
 				['chemistry', 'biology'],
+			),
+			role(
+				['Booking manager', 'Менеджер із бронювання'],
+				[
+					'Keeps the pages on booking sites, the prices and the list of free rooms.',
+					'Веде сторінки на сайтах бронювання, ціни й перелік вільних номерів.',
+				],
+				['english', 'informatics', 'business'],
+				'shared',
 			),
 			role(
 				['Cook', 'Кухар'],
@@ -993,6 +1118,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Планує роботи, читає креслення, стежить за якістю й безпекою.',
 				],
 				['physics', 'maths', 'business'],
+				'core',
+				true,
 			),
 			role(
 				['Bricklayer', 'Муляр'],
@@ -1029,6 +1156,24 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['physics', 'maths'],
 			),
 			role(
+				['Concrete worker', 'Бетонувальник'],
+				[
+					'Sets the formwork, ties the steel bars and pours the foundation.',
+					'Ставить опалубку, в’яже арматуру й заливає фундамент.',
+				],
+				['physics', 'maths', 'chemistry'],
+				'shared',
+			),
+			role(
+				['Roofer', 'Покрівельник'],
+				[
+					'Builds the roof frame, lays the covering and keeps water out.',
+					'Монтує каркас даху, кладе покрівлю й захищає дім від води.',
+				],
+				['maths', 'physics'],
+				'shared',
+			),
+			role(
 				['Architect', 'Архітектор'],
 				[
 					'Designs the building and prepares the drawings.',
@@ -1048,6 +1193,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			accountant,
+			marketer,
 		],
 	},
 	'solar-installation': {
@@ -1065,8 +1211,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Power system designer', 'Проєктувальник систем живлення'],
 				[
-					'Works out the number of panels, the batteries and the angle to the sun.',
-					'Розраховує кількість панелей, акумулятори й кут до сонця.',
+					'Inspects the site and works out the panels, the batteries and the angle to the sun.',
+					'Оглядає об’єкт, розраховує кількість панелей, акумулятори й кут до сонця.',
 				],
 				['physics', 'maths', 'geography'],
 				'core',
@@ -1100,6 +1246,15 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			role(
+				['Project manager', 'Керівник проєктів'],
+				[
+					'Orders equipment, plans the crew’s work and prepares papers for the grid operator.',
+					'Замовляє обладнання, планує роботу бригади й готує документи для обленерго.',
+				],
+				['business', 'ukrainian', 'maths'],
+				'shared',
+			),
+			role(
 				['Service technician', 'Сервісний технік'],
 				[
 					'Watches the system remotely, and finds and repairs faults.',
@@ -1107,6 +1262,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				],
 				['physics', 'informatics', 'chemistry'],
 				'shared',
+				true,
 			),
 			accountant,
 			marketer,
@@ -1135,8 +1291,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Joiner', 'Столяр'],
 				[
-					'Cuts and joins wood, and works safely with machines.',
-					'Розкроює й з’єднує дерево, безпечно працює на верстатах.',
+					'Cuts and joins wood and boards, and works safely with machines.',
+					'Розкроює й з’єднує дерево та плити, безпечно працює на верстатах.',
 				],
 				['maths', 'physics', 'biology'],
 			),
@@ -1149,10 +1305,10 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['physics', 'maths', 'ukrainian'],
 			),
 			role(
-				['Machine operator', 'Оператор верстата з ЧПК'],
+				['Machine operator', 'Оператор верстатів'],
 				[
-					'Prepares the program and cuts parts on a computer-controlled machine.',
-					'Готує програму й вирізає деталі на верстаті з комп’ютерним керуванням.',
+					'Cuts boards, glues edges and drills holes, also on computer-controlled machines.',
+					'Ріже плити, клеїть крайку, свердлить отвори, зокрема на верстатах із ЧПК.',
 				],
 				['informatics', 'maths', 'physics'],
 				'shared',
@@ -1164,6 +1320,15 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Шліфує, фарбує й лакує, захищає дихання й шкіру.',
 				],
 				['chemistry', 'biology'],
+				'shared',
+			),
+			role(
+				['Sales manager', 'Менеджер із продажу'],
+				[
+					'Answers enquiries, explains the price and follows the order to delivery.',
+					'Відповідає на запити, пояснює ціну й веде замовлення до доставки.',
+				],
+				['business', 'ukrainian', 'maths'],
 				'shared',
 			),
 			accountant,
@@ -1183,14 +1348,6 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['business', 'maths'],
 			),
 			role(
-				['Pattern maker', 'Конструктор одягу'],
-				[
-					'Turns a sketch and measurements into patterns of all sizes.',
-					'Перетворює ескіз і мірки на лекала всіх розмірів.',
-				],
-				['maths', 'informatics'],
-			),
-			role(
 				['Cutter', 'Розкрійник'],
 				[
 					'Lays out the patterns so that little fabric is wasted, and cuts.',
@@ -1205,6 +1362,25 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Шиє одяг, проводить примірки й ремонтує речі.',
 				],
 				['maths', 'physics'],
+			),
+			role(
+				['Pattern maker', 'Конструктор одягу'],
+				[
+					'Turns a sketch and measurements into patterns of all sizes.',
+					'Перетворює ескіз і мірки на лекала всіх розмірів.',
+				],
+				['maths', 'informatics'],
+				'shared',
+			),
+			role(
+				['Sewing technologist', 'Технолог швейного виробництва'],
+				[
+					'Sets the order of sewing operations, chooses seams and checks quality.',
+					'Визначає порядок операцій, добирає шви й перевіряє якість.',
+				],
+				['maths', 'physics', 'chemistry'],
+				'shared',
+				true,
 			),
 			role(
 				['Fashion designer', 'Дизайнер одягу'],
@@ -1241,20 +1417,14 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['business', 'biology', 'geography'],
 			),
 			role(
-				['Agronomist', 'Агроном'],
-				[
-					'Plans sowing, checks the soil and protects plants.',
-					'Планує посів, перевіряє ґрунт і захищає рослини.',
-				],
-				['biology', 'chemistry', 'geography'],
-			),
-			role(
 				['Tractor driver', 'Тракторист-машиніст'],
 				[
 					'Ploughs, sows and harvests, and looks after the machines.',
 					'Оре, сіє й збирає врожай, доглядає за технікою.',
 				],
 				['physics', 'geography', 'informatics'],
+				'core',
+				true,
 			),
 			role(
 				['Farm worker', 'Працівник ферми'],
@@ -1265,12 +1435,31 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['biology', 'fitness'],
 			),
 			role(
+				['Agronomist', 'Агроном'],
+				[
+					'Plans sowing, checks the soil and protects plants.',
+					'Планує посів, перевіряє ґрунт і захищає рослини.',
+				],
+				['biology', 'chemistry', 'geography'],
+				'shared',
+				true,
+			),
+			role(
 				['Machinery mechanic', 'Механік сільгосптехніки'],
 				[
 					'Prepares tractors and harvesters for the season and repairs them.',
 					'Готує трактори й комбайни до сезону та ремонтує їх.',
 				],
 				['physics', 'maths'],
+				'shared',
+			),
+			role(
+				['Driver', 'Водій'],
+				[
+					'Takes grain, milk or vegetables to storage and to buyers.',
+					'Возить зерно, молоко або овочі на склад і до покупців.',
+				],
+				['geography', 'physics'],
 				'shared',
 			),
 			role(
@@ -1288,6 +1477,7 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				],
 				['informatics', 'physics', 'geography'],
 				'shared',
+				true,
 			),
 			accountant,
 		],
@@ -1321,14 +1511,6 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				['informatics', 'software', 'english'],
 			),
 			role(
-				['Tester', 'Тестувальник'],
-				[
-					'Looks for errors before users find them.',
-					'Шукає помилки раніше, ніж їх знайдуть користувачі.',
-				],
-				['informatics', 'software', 'chess'],
-			),
-			role(
 				['Project manager', 'Менеджер проєктів'],
 				[
 					'Plans tasks and dates, and keeps in touch with the client.',
@@ -1338,12 +1520,48 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			role(
-				['Systems administrator', 'Системний адміністратор'],
+				['Tester', 'Тестувальник'],
 				[
-					'Looks after servers, access and backups.',
-					'Дбає про сервери, доступи й резервні копії.',
+					'Looks for errors before users find them.',
+					'Шукає помилки раніше, ніж їх знайдуть користувачі.',
 				],
 				['informatics', 'software', 'english'],
+				'shared',
+			),
+			role(
+				['Business analyst', 'Бізнес-аналітик'],
+				[
+					'Finds out what the client needs and describes it for the developers.',
+					'З’ясовує, що потрібно клієнту, й описує це для розробників.',
+				],
+				['business', 'informatics', 'english'],
+				'shared',
+			),
+			role(
+				['Sales manager', 'Менеджер із продажу'],
+				[
+					'Answers new clients, estimates the cost and agrees the contract.',
+					'Відповідає новим клієнтам, оцінює вартість і погоджує договір.',
+				],
+				['business', 'english', 'ukrainian'],
+				'shared',
+			),
+			role(
+				['Systems administrator, DevOps', 'Системний адміністратор, DevOps'],
+				[
+					'Looks after servers, releases, access and backups.',
+					'Дбає про сервери, випуск оновлень, доступи й резервні копії.',
+				],
+				['informatics', 'software', 'english'],
+				'shared',
+			),
+			role(
+				['Support specialist', 'Фахівець підтримки'],
+				[
+					'Answers users’ questions and passes errors to the developers.',
+					'Відповідає на запитання користувачів і передає помилки розробникам.',
+				],
+				['informatics', 'english', 'ukrainian'],
 				'shared',
 			),
 			role(
@@ -1382,8 +1600,8 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 			role(
 				['Administrator', 'Адміністратор'],
 				[
-					'Makes the timetable, signs up students and talks to parents.',
-					'Складає розклад, записує учнів і спілкується з батьками.',
+					'Makes the timetable, signs up students, takes payments and talks to parents.',
+					'Складає розклад, записує учнів, приймає оплату й спілкується з батьками.',
 				],
 				['ukrainian', 'business', 'informatics'],
 			),
@@ -1397,12 +1615,12 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 				'shared',
 			),
 			role(
-				['Translator', 'Перекладач'],
+				['Sales manager', 'Менеджер із продажу'],
 				[
-					'Translates texts and documents as an extra service.',
-					'Перекладає тексти й документи як додаткова послуга.',
+					'Answers requests, helps to choose a course and invites to a trial lesson.',
+					'Відповідає на заявки, допомагає обрати курс і запрошує на пробний урок.',
 				],
-				['english', 'german', 'polish', 'ukrainian'],
+				['business', 'ukrainian', 'english'],
 				'shared',
 			),
 			accountant,
@@ -1436,15 +1654,33 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Works on language, literature, history and geography for the exam.',
 					'Працює над мовою, літературою, історією й географією до НМТ.',
 				],
-				['ukrainian', 'ukrainian-literature', 'history', 'geography', 'english'],
+				['ukrainian', 'ukrainian-literature', 'history', 'geography'],
 			),
 			role(
 				['Administrator', 'Адміністратор'],
 				[
-					'Makes the timetable, keeps attendance and talks to parents.',
-					'Складає розклад, веде відвідування й спілкується з батьками.',
+					'Makes the timetable, keeps attendance, takes payments and talks to parents.',
+					'Складає розклад, веде відвідування, приймає оплату й спілкується з батьками.',
 				],
 				['ukrainian', 'business', 'informatics'],
+			),
+			role(
+				['English teacher', 'Викладач англійської'],
+				[
+					'Teaches children English and prepares them for the exam.',
+					'Навчає дітей англійської й готує до іспиту.',
+				],
+				['english'],
+				'shared',
+			),
+			role(
+				['Primary school teacher', 'Викладач початкових класів'],
+				[
+					'Prepares children for school and helps with homework in the first years.',
+					'Готує дітей до школи й допомагає молодшим учням з уроками.',
+				],
+				['ukrainian', 'maths', 'english'],
+				'shared',
 			),
 			role(
 				['Club leader', 'Керівник гуртка'],
@@ -1453,6 +1689,15 @@ export const businessRoles: Record<BusinessSlug, BusinessDetails> = {
 					'Веде гурток шахів, програмування або астрономії.',
 				],
 				['chess', 'informatics', 'astronomy', 'software'],
+				'shared',
+			),
+			role(
+				['Methodologist', 'Методист'],
+				[
+					'Chooses programmes and tests, and helps new teachers.',
+					'Добирає програми й тести, допомагає новим викладачам.',
+				],
+				['ukrainian', 'maths', 'informatics'],
 				'shared',
 			),
 			role(

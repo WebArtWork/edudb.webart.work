@@ -3,7 +3,9 @@ import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslateService } from '@wawjs/ngx-translate';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
-import { RankTableComponent } from '../../components/rank-table/rank-table.component';
+import { RatingTableComponent } from '../../components/rating-table/rating-table.component';
+import { CityService } from '../../feature/edudb/city.service';
+import { buildAppRating } from '../../feature/edudb/rating.data';
 import { TagLinksComponent, type TagLink } from '../../components/tag-links/tag-links.component';
 import { categories } from '../../feature/edudb/edudb.data';
 import { appPhoto, catalogPhotoLoader, detailPhotoSizes } from '../../feature/edudb/edudb.media';
@@ -18,7 +20,7 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 		AppUsersComponent,
 		CityEmptyComponent,
 		NgOptimizedImage,
-		RankTableComponent,
+		RatingTableComponent,
 		RouterLink,
 		TagLinksComponent,
 		TranslateDirective,
@@ -120,15 +122,23 @@ import { PublicTeachersService } from '../../feature/teachers/public-teachers.se
 				>
 					Ranking
 				</h2>
-				<app-rank-table
-					[appSlugs]="[app.slug]"
-					[caption]="captionKey"
-					[captionName]="app.name"
-				/>
+				@if (rating().length) {
+					<app-rating-table
+						[rows]="rating()"
+						caption="Students by their points in this app"
+						nameLabel="Student"
+					/>
+				} @else {
+					<app-city-empty text="Nobody is in the rating for this city yet." />
+				}
 				<p class="mt-2 text-sm text-[var(--c-text-muted)]">
-					<a class="theme-focus underline" routerLink="/rankings" translate>
-						See the overall ranking
-					</a>
+					<a
+						class="theme-focus underline"
+						routerLink="/rankings"
+						[queryParams]="{ tab: 'students', category: app.categories[0] }"
+						translate
+						>Full ranking</a
+					>
 				</p>
 				<p class="mt-1 text-sm text-[var(--c-text-muted)]" translate>
 					Points from this app count toward the ranking of its category.
@@ -171,7 +181,8 @@ export class AppDetailComponent {
 	protected readonly app = getApp(inject(ActivatedRoute).snapshot.data['slug']);
 	protected readonly photo = appPhoto(this.app?.slug ?? 'business');
 	protected readonly photoSizes = detailPhotoSizes;
-	protected readonly captionKey = '{{name}} ranking, top 10';
+	private readonly _city = inject(CityService).city;
+	protected readonly rating = computed(() => buildAppRating(this.app?.slug ?? '', this._city()));
 	protected readonly openVars = computed(() => ({
 		name: this._translateService.translate(this.app?.name ?? '')(),
 	}));

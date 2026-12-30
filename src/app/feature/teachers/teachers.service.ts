@@ -26,6 +26,24 @@ export class TeachersService {
 		return this.load();
 	}
 
+	/** The teacher's own page, or any page for an admin (the rules check who saves). */
+	async save(
+		slug: string,
+		changes: Pick<Teacher, 'name' | 'short' | 'bio' | 'categories'>,
+	): Promise<void> {
+		const db = await this._firebase.firestore();
+
+		if (!db) throw new Error('No connection.');
+
+		const { doc, serverTimestamp, updateDoc } = await import('firebase/firestore');
+
+		await updateDoc(doc(db, 'edudb_teachers', slug), {
+			...changes,
+			updatedAt: serverTimestamp(),
+		});
+		await this.reload();
+	}
+
 	private async _fetch(): Promise<void> {
 		const db = await this._firebase.firestore();
 

@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslateDirective } from '../../feature/i18n/translate.directive';
 import type { Course } from '../../feature/edudb/edudb.models';
 import { getCategory } from '../../feature/edudb/edudb.queries';
@@ -7,7 +8,7 @@ import { levelNames } from '../../feature/groups/group.models';
 /** A course of an academy. */
 @Component({
 	selector: 'app-course-card',
-	imports: [TranslateDirective],
+	imports: [RouterLink, TranslateDirective],
 	template: `
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<h3 class="text-lg font-bold text-[var(--c-text-strong)]" [translate]="course().name">
@@ -18,7 +19,12 @@ import { levelNames } from '../../feature/groups/group.models';
 			}
 		</div>
 		@if (category(); as category) {
-			<p class="text-sm text-[var(--c-text-muted)]" [translate]="category">{{ category }}</p>
+			<a
+				class="theme-focus text-sm text-[var(--c-text-muted)] underline"
+				[routerLink]="['/category', course().category]"
+				[translate]="category"
+				>{{ category }}</a
+			>
 		}
 		@if (course().description; as description) {
 			<p class="mt-3 text-[var(--c-text)]" [translate]="description">{{ description }}</p>

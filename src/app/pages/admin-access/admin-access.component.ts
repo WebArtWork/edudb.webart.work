@@ -11,7 +11,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 	imports: [AdminNavComponent, RouterLink, TranslateDirective],
 	template: `
 		<div class="directory-page">
-			<h1 class="sr-only" translate>Access</h1>
+			<h1 class="sr-only" translate>Manage teachers</h1>
 			<app-admin-nav />
 
 			<h2
@@ -23,9 +23,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 			@if (access.requests().length) {
 				<ul class="grid gap-3">
 					@for (request of access.requests(); track request.uid) {
-						<li
-							class="group-card flex flex-wrap items-center justify-between gap-3"
-						>
+						<li class="group-card flex flex-wrap items-center justify-between gap-3">
 							<div>
 								<p class="font-semibold text-[var(--c-text-strong)]">
 									{{ request.displayName || request.email }}
@@ -34,8 +32,15 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 									{{ request.email }}
 								</p>
 							</div>
-							@if (request.status === 'pending') {
-								<div class="flex gap-2">
+							@if (request.status !== 'approved') {
+								<div class="flex flex-wrap items-center gap-2">
+									@if (request.status === 'ignored') {
+										<span
+											class="text-sm font-semibold text-[var(--c-text-muted)]"
+											translate
+											>Ignored</span
+										>
+									}
 									<button
 										type="button"
 										class="action-link theme-focus cursor-pointer disabled:cursor-default disabled:opacity-60"
@@ -45,27 +50,23 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 									>
 										Approve
 									</button>
-									<button
-										type="button"
-										class="group-button theme-focus"
-										[disabled]="busy() === request.uid"
-										(click)="ignore(request)"
-										translate
-									>
-										Ignore
-									</button>
+									@if (request.status === 'pending') {
+										<button
+											type="button"
+											class="group-button theme-focus"
+											[disabled]="busy() === request.uid"
+											(click)="ignore(request)"
+											translate
+										>
+											Ignore
+										</button>
+									}
 								</div>
-							} @else if (request.status === 'approved') {
-								<span
-									class="text-sm font-semibold text-[var(--c-text-muted)]"
-									translate
-									>Approved</span
-								>
 							} @else {
 								<span
 									class="text-sm font-semibold text-[var(--c-text-muted)]"
 									translate
-									>Ignored</span
+									>Approved</span
 								>
 							}
 						</li>
@@ -90,9 +91,7 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 			@if (teachers.teachers().length) {
 				<ul class="grid gap-3">
 					@for (teacher of teachers.teachers(); track teacher.slug) {
-						<li
-							class="group-card flex flex-wrap items-center justify-between gap-3"
-						>
+						<li class="group-card flex flex-wrap items-center justify-between gap-3">
 							<div>
 								<p class="font-semibold text-[var(--c-text-strong)]">
 									{{ teacher.name }}
@@ -101,11 +100,10 @@ import { TeachersService } from '../../feature/teachers/teachers.service';
 							</div>
 							<a
 								class="theme-focus text-sm font-semibold text-[var(--c-primary)] underline"
-								routerLink="/teachers"
-								[fragment]="teacher.slug"
+								[routerLink]="['/admin/access', teacher.slug]"
 								translate
 							>
-								Open the page
+								Manage
 							</a>
 						</li>
 					}

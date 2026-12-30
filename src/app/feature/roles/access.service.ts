@@ -3,12 +3,14 @@ import type { Teacher } from '../edudb/edudb.data';
 import type { TeacherRequest } from '../edudb/edudb.models';
 import { freeSlug, SLUG_PATTERN, slugify } from '../edudb/slug';
 import { FirebaseService } from '../firebase/firebase.service';
+import { GroupsService } from '../groups/groups.service';
 import { TeachersService } from '../teachers/teachers.service';
 
 /** Admin: the teacher requests, and approving or ignoring them. */
 @Service()
 export class AccessService {
 	private readonly _firebase = inject(FirebaseService);
+	private readonly _groups = inject(GroupsService);
 	private readonly _teachers = inject(TeachersService);
 
 	readonly requests = signal<TeacherRequest[]>([]);
@@ -67,10 +69,10 @@ export class AccessService {
 			role: 'Teacher',
 			subject: '',
 			short: '',
-			bio: '',
+			bio: request.about ?? '',
 			topics: [],
 			apps: [],
-			categories: [],
+			categories: request.categories ?? [],
 			photoUrl: request.photoUrl,
 		};
 		const batch = writeBatch(db);
@@ -84,6 +86,26 @@ export class AccessService {
 			status: 'approved',
 			updatedAt: serverTimestamp(),
 		});
+		await batch.commit();
+		await Promise.all([this.load(), this._teachers.reload()]);
+	}
+
+	/** Takes the teacher role away: the group classes go first, then the page. The person stays a user. */
+	async removeTeacher(teacher: Teacher): Promise<void> {
+		const db = await this._firebase.firestore();
+
+		if (!db) throw new Error('No connection.');
+
+		for (const group of await this._groups.ofTeacher(teacher)) await this._groups.remove(group);
+
+		const { doc, getDoc, serverTimestamp, writeBatch } = await import('firebase/firestore');
+		const request = doc(db, 'edudb_teacherRequests', teacher.uid);
+		const batch = writeBatch(db);
+
+		batch.delete(doc(db, 'edudb_teachers', teacher.slug));
+		// it is gone when the person has deleted their account
+		if ((await getDoc(request)).exists())
+			batch.update(request, { status: 'ignored', updatedAt: serverTimestamp() });
 		await batch.commit();
 		await Promise.all([this.load(), this._teachers.reload()]);
 	}
