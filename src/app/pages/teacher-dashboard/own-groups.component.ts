@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { form, FormField, max, maxLength, min, required, validate } from '@angular/forms/signals';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
@@ -311,9 +312,10 @@ const emptyForm = (category: string): GroupForm => ({
 			</button>
 		}
 	`,
-	host: { class: 'block' },
+	host: { class: 'block', '(document:visibilitychange)': 'refresh()' },
 })
 export class OwnGroupsComponent {
+	private readonly _document = inject(DOCUMENT);
 	private readonly _groups = inject(GroupsService);
 	private readonly _translate = inject(TranslateService);
 
@@ -399,6 +401,14 @@ export class OwnGroupsComponent {
 			})
 			.map(([, text]) => text),
 	);
+
+	/** The teacher is back on the page: new requests may have come. An action reloads both lists when it ends. */
+	protected refresh() {
+		if (this._document.hidden || this.busy()) return;
+
+		this.groups.reload();
+		this.requests.reload();
+	}
 
 	protected requestsOf(groupId: string): GroupMember[] {
 		return this.requests.hasValue()
@@ -498,12 +508,12 @@ export class OwnGroupsComponent {
 
 		try {
 			await action();
-			this.groups.reload();
-			this.requests.reload();
 		} catch {
 			this.error.set(true);
 		} finally {
 			this.busy.set(false);
+			this.groups.reload();
+			this.requests.reload();
 		}
 	}
 }
