@@ -26,6 +26,18 @@ interface GroupForm extends Omit<GroupDraft, 'days' | 'duration' | 'seats'> {
 	details: string;
 }
 
+/** What each field needs, in the order of the form. */
+const fieldProblems = [
+	['title', 'The title is required, up to 120 characters.'],
+	['days', 'Choose at least one day.'],
+	['time', 'Set the time when a lesson starts.'],
+	['duration', 'A lesson lasts from 15 to 300 minutes.'],
+	['startsOn', 'Set the first day.'],
+	['endsOn', 'Set the last day, not before the first one.'],
+	['seats', 'Seats: not fewer than the accepted students, up to 100.'],
+	['details', 'How to attend: up to 1000 characters.'],
+] as const;
+
 const emptyForm = (category: string): GroupForm => ({
 	title: '',
 	category,
@@ -259,6 +271,14 @@ const emptyForm = (category: string): GroupForm => ({
 					<input type="checkbox" [formField]="groupForm.open" />
 					<span translate>Take new students</span>
 				</label>
+				<ul
+					class="grid gap-1 text-sm font-semibold text-red-600 empty:hidden dark:text-red-400 sm:col-span-2"
+					aria-live="polite"
+				>
+					@for (problem of problems(); track problem) {
+						<li [translate]="problem">{{ problem }}</li>
+					}
+				</ul>
 				<div class="flex flex-wrap gap-2 sm:col-span-2">
 					<button
 						type="submit"
@@ -338,8 +358,12 @@ export class OwnGroupsComponent {
 			label: this._translate.translate(levelNames[value])(),
 		})),
 	);
-	/** The accepted students keep their seats. */
-	protected readonly minSeats = computed(() => Math.max(1, this.editing()?.taken ?? 0));
+	/** The accepted students keep their seats, also one accepted while the form is open. */
+	protected readonly minSeats = computed(() => {
+		const id = this.editing()?.id;
+
+		return Math.max(1, this.list().find((group) => group.id === id)?.taken ?? 0);
+	});
 	/** The rules of the database check the same. */
 	protected readonly groupForm = form(this.model, (fields) => {
 		required(fields.title);
@@ -365,6 +389,17 @@ export class OwnGroupsComponent {
 		maxLength(fields.details, 1000);
 	});
 
+	/** What to correct in the fields the teacher has already changed or left. */
+	protected readonly problems = computed(() =>
+		fieldProblems
+			.filter(([name]) => {
+				const field = this.groupForm[name]();
+
+				return field.invalid() && (field.dirty() || field.touched());
+			})
+			.map(([, text]) => text),
+	);
+
 	protected requestsOf(groupId: string): GroupMember[] {
 		return this.requests.hasValue()
 			? this.requests.value().filter((item) => item.groupId === groupId)
@@ -382,6 +417,7 @@ export class OwnGroupsComponent {
 	protected add() {
 		this.editing.set(null);
 		this.model.set(emptyForm(this.categoryOptions()[0].value));
+		this.groupForm().reset();
 		this.editorOpen.set(true);
 	}
 
@@ -419,6 +455,7 @@ export class OwnGroupsComponent {
 				open,
 				details,
 			});
+			this.groupForm().reset();
 			this.editorOpen.set(true);
 		});
 	}
