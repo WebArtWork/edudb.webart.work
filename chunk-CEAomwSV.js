@@ -1,0 +1,1 @@
+import{t as S}from"./chunk-D8jIZ5-N.js";import"./chunk-B_LCouW1.js";import"./main-S6UU3ZCF.js";export{S as RatingTableComponent};

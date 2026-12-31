@@ -1,0 +1,1 @@
+import{t as l}from"./chunk-SiHZVyHG.js";function i(r){let o=/* @__PURE__ */ new Map;for(let{categories:s}of l[r]?.roles??[])for(let e of s)o.set(e,(o.get(e)??0)+1);return[...o].sort((s,e)=>e[1]-s[1]).map(([s])=>s)}export{i as t};

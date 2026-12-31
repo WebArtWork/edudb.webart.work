@@ -1,0 +1,1 @@
+import{t as b}from"./chunk-DivECMGz.js";import"./chunk-CUPPOAS1.js";import"./main-S6UU3ZCF.js";export{b as BusinessCardComponent};

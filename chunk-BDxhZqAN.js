@@ -1,0 +1,1 @@
+var t=[`schools`,`universities`,`academies`];var r=e=>e.city?`${e.city} - ${e.name}`:e.name;export{t as n,r as t};

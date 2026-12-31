@@ -1,0 +1,1 @@
+import{R as p,kt as K}from"./main-S6UU3ZCF.js";var d=class e extends p{collection=`edudb_academies`;fields({name:o,city:r,description:i,courses:a}){return{name:o,city:r,description:i??``,courses:a??[]}}static ɵfac=function(r){return new(r||e)};static ɵprov=K({token:e,factory:e.ɵfac})};export{d as t};

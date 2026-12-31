@@ -1,0 +1,1 @@
+import{Et as J,c as a$1,er as p,v as ie}from"./main-S6UU3ZCF.js";var a=e=>a$1.find(t=>t.slug===e);function m(){let e=p(ie).language;return J(()=>{let t=e()===`ua`?`ua`:`en`;return u=>u[t]})}export{m as n,a as t};

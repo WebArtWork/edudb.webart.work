@@ -1,0 +1,1 @@
+import{Et as J,U as a,er as p,v as ie}from"./main-S6UU3ZCF.js";function m(){let o=p(ie).language;return J(()=>o()!==a.defaultLanguage)}export{m as t};

@@ -1,0 +1,1 @@
+import{R as p,kt as K}from"./main-S6UU3ZCF.js";var n=class e extends p{collection=`edudb_universities`;universities=this.items.asReadonly();fields({name:r,city:i,description:s}){return{name:r,city:i,description:s??``}}static ɵfac=function(i){return new(i||e)};static ɵprov=K({token:e,factory:e.ɵfac})};export{n as t};
