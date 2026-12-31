@@ -319,6 +319,19 @@ export const routes: Routes = [
 		loadComponent: () => import('./pages/inbox/inbox.component').then((m) => m.InboxComponent),
 	},
 	{
+		// the draft plan: nothing links here, and it stays out of search and the sitemap
+		path: 'roadmap',
+		data: {
+			meta: {
+				...routeMeta('/roadmap'),
+				title: 'Roadmap',
+				image: buildAbsoluteUrl(companyProfile.siteUrl, '/social/home-learning.jpg'),
+				robots: 'noindex, nofollow',
+			},
+		},
+		loadComponent: () => import('./pages/roadmap/roadmap.component').then((m) => m.RoadmapComponent),
+	},
+	{
 		// opened by the "Report or ask" link of an app, with the lesson in the query
 		path: 'ask',
 		data: {
