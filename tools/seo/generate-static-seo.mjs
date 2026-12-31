@@ -145,6 +145,7 @@ function buildRedirect(to, siteUrl) {
 function buildRobots(siteUrl) {
 	return `User-agent: *
 Allow: /
+Disallow: /roadmap
 
 Sitemap: ${siteUrl}/sitemap.xml
 `;
